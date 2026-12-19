@@ -19,7 +19,7 @@ export default function DirectionPanel({ overview, pool, counters, onClose }: { 
   return (
     <div className="fixed inset-0 z-[1000] flex justify-end">
       <button aria-label="Fermer" onClick={onClose} className="fp-fade absolute inset-0 bg-[rgba(5,12,13,.45)]" />
-      <aside role="dialog" aria-modal="true" aria-labelledby="fp-direction-title" className="fp-drawer relative flex h-full w-full max-w-[720px] flex-col bg-white text-[#1D2B36] shadow-2xl">
+      <aside data-guide="direction-panel" role="dialog" aria-modal="true" aria-labelledby="fp-direction-title" className="fp-drawer relative flex h-full w-full max-w-[720px] flex-col bg-white text-[#1D2B36] shadow-2xl">
         <header className="flex flex-none items-start justify-between gap-3 border-b border-[#D6DBDE] px-5 pb-3 pt-4">
           <div>
             <div className="text-xs font-semibold uppercase tracking-wide text-[#165A49]">Direction</div>

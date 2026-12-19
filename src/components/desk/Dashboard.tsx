@@ -297,7 +297,7 @@ export default function Dashboard({ overview, pool }: { overview: OverviewData; 
                     <Logo state="live" size={30} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{f.trip.technicienNom}</span>
-                      <span className="block truncate text-xs" style={{ color: D.muted }}>En route → {displayName(f.clientName)}</span>
+                      <span className="block truncate text-xs" style={{ color: D.muted }}>En route → {displayName(f.clientName)}{f.trip.simulated ? " · trajet simulé" : ""}</span>
                     </span>
                     {f.eta && <span className="font-display text-xl font-bold text-[#1F7A63]">{f.eta.minutes} min</span>}
                   </button>

@@ -245,7 +245,7 @@ export default function TechApp({ clientRef, planifId }: { clientRef: string; pl
 
 function Shell({ name, children, footer }: { name?: string; children: React.ReactNode; footer?: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-[#F0F2F3] md:flex md:flex-col md:items-center md:justify-center md:bg-[#E3E8EA] md:bg-[url(/bg/technique.svg)] md:bg-cover md:bg-center md:px-4 md:py-5">
+    <div className="min-h-dvh bg-[#F0F2F3] md:flex md:flex-col md:items-center md:justify-center md:bg-[#E3E8EA] md:bg-[linear-gradient(rgba(20,34,49,.35),rgba(20,34,49,.35)),url(/bg/technique.jpg)] md:bg-cover md:bg-center md:px-4 md:py-5">
       <div className="mb-3 hidden w-full max-w-[640px] flex-col items-center gap-2 md:flex">
         <DemoTabs dark={false} />
         <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-medium text-[#3E4C59]">Vue téléphone · Technicien</span>

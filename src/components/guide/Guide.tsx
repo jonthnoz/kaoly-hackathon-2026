@@ -173,7 +173,7 @@ export default function Guide({ autoStart = false, button = true }: { autoStart?
         left = (vw - cw) / 2;
       }
       // Sur ordinateur, la bulle se met à côté du téléphone (jamais dessus) ou à côté d'une grande zone.
-      const phone = vw >= 768 ? document.querySelector<HTMLElement>("[data-phone-frame]") : null;
+      const phone = vw >= 768 ? document.querySelector<HTMLElement>('[data-guide="drawer"], [data-guide="direction-panel"], [data-phone-frame]') : null;
       const side = phone?.getBoundingClientRect() ?? (el && b && (b.height > vh * 0.45 || b.left + b.width + GAP * 2 + cw <= vw - MARGIN) ? b : null);
       if (side) {
         const anchorY = el ? (() => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; })() : side.top + side.height / 3;
