@@ -1,0 +1,133 @@
+import type { LiveActionRecord, SharedStateResponse, TribunalCounters } from "./types";
+
+const STATE_KEY = "froidpass:brevane2:shared_state:v1";
+
+function emptyCounters(): TribunalCounters {
+  return {
+    cashUnlockedEur: 0,
+    recurringResultEurYr: 0,
+    savCallsAvoided: 0,
+    p1Prevented: 0,
+    fgasFixed: 0,
+    actionsCount: 0,
+  };
+}
+
+function emptyState(storage: "upstash-redis" | "memory-fallback"): SharedStateResponse {
+  return {
+    storage,
+    counters: emptyCounters(),
+    recentActions: [],
+    latestTechBrief: null,
+    fgasChargePatches: {},
+  };
+}
+
+// In-memory fallback for local dev or before Upstash env vars are linked in Vercel
+let memoryState: SharedStateResponse = emptyState("memory-fallback");
+
+function getUpstashConfig(): { url: string; token: string } | null {
+  const url =
+    process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "";
+  const token =
+    process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "";
+  if (!url || !token) return null;
+  return { url: url.replace(/\/$/, ""), token };
+}
+
+async function upstashCommand(args: (string | number)[]): Promise<unknown> {
+  const cfg = getUpstashConfig();
+  if (!cfg) return null;
+  const res = await fetch(cfg.url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(args),
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`Upstash HTTP ${res.status}`);
+  }
+  const data = (await res.json()) as { result?: unknown };
+  return data.result ?? null;
+}
+
+export async function readSharedState(): Promise<SharedStateResponse> {
+  const cfg = getUpstashConfig();
+  if (!cfg) {
+    return { ...memoryState, storage: "memory-fallback" };
+  }
+  try {
+    const raw = await upstashCommand(["GET", STATE_KEY]);
+    if (typeof raw === "string" && raw.trim()) {
+      const parsed = JSON.parse(raw) as SharedStateResponse;
+      return {
+        ...emptyState("upstash-redis"),
+        ...parsed,
+        storage: "upstash-redis",
+      };
+    }
+    return emptyState("upstash-redis");
+  } catch {
+    return { ...memoryState, storage: "memory-fallback" };
+  }
+}
+
+export async function appendSharedAction(
+  action: LiveActionRecord
+): Promise<SharedStateResponse> {
+  const current = await readSharedState();
+
+  const nextCounters: TribunalCounters = {
+    cashUnlockedEur: Math.round((current.counters.cashUnlockedEur + action.cashUnlockedEur) * 100) / 100,
+    recurringResultEurYr:
+      Math.round((current.counters.recurringResultEurYr + action.recurringResultEurYr) * 100) / 100,
+    savCallsAvoided: current.counters.savCallsAvoided + action.savCallsAvoided,
+    p1Prevented: current.counters.p1Prevented + action.p1Prevented,
+    fgasFixed: current.counters.fgasFixed + action.fgasFixed,
+    actionsCount: current.counters.actionsCount + 1,
+  };
+
+  const nextPatches = { ...current.fgasChargePatches };
+  if (action.type === "submit_fgas_charge" && action.equipementId && typeof action.chargeKg === "number") {
+    nextPatches[action.equipementId] = action.chargeKg;
+  }
+
+  const nextState: SharedStateResponse = {
+    storage: current.storage,
+    counters: nextCounters,
+    recentActions: [action, ...current.recentActions].slice(0, 40),
+    latestTechBrief: action.techBrief ?? current.latestTechBrief,
+    fgasChargePatches: nextPatches,
+  };
+
+  const cfg = getUpstashConfig();
+  if (!cfg) {
+    memoryState = { ...nextState, storage: "memory-fallback" };
+    return memoryState;
+  }
+
+  try {
+    await upstashCommand(["SET", STATE_KEY, JSON.stringify(nextState)]);
+    return { ...nextState, storage: "upstash-redis" };
+  } catch {
+    memoryState = { ...nextState, storage: "memory-fallback" };
+    return memoryState;
+  }
+}
+
+export async function resetSharedState(): Promise<SharedStateResponse> {
+  const cfg = getUpstashConfig();
+  memoryState = emptyState("memory-fallback");
+  if (!cfg) {
+    return memoryState;
+  }
+  try {
+    await upstashCommand(["DEL", STATE_KEY]);
+    return emptyState("upstash-redis");
+  } catch {
+    return memoryState;
+  }
+}
