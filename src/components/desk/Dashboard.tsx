@@ -1,8 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
-import { Bell, ChevronRight, RotateCcw, Search, Smartphone, Truck, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Bell, ChevronRight, Landmark, RotateCcw, Search, Smartphone, Truck, X } from "lucide-react";
 import type { ClientPassDetail, ClientsSearchResponse, FleetItem, MachineItem, OverviewData, TripResponse } from "@/lib/types";
 import { dayLabel, displayName, eur0, plainHeadline, slotLabel } from "@/components/pass/ui";
 import BriefCard from "@/components/pass/BriefCard";
@@ -10,6 +10,7 @@ import Logo from "@/components/Logo";
 import DemoTabs from "@/components/nav/DemoTabs";
 import { useCountUp } from "@/components/pass/useCountUp";
 import Dispatch from "./Dispatch";
+import DirectionPanel from "./DirectionPanel";
 import { useSharedState } from "./useShared";
 import type { MapIncident, MapTech } from "./ControlMap";
 
@@ -40,6 +41,7 @@ const STATE: Record<string, { label: string; dark: string; light: string }> = {
   en_attente_piece: { label: "En attente pièce", dark: "bg-[#4A3412] text-[#F5C97A]", light: "bg-[#FDEBD3] text-[#8A4B08]" },
   planifiee: { label: "Planifiée", dark: "bg-[#173A52] text-[#8CC4F0]", light: "bg-[#E3EEF9] text-[#0B4F8A]" },
   en_cours: { label: "En cours", dark: "bg-[#174235] text-[#7FD8B4]", light: "bg-[#DDF2EA] text-[#12603F]" },
+  fait: { label: "Fait", dark: "", light: "bg-[#DDF2EA] text-[#12603F]" },
   nouveau: { label: "Nouveau", dark: "bg-[#33285A] text-[#C2B3FF]", light: "bg-[#E8E3F7] text-[#4B3A8F]" },
   ouvert: { label: "Ouvert", dark: "bg-[#23302F] text-[#B9CBC7]", light: "bg-[#EEF0F2] text-[#3E4C59]" },
 };
@@ -50,9 +52,11 @@ const hhmm = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: 
 type Row = { key: string; ref: string; number: string; prio: Prio; client: string; desc: string; state: string; fresh?: boolean; tech?: string; slot?: string };
 type Actions = NonNullable<ReturnType<typeof useSharedState>["state"]>["recentActions"];
 
-export default function Dashboard({ overview }: { overview: OverviewData }) {
+export default function Dashboard({ overview, pool }: { overview: OverviewData; pool: typeof import("@/lib/portfolio").pool }) {
   const heroes = overview.heroes;
   const [open, setOpen] = useState<string | null>(null);
+  const [direction, setDirection] = useState(false);
+  const geoAsked = useRef(new Set<string>());
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("all");
   const [results, setResults] = useState<ClientsSearchResponse | null>(null);
@@ -74,7 +78,8 @@ export default function Dashboard({ overview }: { overview: OverviewData }) {
         setHeroDetails(map);
         for (const d of Object.values(map)) {
           const v = d.liveVisits[0];
-          if (!v) continue;
+          if (!v || geoAsked.current.has(d.clientRef)) continue;
+          geoAsked.current.add(d.clientRef);
           fetch(`/api/trip?clientRef=${encodeURIComponent(d.clientRef)}&planifId=${encodeURIComponent(v.planifId)}`, { cache: "no-store" })
             .then((r) => (r.ok ? r.json() : null))
             .then((t: TripResponse | null) => alive && t?.destination && setPlaces((p) => (p[d.clientRef] ? p : { ...p, [d.clientRef]: { lat: t.destination!.lat, lng: t.destination!.lng } })))
@@ -123,7 +128,11 @@ export default function Dashboard({ overview }: { overview: OverviewData }) {
   }, [q, filter]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(null);
+      setDirection(false);
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
@@ -132,9 +141,12 @@ export default function Dashboard({ overview }: { overview: OverviewData }) {
     const v = heroDetails[h.clientRef]?.liveVisits[0];
     return { key: h.clientRef, ref: h.clientRef, number: v?.planifId ?? h.clientRef, client: displayName(h.name), desc: plainHeadline(h), prio: (v?.priorite as Prio) ?? "P3", state: v?.statut ?? "ouvert", tech: v?.technicienNom, slot: v ? `${dayLabel(v.datePrevue).replace(/^\S+ /, "")}, ${slotLabel(v.creneauPrevu)}` : undefined };
   });
+  // Un signalement client (urgence, premier signe de panne) est « Nouveau » ; une action de l'agence est « Fait ».
+  const isSignal = (label: string) => /urgence|premier signe/i.test(label);
   const live: Row[] = actions.slice(0, 8).map((a) => ({
     key: a.id, ref: a.clientRef, number: hhmm(a.timestamp), client: displayName(a.clientName), desc: a.label,
-    prio: /urgence/i.test(a.label) ? "P1" : "info", state: "nouveau", fresh: Date.now() - new Date(a.timestamp).getTime() < 15000,
+    prio: /urgence/i.test(a.label) ? "P1" : isSignal(a.label) ? "P2" : "info", state: isSignal(a.label) ? "nouveau" : "fait",
+    fresh: Date.now() - new Date(a.timestamp).getTime() < 15000,
   }));
   const order: Prio[] = ["P1", "P2", "P3", "info"];
   const queue: Row[] = results
@@ -194,6 +206,9 @@ export default function Dashboard({ overview }: { overview: OverviewData }) {
           />
         </label>
         <DemoTabs dark={false} />
+        <button onClick={() => setDirection(true)} className="flex h-9 items-center gap-1.5 rounded-md border bg-white px-3 text-[13px] font-semibold text-[#1D2B36] hover:border-[#1F7A63]" style={{ borderColor: D.line }}>
+          <Landmark size={15} aria-hidden="true" /> Direction
+        </button>
         <div className="ml-auto flex items-center gap-3" style={{ color: D.muted }}>
           <span className="flex items-center gap-1.5 text-xs"><span className="h-2 w-2 animate-pulse rounded-full bg-[#1F7A63]" /> En direct</span>
           <span className="relative" aria-label={`${actions.length} notification(s)`}>
@@ -206,7 +221,7 @@ export default function Dashboard({ overview }: { overview: OverviewData }) {
 
       {/* ===== Bandeau de compteurs ===== */}
       <section aria-label="Compteurs en direct" className="grid flex-none grid-cols-2 gap-2 px-3 pt-3 md:grid-cols-5">
-        <Stat label="Signalements ouverts" value={cases.length + live.length} />
+        <Stat label="Signalements ouverts" value={cases.length + live.filter((l) => l.state === "nouveau").length} />
         <Stat label="Urgences" value={urgentCount} tone={urgentCount ? "#C8372D" : undefined} />
         <Stat label="Techniciens en route" value={enRoute.length} tone={enRoute.length ? "#1F7A63" : undefined} />
         <Stat label="Gain par an (estimé)" value={state?.counters.recurringResultEurYr ?? 0} euro prefix="+" target={overview.tribunalTargets.recurringResultTargetEurYr} tone="#12603F" />
@@ -315,6 +330,7 @@ export default function Dashboard({ overview }: { overview: OverviewData }) {
         </section>
       </div>
 
+      {direction && <DirectionPanel overview={overview} pool={pool} counters={state?.counters} onClose={() => setDirection(false)} />}
       {open && <Drawer clientRef={open} onClose={() => setOpen(null)} actionsCount={actionsCount} actions={actions} refresh={refresh} />}
     </div>
   );
@@ -359,7 +375,7 @@ function Drawer({ clientRef, onClose, actionsCount, actions, refresh }: { client
                   <h2 className="font-display text-2xl font-bold leading-tight">{displayName(detail.name)}</h2>
                   <div className="text-[13px]" style={{ color: L.muted }}>{detail.address}, {detail.city} · agence {detail.agence}</div>
                 </div>
-                <button onClick={onClose} aria-label="Fermer" className="flex h-9 w-9 flex-none items-center justify-center rounded-md hover:bg-[#F0F2F3]"><X size={20} /></button>
+                <button onClick={onClose} aria-label="Fermer" autoFocus className="flex h-9 w-9 flex-none items-center justify-center rounded-md hover:bg-[#F0F2F3]"><X size={20} /></button>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 {visit && <span className="flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-semibold" style={{ borderColor: L.line }}><span className="h-2.5 w-2.5 rounded-full" style={{ background: prio.color }} />{prio.label}</span>}
