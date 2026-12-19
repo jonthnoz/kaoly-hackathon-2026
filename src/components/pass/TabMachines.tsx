@@ -1,6 +1,6 @@
 "use client";
 
-import Logo from "@/components/Logo";
+import Mascot from "@/components/Mascot";
 import { displayTemperature, parseReading, readDisplay } from "./reading";
 import { needsReading, outsideRange, readingPeriod } from "@/lib/routine";
 import { useState } from "react";
@@ -281,14 +281,15 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
       {header}
 
       {cold && (
-        <Card className="flex flex-col gap-2.5">
+        <Card data-guide="photo-card" className="flex flex-col gap-2.5">
           <label
+            data-guide="photo"
             className={`flex min-h-14 cursor-pointer items-center justify-center gap-2.5 rounded-xl text-[17px] font-semibold ${
               vision === "analyzing" ? "bg-[#E7EBEF] text-[#4A5866]" : "bg-[#1F7A63] text-white"
             }`}
           >
-            {vision === "analyzing" ? <Logo state="thinking" size={26} /> : <Camera size={22} aria-hidden="true" />}
-            {vision === "analyzing" ? "Lecture de l’afficheur…" : preview ? "Reprendre la photo" : "Photographier l’afficheur"}
+            {vision === "analyzing" ? <span data-guide="photo-analyzing" className="-my-3"><Mascot mood="thinking" size={40} /></span> : <Camera size={22} aria-hidden="true" />}
+            {vision === "analyzing" ? "Glaçon lit l’afficheur…" : preview ? "Reprendre la photo" : "Photographier l’afficheur"}
             <input
               type="file"
               accept="image/*"
@@ -304,9 +305,9 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
           </label>
 
           {preview && <img src={preview} alt="Votre photo à vérifier" className="max-h-28 rounded-lg object-contain" />}
-          {vision === "done" && <p className="text-center text-sm">Vérifiez le signe et les chiffres.</p>}
+          {vision === "done" && <p data-guide="photo-done" className="text-center text-sm">Vérifiez le signe et les chiffres.</p>}
           {vision === "unavailable" && (
-            <p role="status" className="text-center text-sm font-semibold text-[#9A3A08]">Lecture impossible. Saisissez la valeur ou reprenez la photo.</p>
+            <p data-guide="photo-done" role="status" className="text-center text-sm font-semibold text-[#9A3A08]">Lecture impossible. Saisissez la valeur ou reprenez la photo.</p>
           )}
         </Card>
       )}
