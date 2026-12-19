@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
   <title id="title">Froid-Pass · Du signalement au départ du technicien</title>
-  <desc id="desc">Le planning filtre les candidats disponibles. Claude Sonnet peut comparer les profils et citer les rapports. La personne qui consulte le pass valide la proposition.</desc>
+  <desc id="desc">Le planning filtre les candidats disponibles. Claude Sonnet peut comparer les profils et citer les rapports. L’équipe valide la proposition.</desc>
   <style>
     text {font-family:Arial,sans-serif;fill:#132e41}
     .k {font-size:18px;font-weight:bold;letter-spacing:1.6px;fill:#006f66}
@@ -45,13 +45,13 @@
     <rect width="475" height="124" rx="15" fill="white" stroke="#cfdee3"/>
     <text class="h" x="20" y="37">B   /   Mobile et écran équipe</text>
     <text class="b" x="20" y="70">Next.js · contrats TypeScript partagés</text>
-    <text class="b" x="20" y="97">QR codes, relevés et synthèse vocale.</text>
+    <text class="b" x="20" y="97">Photo → OCR → validation du relevé.</text>
   </g>
   <g transform="translate(1045 218)">
     <rect width="341" height="220" rx="15" fill="white" stroke="#cfdee3"/>
     <text class="h" x="20" y="37">Intégration</text>
     <text class="b" x="20" y="70">GitHub · revue des branches</text>
-    <text class="b" x="20" y="97">Vercel · prévisualisation</text>
+    <text class="b" x="20" y="97">GPT-6.2-Sol · jury simulé</text>
 
     <text class="b" x="20" y="151">Cas témoin du 5 janvier</text>
     <text class="b" x="20" y="178">15 entrées retrouvées,</text>
@@ -81,7 +81,7 @@
   <g transform="translate(1096 570)">
     <rect width="290" height="166" rx="15" fill="white" stroke="#cfdee3"/>
     <text class="h" x="20" y="37">Confirmation</text>
-    <text class="b" x="20" y="70">Le client valide le choix.</text>
+    <text class="b" x="20" y="70">L’équipe valide le choix.</text>
     <text class="b" x="20" y="97">Upstash Redis partage</text>
     <text class="b" x="20" y="124">la nouvelle affectation.</text>
   </g>

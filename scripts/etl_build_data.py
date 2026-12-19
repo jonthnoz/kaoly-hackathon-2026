@@ -1117,7 +1117,6 @@ def main() -> None:
             "noHireNoFire": True,
             "capexLimitEur": 10000,
             "potentialCashPoolEur": round(total_overdue_ttc + live_60d_warr_eur, 0),
-            "potentialRecurringResultEurYr": 1185000,
             "savCallsAvoidableYr": int(round(aircall_suivi / 2.0)),
         },
         "mythsVsReality": [

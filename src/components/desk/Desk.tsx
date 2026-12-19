@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { ExternalLink, RotateCcw, Search, Volume2 } from "lucide-react";
+import { ExternalLink, RotateCcw, Search } from "lucide-react";
 import type { ClientSummary, ClientsSearchResponse, OverviewData } from "@/lib/types";
-import { speakFr } from "@/components/pass/api";
 import { displayName } from "@/components/pass/ui";
 import Dispatch from "./Dispatch";
+import BriefCard from "@/components/pass/BriefCard";
 import Counters from "./Counters";
-import { useOrigin, useSharedState, useWeather } from "./useShared";
+import TechQr from "./TechQr";
+import AppNav from "./AppNav";
+import { useOrigin, useSharedState } from "./useShared";
 
 const FILTERS: { key: string; label: string }[] = [
   { key: "all", label: "Tous" },
@@ -22,13 +24,12 @@ const FILTERS: { key: string; label: string }[] = [
 
 export default function Desk({ overview }: { overview: OverviewData }) {
   const heroes = overview.heroes;
-  const [selected, setSelected] = useState<string>(heroes[0]?.clientRef ?? "CLI-14483");
+  const [selected, setSelected] = useState<string>(heroes[1]?.clientRef ?? "CLI-14483");
   const [frameNonce, setFrameNonce] = useState(0);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("all");
   const [results, setResults] = useState<ClientsSearchResponse | null>(null);
   const { state, reset, refresh } = useSharedState(2000);
-  const weather = useWeather();
   const origin = useOrigin();
 
   useEffect(() => {
@@ -50,42 +51,26 @@ export default function Desk({ overview }: { overview: OverviewData }) {
     setFrameNonce((n) => n + 1);
   }
 
-  const brief = state?.latestTechBrief ?? null;
+  const brief = state?.recentActions.find((a) => a.clientRef === selected && a.techBrief)?.techBrief;
   const selectedHero = heroes.find((h) => h.clientRef === selected);
-  const passPath = `/pass/${selected}${selectedHero ? `?tab=${selectedHero.defaultTab}` : ""}`;
+  const passPath = `/pass/${selected}${selectedHero ? `?tab=${selectedHero.defaultTab}${selectedHero.heroNumber === 1 ? "&machine=EQ-156841" : ""}` : ""}`;
 
   return (
     <div className="min-h-dvh bg-[#F3F5F7] text-[#142231]">
-      <header className="flex flex-wrap items-center justify-between gap-3 bg-[#142231] px-6 py-3.5 text-white lg:px-8">
-        <div className="flex items-baseline gap-3">
-          <span className="font-display text-[22px] font-bold">Froid-Pass</span>
-          <span className="text-sm text-[#B9C6D3]">Brévane 2.0 · vue équipe</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 text-[13px]">
-          {weather?.cities.map((c) => (
-            <span key={c.city} className="rounded-full border border-[#3A4D60] px-3 py-1.5 text-[#D5DEE7]">
-              {c.city} {Math.round(c.temperatureC)} °C
-              {c.heatwaveRisk !== "Normal" && <strong className="ml-1 text-[#FFB27A]">· {c.heatwaveRisk}</strong>}
-            </span>
-          ))}
-          {weather && <span className="text-[#8FA1B3]">{weather.source === "open-meteo-live" ? "météo en direct" : "météo saisonnière"}</span>}
-          <a href="/stage" className="rounded-full bg-white px-3 py-1.5 font-semibold text-[#142231]">Mode scène</a>
-        </div>
-      </header>
+      <AppNav />
 
       <main className="mx-auto flex max-w-[1400px] flex-col gap-5 px-4 py-5 lg:px-8">
-        <section className="flex flex-col gap-2">
-          <h1 className="font-display text-2xl font-bold leading-tight lg:text-[28px]">
-            Le client devient le capteur : 10 secondes de relevé, et Brévane voit les pannes arriver.
-          </h1>
-          <div className="flex flex-wrap gap-2 text-[13px]">
-            {["Sauvegarde judiciaire depuis le 14/10/2026", "+1 M€/an à trouver avant le 30/06/2027", "0 embauche, 0 licenciement", "Investissement < 10 k€"].map((t) => (
-              <span key={t} className="rounded-full bg-[#E6F0FA] px-3 py-1 font-medium text-[#08467F]">{t}</span>
-            ))}
+        <section className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h1 className="font-display text-2xl font-bold">Planning SAV</h1>
+            <p className="text-sm text-[#4A5866]">
+              Repérez les visites bloquées et préparez le départ du technicien.
+            </p>
           </div>
+          <a href="/equipe/techniciens" className="text-sm font-semibold">Voir le suivi des techniciens →</a>
         </section>
 
-        <Counters counters={state?.counters} targets={overview.tribunalTargets} />
+
 
         <div className="flex flex-wrap items-start gap-5">
           {/* Colonne gauche : recherche + héros */}
@@ -101,6 +86,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
                   className="w-full bg-transparent text-[15px] outline-none"
                 />
               </label>
+              <details><summary className="mt-2 cursor-pointer text-sm font-semibold">Filtres · {FILTERS.find(f => f.key === filter)?.label}</summary>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {FILTERS.map((f) => (
                   <button
@@ -113,6 +99,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
                   </button>
                 ))}
               </div>
+              </details>
               {results && (
                 <div className="mt-3 flex flex-col">
                   <div className="mb-1 text-xs text-[#4A5866]">{results.totalMatched.toLocaleString("fr-FR")} client(s) trouvé(s)</div>
@@ -124,7 +111,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
             </div>
 
             <div className="rounded-2xl border border-[#D9DFE5] bg-white p-4">
-              <h2 className="mb-2 text-[15px] font-bold">Les 4 cas à montrer</h2>
+              <h2 className="mb-2 text-[15px] font-bold">Dossiers de démonstration</h2>
               <div className="flex flex-col gap-2">
                 {heroes.map((h) => (
                   <button
@@ -157,6 +144,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
           {/* Droite : QR + brief technicien + activité */}
           <section className="flex min-w-0 flex-[1_1_320px] flex-col gap-3">
             <Dispatch key={selected} clientRef={selected} refresh={refresh} />
+            <details><summary className="cursor-pointer py-2 font-semibold">Partager les accès</summary>
             <div className="flex items-center gap-4 rounded-2xl border border-[#D9DFE5] bg-white p-4">
               <div className="rounded-lg bg-white p-1.5 ring-1 ring-[#D9DFE5]">
                 {origin ? <QRCodeSVG value={origin + passPath} size={124} level="M" /> : <div className="h-[124px] w-[124px]" />}
@@ -164,7 +152,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
               <div className="flex min-w-0 flex-col gap-1">
                 <div className="text-[15px] font-bold">Scannez avec votre téléphone</div>
                 <div className="text-[13px] leading-snug text-[#4A5866]">
-                  C'est le QR collé sur la machine{selectedHero ? ` de ${displayName(selectedHero.name)}` : ""}. Aucune appli, aucun mot de passe.
+                  Accès à la fiche client sans installation.
                 </div>
                 <a href={passPath} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[13px] font-semibold">
                   Ouvrir la fiche <ExternalLink size={14} aria-hidden="true" />
@@ -172,19 +160,18 @@ export default function Desk({ overview }: { overview: OverviewData }) {
               </div>
             </div>
 
+            <TechQr clientRef={selected} origin={origin} /></details>
+
             <div className="flex flex-col gap-2.5 rounded-2xl bg-[#142231] p-4 text-white">
               <h2 className="text-[15px] font-bold">Côté technicien</h2>
               {brief ? (
                 <>
-                  <div className="text-[13px] text-[#B9C6D3]">Pour {brief.technicienNom} · SMS + message vocal</div>
-                  <p className="rounded-xl bg-[#1E3245] p-3 text-sm leading-relaxed">{brief.voiceScriptFr}</p>
-                  <button onClick={() => speakFr(brief.voiceScriptFr)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white font-semibold text-[#142231]">
-                    <Volume2 size={18} aria-hidden="true" /> Écouter
-                  </button>
+                  <div className="text-[13px] text-[#B9C6D3]">Fiche de départ de {brief.technicienNom}, sur son téléphone</div>
+                  <BriefCard brief={brief} dark />
                 </>
               ) : (
                 <p className="text-sm leading-relaxed text-[#D5DEE7]">
-                  Dès qu'un client signale un souci ou qu'une pièce est débloquée, le message envoyé au technicien apparaît ici, en français, prêt à écouter.
+                  Dès qu'un client signale un souci ou qu'une pièce est débloquée, la fiche de départ apparaît ici, en français, prêt à écouter.
                 </p>
               )}
             </div>
@@ -199,7 +186,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
                         {new Date(a.timestamp).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })} · {displayName(a.clientName)}
                       </span>
                       <br />
-                      {a.label}
+                      <button className="text-left font-medium text-[#08467F]" onClick={() => open(a.clientRef)}>{a.label} →</button>
                     </li>
                   ))}
                 </ol>
@@ -211,7 +198,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
         </div>
 
         <section className="rounded-2xl border border-[#D9DFE5] bg-white p-5">
-          <h2 className="text-[17px] font-bold">Ce qu'on dit chez Brévane, ce que montrent les données</h2>
+          <details><summary className="cursor-pointer font-bold">Ce que montrent les données</summary>
           <div className="mt-3 grid gap-4 md:grid-cols-3">
             {overview.mythsVsReality.map((m) => (
               <div key={m.id} className="flex flex-col gap-1">
@@ -221,9 +208,10 @@ export default function Desk({ overview }: { overview: OverviewData }) {
                 <div className="text-xs text-[#4A5866]">{m.definition} · source : {m.source}</div>
               </div>
             ))}
-          </div>
+          </div></details>
         </section>
 
+        <Counters counters={state?.counters} targets={overview.tribunalTargets} />
         <footer className="flex flex-wrap items-center justify-between gap-3 pb-4 text-xs text-[#4A5866]">
           <span>
             Données : export Brévane du {overview.exportDate} · {overview.counts.equipmentsTotal.toLocaleString("fr-FR")} machines ·{" "}

@@ -6,6 +6,7 @@ import { fetchPass, postAction } from "@/components/pass/api";
 import { Btn, Card, dayLabel, slotLabel } from "@/components/pass/ui";
 
 export default function Dispatch({ clientRef, refresh }: { clientRef: string; refresh: () => void }) {
+  const [pickup, setPickup] = useState<LiveVisitItem>();
   const [visit, setVisit] = useState<LiveVisitItem>();
   const [analysis, setAnalysis] = useState<{
     candidate: DispatchCandidate;
@@ -20,11 +21,33 @@ export default function Dispatch({ clientRef, refresh }: { clientRef: string; re
   useEffect(() => {
     let active = true;
     fetchPass(clientRef).then((client) => {
-      if (active) setVisit(client.liveVisits.find((v) => v.isFgasViolation));
+      if (!active) return;
+      setVisit(client.liveVisits.find((v) => v.isFgasViolation));
+      setPickup(client.liveVisits.find((v) => v.statut === "en_attente_piece" && v.stockAvailableInternally));
     }).catch(() => { if (active) setError("Planning indisponible. Rouvrez la fiche."); });
     return () => { active = false; };
   }, [clientRef]);
 
+  if (pickup && !visit) {
+    const location = pickup.stockSameBranch ? pickup.stockSameBranch + " au dépôt de " + pickup.agence
+      : pickup.stockVansSameBranch ? pickup.stockVansSameBranch + " en véhicule" : pickup.stockOtherBranch + " à transférer depuis l’autre agence";
+    return <Card className="flex flex-col gap-3 border-[#A9D8BB] bg-[#E7F5EC]">
+      <h2 className="text-lg font-bold text-[#11592F]">{pickup.pickupRequested ? "Retrait demandé" : "Visite bloquée · pièce disponible"}</h2>
+      <p className="text-sm">{pickup.pieceLibelle || pickup.pieceAttendue} · {location}</p>
+      <p>{pickup.technicienNom} · {dayLabel(pickup.datePrevue)} · {slotLabel(pickup.creneauPrevu)}</p>
+      {!pickup.pickupRequested && <Btn disabled={!!busy} onClick={async () => {
+        setBusy("assign");
+        try {
+          await postAction({ type: "unlock_stock_part", planifId: pickup.planifId, clientRef });
+          setPickup({ ...pickup, pickupRequested: true });
+          setError("");
+          refresh();
+        } catch { setError("Retrait non enregistré. Réessayez."); }
+        finally { setBusy(undefined); }
+      }}>Préparer le retrait</Btn>}
+      {error && <p role="alert">{error}</p>}
+    </Card>;
+  }
   if (!visit) return error ? <Card>{error}</Card> : null;
   if (assigned) return <Card>Visite confiée à <strong>{assigned}</strong>. Le client peut confirmer son rendez-vous.</Card>;
 

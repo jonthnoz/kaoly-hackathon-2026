@@ -41,7 +41,7 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
     };
   }, [clientRef]);
 
-  const awaitingAssignment = client?.liveVisits.some((v) => v.isFgasViolation && v.replacement);
+  const awaitingAssignment = client?.liveVisits.some((v) => (v.isFgasViolation && v.replacement) || (v.statut === "en_attente_piece" && v.stockAvailableInternally && !v.pickupRequested));
   useEffect(() => {
     if (!awaitingAssignment) return;
     let active = true;

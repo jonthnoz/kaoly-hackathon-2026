@@ -25,8 +25,10 @@ export async function GET(
 
   return NextResponse.json({
     ...detail,
+    canReadPhoto: !!process.env.ANTHROPIC_API_KEY,
     liveVisits: detail.liveVisits.map((visit) => ({
       ...planVisit(visit, detail, shared.reassignedVisits[visit.planifId]),
+      pickupRequested: !!shared.processed["unlock_stock_part:" + visit.planifId],
       confirmedAt: shared.confirmedVisits[visit.planifId],
     })),
     haccpLog: shared.haccpLog.filter((entry) => entry.clientRef === detail.clientRef),

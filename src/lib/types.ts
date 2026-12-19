@@ -91,7 +91,6 @@ export interface OverviewData {
     noHireNoFire: boolean;
     capexLimitEur: number; // 10000
     potentialCashPoolEur: number; // Impayés échus + garanties
-    potentialRecurringResultEurYr: number; // Contrats express + F-Gas + revisites évitées + marge FaaS
     savCallsAvoidableYr: number; // Appels suivi_intervention annuels
   };
   mythsVsReality: MythVsRealityItem[];
@@ -133,6 +132,7 @@ export interface DispatchCandidate {
 
 export interface LiveVisitItem {
   planifId: string;
+  pickupRequested?: boolean;
   confirmedAt?: string;
   datePrevue: string;
   creneauPrevu: string;
@@ -259,6 +259,7 @@ export interface RecentVisitItem {
 }
 
 export interface ClientPassDetail {
+  canReadPhoto?: boolean;
   clientRef: string;
   aliases: string[];
   siret: string;
@@ -335,9 +336,10 @@ export interface DiagnosisResponse {
     technicienNom: string;
     smsText: string;
     voiceScriptFr: string;
+    card?: TechBriefCard;
   };
   impactDelta: {
-    recurringResultEurYr: number; // Coût direct revisite/P1 évitée (~95 €)
+    recurringResultEurYr: number;
     savCallsAvoided: number;
     p1Prevented: number;
   };
@@ -359,12 +361,21 @@ export interface WeatherResponse {
 }
 
 export interface TribunalCounters {
-  cashUnlockedEur: number; // Compteur 1 : Cash S1 2027 (impayés encaissés, ventes leaseur comptant, garanties)
+  oneTimeSavingsEur: number;
+  cashUnlockedEur: number; // Compteur 1 : Cash S1 2027
   recurringResultEurYr: number; // Compteur 2 : Résultat annuel récurrent (vers +1 M€/an Tribunal)
   savCallsAvoided: number; // Compteur 3 : Appels SAV suivi évités (absorbe départ E035)
   p1Prevented: number; // Visites P1 évitées grâce aux relevés HACCP 10s
   fgasFixed: number; // Plaques F-Gas Lyon complétées / infractions bloquées
   actionsCount: number;
+}
+
+/** Fiche de départ du technicien : 4 lignes, rien de plus. */
+export interface TechBriefCard {
+  quand: string;
+  ou: string;
+  quoi: string;
+  prendre: string;
 }
 
 export type LiveActionType =
@@ -392,6 +403,7 @@ export interface LiveActionRecord {
   chargeKg?: number;
   temperatureC?: number | null;
   symptomText?: string;
+  oneTimeSavingsEur: number;
   cashUnlockedEur: number;
   recurringResultEurYr: number;
   savCallsAvoided: number;
@@ -401,6 +413,7 @@ export interface LiveActionRecord {
     technicienNom: string;
     smsText: string;
     voiceScriptFr: string;
+    card?: TechBriefCard;
   };
 }
 
@@ -410,6 +423,7 @@ export type HaccpEntry = Pick<
 >;
 
 export interface SharedStateResponse {
+  processed: Record<string, boolean>;
   confirmedVisits: Record<string, string>;
   reassignedVisits: Record<string, string>;
   haccpLog: HaccpEntry[];
@@ -424,4 +438,40 @@ export interface SharedStateResponse {
 export interface ClientsSearchResponse {
   totalMatched: number;
   items: ClientSummary[];
+}
+
+/* ---------- Suivi du technicien (façon livraison) ---------- */
+
+export type TripStep = "accepted" | "part_ready" | "en_route" | "on_site" | "done";
+
+export interface TripPosition {
+  lat: number;
+  lng: number;
+  accuracyM: number | null;
+  at: string;
+}
+
+export interface TripState {
+  planifId: string;
+  clientRef: string;
+  technicienNom: string;
+  steps: Partial<Record<TripStep, string>>; // horodatage ISO de chaque étape franchie
+  position?: TripPosition; // dernière position GPS partagée par le téléphone du technicien
+  report?: string; // mot du technicien à la fin
+  clientOk?: boolean; // réponse du client après réparation
+}
+
+export interface TripResponse {
+  trip: TripState | null;
+  destination: { lat: number; lng: number; label: string } | null;
+  eta: { minutes: number; distanceKm: number; source: "osrm" | "estimation" } | null;
+}
+
+export interface FleetItem {
+  trip: TripState;
+  clientName: string;
+  city: string;
+  machine: string;
+  destination: TripResponse["destination"];
+  eta: TripResponse["eta"];
 }

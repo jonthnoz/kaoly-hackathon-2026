@@ -145,9 +145,9 @@ export function assessReport(machine: MachineItem, symptomText: string, temperat
     hasHard,
     urgent,
     impactDelta: {
-      recurringResultEurYr: urgent ? 0 : 95,
+      recurringResultEurYr: 0,
       savCallsAvoided: urgent ? 1 : 2,
-      p1Prevented: urgent ? 0 : 1,
+      p1Prevented: 0,
     },
   };
 }
@@ -202,10 +202,23 @@ export async function runDiagnosis(
       : ""
   }${machine?.inManufacturerWarranty ? " SOUS GARANTIE CONSTRUCTEUR." : ""}`;
 
-  const timing = urgent ? "Intervention en urgence aujourd’hui" : "À prévoir en tournée";
-  const reading = typeof req.temperatureC === "number" ? `, ${req.temperatureC} degrés` : "";
-  const check = part ? `Vérifie la disponibilité de la pièce ${part.ref}.` : "Prévois un diagnostic sur place.";
-  const voiceScriptFr = `${timing} chez ${client.name}. ${machine.type} ${machine.marque}${reading}. ${req.symptomText}. ${check}`;
+  // Ce que le technicien lit / entend dans son camion : 4 informations, phrases courtes.
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  const symptom = cap(req.symptomText.trim().replace(/[.\s]+$/, ""));
+  const reading = typeof req.temperatureC === "number" ? ` (${req.temperatureC} °C)` : "";
+  const partName = part ? part.libelle.toLowerCase() : "";
+  const where = part ? stockStatusLabel.replace(/\s*\(.*\)$/, "") : "";
+  const card = {
+    quand: urgent ? "Aujourd’hui, en urgence" : "À votre prochaine tournée",
+    ou: `${client.name} · ${client.address}, ${client.city}`,
+    quoi: `${machine.type} : ${symptom.toLowerCase()}${reading}`,
+    prendre: part ? `${cap(partName)} · ${where}` : "Rien de précis : diagnostic sur place",
+  };
+  const voiceScriptFr = [
+    `${urgent ? "En urgence aujourd’hui" : "Pour votre prochaine tournée"} : ${client.name}, à ${client.city}.`,
+    `${machine.type}${typeof req.temperatureC === "number" ? `, ${req.temperatureC} degrés` : ""}. ${symptom}.`,
+    part ? `Prenez : ${partName}.` : "Prévoyez un diagnostic.",
+  ].join(" ");
 
   const rates = getOverview().metrics.weakSignalVsHardP1;
   return {
@@ -231,6 +244,7 @@ export async function runDiagnosis(
       technicienNom: techNom,
       smsText,
       voiceScriptFr,
+      card,
     },
     impactDelta,
   };

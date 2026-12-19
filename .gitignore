@@ -17,3 +17,5 @@ dist/
 
 # Next.js / TypeScript generated
 *.tsbuildinfo
+
+/public/ocr/

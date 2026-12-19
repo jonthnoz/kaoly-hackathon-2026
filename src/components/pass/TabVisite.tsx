@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, PackageCheck, ShieldAlert, Volume2 } from "lucide-react";
-import type { ClientPassDetail, LiveActionRecord, LiveVisitItem } from "@/lib/types";
-import { postAction, speakFr } from "./api";
+import { ShieldAlert } from "lucide-react";
+import type { ClientPassDetail, LiveVisitItem } from "@/lib/types";
+import { postAction } from "./api";
 import { Btn, Card, DoneNote, Kicker, Pill, dayLabel, firstName, shortDate, slotLabel } from "./ui";
+import TripTracker from "./TripTracker";
 
 interface Props {
   client: ClientPassDetail;
@@ -28,7 +29,7 @@ export default function TabVisite({ client, done, markDone, goMachines }: Props)
         </Card>
       ) : (
         visits.map((v) => (
-          <VisitCard key={v.planifId} client={client} visit={v} done={done} markDone={markDone} />
+          <VisitCard key={v.planifId} client={client} visit={v} done={done} markDone={markDone} goMachines={goMachines} />
         ))
       )}
 
@@ -55,31 +56,30 @@ function VisitCard({
   visit: v,
   done,
   markDone,
+  goMachines,
 }: {
   client: ClientPassDetail;
   visit: LiveVisitItem;
   done: Record<string, string>;
   markDone: (key: string, value?: string) => void;
+  goMachines: () => void;
 }) {
   const [busy, setBusy] = useState(false);
-  const [brief, setBrief] = useState<LiveActionRecord["techBrief"] | null>(null);
 
   const waitingPart = v.statut === "en_attente_piece";
   const partInStock = waitingPart && v.stockAvailableInternally;
   const needsReassign = v.isFgasViolation;
-  const unlockKey = `unlock:${v.planifId}`;
   const confirmKey = `confirm:${v.planifId}`;
 
   const confirmed = !!v.confirmedAt || !!done[confirmKey];
 
-  async function run(type: "unlock_stock_part" | "confirm_visit", key: string) {
+  async function confirmVisit() {
     setBusy(true);
     try {
-      const state = await postAction({
-        type, clientRef: client.clientRef, planifId: v.planifId, equipementId: v.equipementId,
+      await postAction({
+        type: "confirm_visit", clientRef: client.clientRef, planifId: v.planifId, equipementId: v.equipementId,
       });
-      markDone(key);
-      if (type !== "confirm_visit") setBrief(state.latestTechBrief ?? null);
+      markDone(confirmKey);
     } catch {
       alert("Connexion impossible, réessayez.");
     } finally {
@@ -87,16 +87,10 @@ function VisitCard({
     }
   }
 
-  const where = [
-    v.stockSameBranch > 0 && `${v.stockSameBranch} au dépôt de ${v.agence}`,
-    v.stockVansSameBranch > 0 && `${v.stockVansSameBranch} dans les camions`,
-    v.stockOtherBranch > 0 && `${v.stockOtherBranch} à l'autre agence`,
-  ].filter(Boolean);
-
   const steps = [
     { label: v.interventionOrigine ? "Premier passage fait" : "Demande reçue", ok: true },
     waitingPart
-      ? { label: done[unlockKey] || partInStock ? "Pièce trouvée en stock" : "Pièce commandée", ok: !!done[unlockKey] || partInStock }
+      ? { label: v.pickupRequested ? "Retrait demandé au technicien" : partInStock ? "Pièce disponible à l’agence" : "Pièce commandée", ok: !!v.pickupRequested }
       : { label: needsReassign ? "Recherche d’un frigoriste" : "Technicien planifié", ok: !needsReassign },
     { label: v.statut === "en_cours" ? "Technicien en route ou sur place" : "Passage du technicien", ok: v.statut === "en_cours" },
   ];
@@ -125,23 +119,7 @@ function VisitCard({
         </ol>
       </Card>
 
-      {partInStock && (
-        <Card className="flex flex-col gap-2 border-[#A9D8BB] bg-[#E7F5EC]">
-          <div className="flex items-center gap-2 text-base font-bold text-[#11592F]">
-            <PackageCheck size={20} aria-hidden="true" /> Bonne nouvelle : plus besoin d'attendre
-          </div>
-          <p className="text-sm leading-relaxed text-[#1B3A2A]">
-            La pièce qu'il vous faut ({v.pieceLibelle || v.pieceAttendue}) est déjà chez nous : {where.join(", ")}.
-          </p>
-          {done[unlockKey] ? (
-            <DoneNote>Pièce réservée pour votre réparation</DoneNote>
-          ) : (
-            <Btn kind="success" disabled={busy} onClick={() => run("unlock_stock_part", unlockKey)}>
-              Utiliser cette pièce
-            </Btn>
-          )}
-        </Card>
-      )}
+      {(!needsReassign || confirmed) && <TripTracker clientRef={client.clientRef} visit={v} onProblem={goMachines} />}
 
       {needsReassign && (
         <Card className="flex flex-col gap-2 border-[#F2C9AE] bg-[#FFF8F2]">
@@ -165,23 +143,12 @@ function VisitCard({
         {needsReassign ? null : confirmed ? (
           <DoneNote>Rendez-vous confirmé, pas besoin d'appeler</DoneNote>
         ) : (
-          <Btn disabled={busy} onClick={() => run("confirm_visit", confirmKey)}>
+          <Btn disabled={busy} onClick={confirmVisit}>
             Je confirme
           </Btn>
         )}
       </Card>
 
-      {brief && (
-        <Card className="flex flex-col gap-2 border-0 bg-[#142231] text-white">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <CheckCircle2 size={18} aria-hidden="true" /> {firstName(brief.technicienNom)} a été prévenu
-          </div>
-          <p className="text-[13px] leading-relaxed text-[#D5DEE7]">{brief.voiceScriptFr}</p>
-          <Btn kind="light" onClick={() => speakFr(brief.voiceScriptFr)}>
-            <Volume2 size={18} aria-hidden="true" /> Écouter son message
-          </Btn>
-        </Card>
-      )}
     </>
   );
 }

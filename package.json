@@ -7,14 +7,20 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "etl": "python3 scripts/etl_build_data.py"
+    "etl": "python3 scripts/etl_build_data.py",
+    "postinstall": "node scripts/ocr-assets.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@types/leaflet": "^1.9.23",
+    "leaflet": "^1.9.4",
     "lucide-react": "^0.511.0",
     "next": "^15.3.3",
     "qrcode.react": "^4.2.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.8",
