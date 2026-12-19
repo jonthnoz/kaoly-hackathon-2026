@@ -40,7 +40,7 @@ export default function Counters({
           <Num n={c.recurringResultEurYr} prefix="+" /><span className="text-lg font-semibold text-[#4A5866]"> / an</span>
         </div>
         <div className="mt-2 h-2 rounded-full bg-[#E7EBEF]" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Progression vers l'objectif tribunal">
-          <div className="h-2 rounded-full bg-[#0A58A8] transition-all duration-1000 ease-out" style={{ width: `${Math.max(pct, c.recurringResultEurYr ? 1 : 0)}%` }} />
+          <div className="h-2 rounded-full bg-[#1F7A63] transition-all duration-1000 ease-out" style={{ width: `${Math.max(pct, c.recurringResultEurYr ? 1 : 0)}%` }} />
         </div>
         <div className="mt-1.5 text-[13px] text-[#4A5866]">Contrats renouvelés · objectif global +{fmt(targets.recurringResultTargetEurYr)} € / an avant le 30/06/2027</div>
       </div>

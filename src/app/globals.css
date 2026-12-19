@@ -10,8 +10,8 @@
   --color-muted: #4a5866;      /* texte secondaire */
   --color-line: #d9dfe5;       /* bordures */
   --color-canvas: #f3f5f7;     /* fond de page */
-  --color-brand: #0a58a8;      /* action principale, liens, logo */
-  --color-brand-soft: #e6f0fa;
+  --color-brand: #1f7a63;      /* action principale, liens, logo */
+  --color-brand-soft: #e2f2ec;
   --color-ok: #146c3a;         /* tout va bien, validé */
   --color-ok-soft: #e7f5ec;
   --color-warn: #b4470b;       /* à faire, urgence */
@@ -25,7 +25,7 @@
 
   /* En couche « base » pour que les classes text-* des composants restent prioritaires. */
   a {
-    color: #0a58a8;
+    color: #1f7a63;
   }
 }
 
@@ -34,7 +34,7 @@
 @keyframes fp-flash { 0% { background: #fff3c4; } 100% { background: transparent; } }
 @keyframes fp-pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes fp-draw { to { stroke-dashoffset: 0; } }
-@keyframes fp-pulse { 0% { box-shadow: 0 0 0 0 rgba(10, 88, 168, 0.55); } 100% { box-shadow: 0 0 0 16px rgba(10, 88, 168, 0); } }
+@keyframes fp-pulse { 0% { box-shadow: 0 0 0 0 rgba(31, 122, 99, 0.55); } 100% { box-shadow: 0 0 0 16px rgba(31, 122, 99, 0); } }
 @keyframes fp-bump { 0% { color: inherit; } 30% { color: #146c3a; transform: scale(1.06); } 100% { transform: none; } }
 @keyframes fp-step { 0% { transform: scale(0.3); } 70% { transform: scale(1.35); } 100% { transform: scale(1); } }
 .fp-new { animation: fp-slide-in 0.45s ease-out, fp-flash 2.2s ease-out; border-radius: 8px; }

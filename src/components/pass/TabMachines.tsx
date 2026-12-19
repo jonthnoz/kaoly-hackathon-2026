@@ -102,7 +102,7 @@ export default function TabMachines(props: Props) {
                 i ? "border-t border-[#E7EBEF]" : ""
               }`}
             >
-              <span className={`flex h-10 w-10 flex-none items-center justify-center rounded-xl ${s.tone === "warn" ? "bg-[#FFF1E6] text-[#B4470B]" : "bg-[#E6F0FA] text-[#0A58A8]"}`}>
+              <span className={`flex h-10 w-10 flex-none items-center justify-center rounded-xl ${s.tone === "warn" ? "bg-[#FFF1E6] text-[#B4470B]" : "bg-[#E2F2EC] text-[#1F7A63]"}`}>
                 <Icon size={20} aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
@@ -284,7 +284,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
         <Card className="flex flex-col gap-2.5">
           <label
             className={`flex min-h-14 cursor-pointer items-center justify-center gap-2.5 rounded-xl text-[17px] font-semibold ${
-              vision === "analyzing" ? "bg-[#E7EBEF] text-[#4A5866]" : "bg-[#0A58A8] text-white"
+              vision === "analyzing" ? "bg-[#E7EBEF] text-[#4A5866]" : "bg-[#1F7A63] text-white"
             }`}
           >
             {vision === "analyzing" ? <Logo state="thinking" size={26} /> : <Camera size={22} aria-hidden="true" />}
@@ -315,7 +315,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
         <Card className="flex flex-col items-center gap-2.5">
           <label className="text-center text-sm font-semibold">Ou saisir la température (°C)
             <div className="mt-2 flex items-center justify-center gap-2">
-              <button type="button" className="size-12 rounded-full bg-[#E6F0FA] text-2xl" aria-label="Changer le signe" disabled={vision === "analyzing"} onClick={() => setReading(reading.startsWith("-") ? reading.slice(1) : "-" + reading)}>±</button>
+              <button type="button" className="size-12 rounded-full bg-[#E2F2EC] text-2xl" aria-label="Changer le signe" disabled={vision === "analyzing"} onClick={() => setReading(reading.startsWith("-") ? reading.slice(1) : "-" + reading)}>±</button>
               <input aria-label="Température affichée" inputMode="decimal" placeholder="—" value={reading} disabled={vision === "analyzing"} onChange={e => setReading(e.target.value)} className="w-40 rounded-xl border border-[#8C99A6] py-2 text-center text-4xl font-bold" />
             </div>
           </label>
@@ -331,7 +331,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
         {busy ? "Enregistrement…" : temp === null ? "Enregistrer le relevé" : "Enregistrer " + temp.toLocaleString("fr-FR") + " °C"}
       </Btn>}
       <div className="flex flex-col gap-2">
-          <button className="min-h-11 text-left font-semibold text-[#08467F]" aria-expanded={showSymptoms} onClick={() => setShowSymptoms(!showSymptoms)}>{showSymptoms ? "− Observation pour le technicien" : "+ Une observation pour le technicien"}</button>
+          <button className="min-h-11 text-left font-semibold text-[#165A49]" aria-expanded={showSymptoms} onClick={() => setShowSymptoms(!showSymptoms)}>{showSymptoms ? "− Observation pour le technicien" : "+ Une observation pour le technicien"}</button>
           {showSymptoms && <>
 
           <div className="flex flex-wrap gap-2">
@@ -399,7 +399,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
               </div>
             </form>
           )}
-          <a href={`/api/attestation/${encodeURIComponent(client.clientRef)}/${encodeURIComponent(m.equipementId)}`} target="_blank" rel="noreferrer" className="flex min-h-11 items-center gap-2 text-sm font-semibold text-[#0A58A8]">
+          <a href={`/api/attestation/${encodeURIComponent(client.clientRef)}/${encodeURIComponent(m.equipementId)}`} target="_blank" rel="noreferrer" className="flex min-h-11 items-center gap-2 text-sm font-semibold text-[#1F7A63]">
             <FileText size={18} aria-hidden="true" /> Mon attestation de contrôle
           </a>
         </Card></details>

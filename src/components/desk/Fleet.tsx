@@ -9,9 +9,9 @@ import { displayName } from "@/components/pass/ui";
 
 const STATUS: Record<TripStep | "none", { label: string; cls: string }> = {
   none: { label: "Prévu", cls: "bg-[#E7EBEF] text-[#3E4C59]" },
-  accepted: { label: "Acceptée", cls: "bg-[#E6F0FA] text-[#08467F]" },
-  part_ready: { label: "Pièce chargée", cls: "bg-[#E6F0FA] text-[#08467F]" },
-  en_route: { label: "En route", cls: "bg-[#0A58A8] text-white" },
+  accepted: { label: "Acceptée", cls: "bg-[#E2F2EC] text-[#165A49]" },
+  part_ready: { label: "Pièce chargée", cls: "bg-[#E2F2EC] text-[#165A49]" },
+  en_route: { label: "En route", cls: "bg-[#1F7A63] text-white" },
   on_site: { label: "Sur place", cls: "bg-[#FFF1E6] text-[#9A3A08]" },
   done: { label: "Terminée", cls: "bg-[#E7F5EC] text-[#11592F]" },
 };
@@ -59,8 +59,8 @@ export default function Fleet({ compact = false }: { compact?: boolean } = {}) {
         </span>
       </div>
       {items.length === 0 ? (
-        <p className="mt-2 text-sm text-[#4A5866]">
-          Aucune mission démarrée. Ouvrez l'onglet <a href="/tech/CLI-15663/PLAN-2026-0007">Technicien</a> et appuyez sur « J'accepte la mission ».
+        <p className={`${compact ? "" : "mt-2"} text-sm text-[#4A5866]`}>
+          {compact ? "Personne en route pour l'instant. Dès qu'un technicien accepte sa mission, il apparaît ici sur la carte." : <>Aucune mission démarrée. Ouvrez l'onglet <a href="/tech/CLI-15663/PLAN-2026-0007">Technicien</a> et appuyez sur « J'accepte la mission ».</>}
         </p>
       ) : (
         <div className={`mt-3 grid gap-4 ${compact ? "" : "lg:grid-cols-[1.2fr_1fr]"}`}>
@@ -74,7 +74,7 @@ export default function Fleet({ compact = false }: { compact?: boolean } = {}) {
                   <div className="flex items-center gap-2">
                     <span className="text-[15px] font-semibold">{i.trip.technicienNom}</span>
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${st.cls}`}>{st.label}</span>
-                    {i.eta && <span className="ml-auto text-sm font-bold text-[#0A58A8]">{i.eta.minutes} min</span>}
+                    {i.eta && <span className="ml-auto text-sm font-bold text-[#1F7A63]">{i.eta.minutes} min</span>}
                   </div>
                   <div className="text-[13px] text-[#3E4C59]">
                     {displayName(i.clientName)}, {i.city} · {i.machine}
@@ -133,11 +133,11 @@ function FleetMap({ items }: { items: FleetItem[] }) {
           const p: [number, number] = [i.trip.position.lat, i.trip.position.lng];
           pts.push(p);
           L.marker(p, {
-            icon: L.divIcon({ className: "", html: '<div class="fp-pulse" style="width:20px;height:20px;border-radius:50%;background:#0A58A8;border:4px solid #fff"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }),
+            icon: L.divIcon({ className: "", html: '<div class="fp-pulse" style="width:20px;height:20px;border-radius:50%;background:#1F7A63;border:4px solid #fff"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }),
           })
             .bindTooltip(`${i.trip.technicienNom}${i.eta ? ` · ${i.eta.minutes} min` : ""}`, { permanent: true, direction: "top", offset: [0, -10] })
             .addTo(layer.current!);
-          if (i.destination) L.polyline([p, [i.destination.lat, i.destination.lng]], { color: "#0A58A8", weight: 2, dashArray: "6 6" }).addTo(layer.current!);
+          if (i.destination) L.polyline([p, [i.destination.lat, i.destination.lng]], { color: "#1F7A63", weight: 2, dashArray: "6 6" }).addTo(layer.current!);
         }
       }
       if (pts.length) map.current.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 14 });

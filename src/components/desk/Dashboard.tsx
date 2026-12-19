@@ -224,7 +224,7 @@ export default function Dashboard({ overview }: { overview: OverviewData }) {
               </div>
 
               {/* Champs */}
-              <dl className="grid gap-x-6 gap-y-2.5 px-4 py-3 md:grid-cols-2">
+              <dl className="grid gap-x-4 gap-y-2 px-4 py-3 md:grid-cols-2">
                 <Field label="Client">{displayName(detail.name)} <span style={{ color: C.muted }}>· {detail.clientRef}</span></Field>
                 <Field label="Adresse">{detail.address}, {detail.city}</Field>
                 <Field label="Agence">{detail.agence}</Field>
@@ -296,22 +296,39 @@ export default function Dashboard({ overview }: { overview: OverviewData }) {
           )}
         </Panel>
 
-        {/* ===== Colonne 3 : techniciens + indicateurs ===== */}
+        {/* ===== Colonne 3 : indicateurs + techniciens ===== */}
         <div className="flex min-h-0 flex-col gap-2">
-          <Panel title="Techniciens sur le terrain" grow>
-            <div className="p-3"><Fleet compact /></div>
-          </Panel>
-          <Panel title="Indicateurs">
-            <div className="flex flex-col divide-y" style={{ borderColor: C.line }}>
+          <Panel title="Résultats en direct">
+            <div className="flex flex-col divide-y divide-[#E9ECEE]">
+              <Kpi label="Gain par an (estimé)" value={state?.counters.recurringResultEurYr ?? 0} prefix="+" target={overview.tribunalTargets.recurringResultTargetEurYr} note="objectif +1 000 000 € / an avant le 30/06/2027" big />
               <Kpi label="Argent récupéré (simulé)" value={state?.counters.cashUnlockedEur ?? 0} note={`sur ${eur0(overview.tribunalTargets.potentialCashPoolEur)} récupérables`} />
-              <Kpi label="Gain par an (estimé)" value={state?.counters.recurringResultEurYr ?? 0} prefix="+" target={overview.tribunalTargets.recurringResultTargetEurYr} note="objectif +1 000 000 € / an avant le 30/06/2027" />
               <Kpi label="Économies (estimées)" value={state?.counters.oneTimeSavingsEur ?? 0} note={`${state?.counters.savCallsAvoided ?? 0} appels évités`} />
+            </div>
+          </Panel>
+          <Panel title="Techniciens" grow>
+            <div className="p-3"><Fleet compact /></div>
+            <div className="border-t px-3 pb-3 pt-2" style={{ borderColor: C.line }}>
+              <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wide" style={{ color: C.muted }}>Interventions prévues</div>
+              {heroes.map((h) => {
+                const v = heroDetails[h.clientRef]?.liveVisits[0];
+                if (!v) return null;
+                return (
+                  <button key={h.clientRef} onClick={() => setSelected(h.clientRef)} className={`flex w-full items-center gap-2.5 rounded px-1.5 py-1.5 text-left ${h.clientRef === selected ? "bg-[#E4F1EC]" : "hover:bg-[#F4F6F7]"}`}>
+                    <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-[#1F3A3D] text-[11px] font-bold text-white" aria-hidden="true">{v.technicienNom.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{v.technicienNom}</span>
+                      <span className="block truncate text-xs" style={{ color: C.muted }}>{displayName(h.name)} · {dayLabel(v.datePrevue).replace(/^\w+ /, "")} {slotLabel(v.creneauPrevu)}</span>
+                    </span>
+                    <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: PRIO[v.priorite]?.color ?? PRIO.info.color }} title={PRIO[v.priorite]?.label} />
+                  </button>
+                );
+              })}
             </div>
             <button
               onClick={() => {
                 if (confirm("Remettre la démo à zéro ?")) reset();
               }}
-              className="m-3 flex h-8 w-[calc(100%-24px)] items-center justify-center gap-1.5 rounded border bg-white text-xs font-semibold hover:bg-[#F4F6F7]"
+              className="mx-3 mb-3 flex h-8 w-[calc(100%-24px)] items-center justify-center gap-1.5 rounded border bg-white text-xs font-semibold hover:bg-[#F4F6F7]"
               style={{ borderColor: C.line }}
             >
               <RotateCcw size={13} aria-hidden="true" /> Remettre la démo à zéro
@@ -337,7 +354,7 @@ function Panel({ title, right, grow = false, children }: { title: string; right?
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[130px_1fr] items-baseline gap-2">
+    <div className="grid grid-cols-[112px_1fr] items-baseline gap-2">
       <dt className="text-right text-xs" style={{ color: C.muted }}>{label}</dt>
       <dd className="min-w-0 font-medium">{children}</dd>
     </div>
@@ -356,16 +373,16 @@ function Journal({ who, when, accent = false, urgent = false, children }: { who:
   );
 }
 
-function Kpi({ label, value, note, prefix = "", target }: { label: string; value: number; note: string; prefix?: string; target?: number }) {
+function Kpi({ label, value, note, prefix = "", target, big = false }: { label: string; value: number; note: string; prefix?: string; target?: number; big?: boolean }) {
   const { value: v, bumped } = useCountUp(value);
   return (
     <div className="px-3 py-2.5">
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-xs" style={{ color: C.muted }}>{label}</span>
-        <span key={bumped} className={`font-display text-xl font-bold tabular-nums ${bumped ? "fp-bump" : ""}`}>{prefix}{Math.round(v).toLocaleString("fr-FR")} €</span>
+        <span key={bumped} className={`font-display font-bold tabular-nums ${big ? "text-[26px] text-[#12603F]" : "text-lg"} ${bumped ? "fp-bump" : ""}`}>{prefix}{Math.round(v).toLocaleString("fr-FR")} €</span>
       </div>
       {target ? (
-        <div className="mt-1 h-1.5 rounded-full bg-[#E9ECEE]"><div className="h-1.5 rounded-full transition-all duration-1000" style={{ width: `${Math.min(100, Math.max(value ? 1 : 0, (value / target) * 100))}%`, background: C.accent }} /></div>
+        <div className="mt-1.5 h-2 rounded-full bg-[#E9ECEE]"><div className="h-2 rounded-full transition-all duration-1000" style={{ width: `${Math.min(100, Math.max(value ? 1 : 0, (value / target) * 100))}%`, background: C.accent }} /></div>
       ) : null}
       <div className="mt-0.5 text-[11px]" style={{ color: C.muted }}>{note}</div>
     </div>
