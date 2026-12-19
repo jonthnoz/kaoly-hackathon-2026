@@ -9,7 +9,7 @@ import TripMap from "./TripMap";
 
 const LABELS: Record<TripStep, string> = {
   accepted: "Mission acceptée",
-  part_ready: "Pièce récupérée",
+  part_ready: "Pièce chargée dans le camion",
   en_route: "En route vers chez vous",
   on_site: "Sur place",
   done: "Réparé",
@@ -18,7 +18,7 @@ const LABELS: Record<TripStep, string> = {
 const hhmm = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
 
 /** Suivi du technicien en direct, côté client (actualisé toutes les 4 secondes). */
-export default function TripTracker({ clientRef, visit, onProblem }: { clientRef: string; visit: LiveVisitItem; onProblem: () => void }) {
+export default function TripTracker({ clientRef, visit, onProblem, onStarted }: { clientRef: string; visit: LiveVisitItem; onProblem: () => void; onStarted?: (started: boolean) => void }) {
   const [data, setData] = useState<TripResponse | null>(null);
   const [answer, setAnswer] = useState<boolean | null>(null);
 
@@ -38,6 +38,8 @@ export default function TripTracker({ clientRef, visit, onProblem }: { clientRef
   const name = firstName(trip?.technicienNom ?? visit.technicienNom);
   const enRoute = !!steps.en_route && !steps.on_site;
   const clientOk = answer ?? trip?.clientOk ?? null;
+  const started = !!steps.accepted;
+  useEffect(() => onStarted?.(started), [started, onStarted]);
 
   const hasPart = !!(visit.pieceLibelle || visit.pieceAttendue);
   let headline = `Prévu ${dayLabel(visit.datePrevue)}, ${slotLabel(visit.creneauPrevu)}`;
@@ -45,8 +47,8 @@ export default function TripTracker({ clientRef, visit, onProblem }: { clientRef
   if (steps.done) [headline, Icon] = [`${name} a terminé la réparation`, CheckCircle2];
   else if (steps.on_site) [headline, Icon] = [`${name} est chez vous`, Wrench];
   else if (enRoute) [headline, Icon] = [data?.eta ? `${name} arrive dans ${data.eta.minutes} min` : `${name} est en route`, Car];
-  else if (steps.part_ready) headline = `${name} a récupéré la pièce, il part bientôt`;
-  else if (steps.accepted) headline = hasPart ? `${name} a accepté et récupère la pièce` : `${name} a accepté, il part bientôt`;
+  else if (steps.part_ready) headline = `${name} a la pièce dans son camion, il part bientôt`;
+  else if (steps.accepted) headline = hasPart ? `${name} a accepté, il passe prendre la pièce` : `${name} a accepté, il part bientôt`;
 
   async function reply(ok: boolean) {
     setAnswer(ok);
@@ -64,6 +66,15 @@ export default function TripTracker({ clientRef, visit, onProblem }: { clientRef
         <Icon size={22} className="flex-none text-[#0A58A8]" aria-hidden="true" />
         <div className="text-[17px] font-bold leading-snug">{headline}</div>
       </div>
+      {started && (
+        <div className="flex items-center gap-3 rounded-xl bg-[#F3F5F7] px-3 py-2.5">
+          <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-[#0A58A8] font-display text-base font-bold text-white" aria-hidden="true">{name.charAt(0)}</span>
+          <div className="min-w-0 text-[13px] leading-snug">
+            <div className="text-[15px] font-semibold">{name}</div>
+            <div className="text-[#4A5866]">Technicien Brévane · {visit.equipementLabel}</div>
+          </div>
+        </div>
+      )}
       {enRoute && data?.eta && (
         <div className="text-[13px] text-[#4A5866]">
           Arrivée vers {new Date(Date.now() + data.eta.minutes * 60_000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })} · {data.eta.distanceKm} km

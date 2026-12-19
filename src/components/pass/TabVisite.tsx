@@ -65,6 +65,8 @@ function VisitCard({
   goMachines: () => void;
 }) {
   const [busy, setBusy] = useState(false);
+  // Dès que le technicien a accepté, le suivi en direct devient la seule frise : on masque les anciennes étapes et le rendez-vous à confirmer.
+  const [tripStarted, setTripStarted] = useState(false);
 
   const waitingPart = v.statut === "en_attente_piece";
   const partInStock = waitingPart && v.stockAvailableInternally;
@@ -103,7 +105,7 @@ function VisitCard({
           {v.priorite === "P1" && <Pill tone="warn">Urgent</Pill>}
         </div>
         <div className="text-[17px] font-bold leading-snug">{v.equipementLabel}</div>
-        <ol className="flex flex-col gap-2.5">
+        {!tripStarted && <ol className="flex flex-col gap-2.5">
           {steps.map((s, i) => (
             <li key={s.label} className="flex items-center gap-3 text-sm">
               <span
@@ -116,10 +118,10 @@ function VisitCard({
               <span className={s.ok ? "font-medium" : ""}>{s.label}</span>
             </li>
           ))}
-        </ol>
+        </ol>}
       </Card>
 
-      {(!needsReassign || confirmed) && <TripTracker clientRef={client.clientRef} visit={v} onProblem={goMachines} />}
+      {(!needsReassign || confirmed) && <TripTracker clientRef={client.clientRef} visit={v} onProblem={goMachines} onStarted={setTripStarted} />}
 
       {needsReassign && (
         <Card className="flex flex-col gap-2 border-[#F2C9AE] bg-[#FFF8F2]">
@@ -134,7 +136,7 @@ function VisitCard({
         </Card>
       )}
 
-      <Card className="flex flex-col gap-2.5">
+      {!tripStarted && <Card className="flex flex-col gap-2.5">
         <Kicker>Votre rendez-vous</Kicker>
         <div className="text-xl font-bold first-letter:uppercase">
           {dayLabel(v.datePrevue)}, {slotLabel(v.creneauPrevu)}
@@ -147,7 +149,7 @@ function VisitCard({
             Je confirme
           </Btn>
         )}
-      </Card>
+      </Card>}
 
     </>
   );
