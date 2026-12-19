@@ -106,7 +106,7 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
         {tab !== "machines" && <div className="text-sm text-[#D5DEE7]">{client.address}, {client.city}</div>}
       </header>
 
-      <main className="flex-1 p-4 pb-28">
+      <main className="flex-1 overflow-y-auto p-4 pb-6 md:pb-6">
         {tab === "visite" && <TabVisite client={client} done={done} markDone={markDone} goMachines={() => selectTab("machines")} />}
         {tab === "machines" && (
           <TabMachines fromLink={tabNonce === 0} key={tabNonce} client={client} done={done} markDone={markDone} register={register} setRegister={setRegister} />
@@ -114,7 +114,7 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
         {tab === "compte" && <TabCompte onUpdate={patch=>setClient(c=>c && ({...c,...patch}))} onRhythm={rhythm => setClient({ ...client, rhythm })} client={client} done={done} markDone={markDone} />}
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-10 mx-auto grid h-[76px] max-w-[480px] grid-cols-3 border-t border-[#D9DFE5] bg-white pb-[env(safe-area-inset-bottom)]">
+      <nav className="sticky bottom-0 z-10 grid h-[76px] w-full flex-none grid-cols-3 border-t border-[#D9DFE5] bg-white pb-[env(safe-area-inset-bottom)]">
         {TABS.map(({ key, label, Icon }) => {
           const on = tab === key;
           return (
@@ -139,8 +139,21 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-[#E4E8EC]">
-      <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-[#F3F5F7] text-[#142231] shadow-sm">{children}</div>
+    <div className="min-h-dvh bg-[#E4E8EC] md:flex md:flex-col md:items-center md:justify-center md:bg-[#DCE3EA] md:px-4 md:py-5">
+      <div className="mb-3 hidden w-full max-w-[410px] items-center justify-between text-xs font-medium text-[#3E4C59] md:flex">
+        <span>Vue téléphone · Restaurateur</span>
+        <span className="flex items-center gap-3">
+          <a href="/equipe/parc" className="font-semibold text-[#0A58A8] hover:underline">Suivi parc</a>
+          <a href="/stage" className="font-semibold text-[#0A58A8] hover:underline">Scène</a>
+          <a href="/" className="font-semibold text-[#142231] hover:underline">Accueil</a>
+        </span>
+      </div>
+      <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-[#F3F5F7] text-[#142231] shadow-sm md:h-[min(830px,calc(100dvh-72px))] md:min-h-0 md:w-[410px] md:max-w-[410px] md:overflow-hidden md:rounded-[40px] md:border-[10px] md:border-[#142231] md:shadow-2xl">
+        <div className="hidden h-5 flex-none items-center justify-center bg-[#142231] md:flex" aria-hidden="true">
+          <span className="h-1.5 w-20 rounded-full bg-[#2A3B4D]" />
+        </div>
+        {children}
+      </div>
     </div>
   );
 }

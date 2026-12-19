@@ -6,6 +6,7 @@ import { useWeather } from "./useShared";
 
 const LINKS = [
   { href: "/equipe", label: "Planning SAV" },
+  { href: "/equipe/parc", label: "Suivi du parc" },
   { href: "/equipe/techniciens", label: "Suivi techniciens" },
   { href: "/client", label: "Espace client" },
   { href: "/technicien", label: "Espace technicien" },

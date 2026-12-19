@@ -231,12 +231,25 @@ export default function TechApp({ clientRef, planifId }: { clientRef: string; pl
 
 function Shell({ name, children }: { name?: string; children: React.ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-[#F3F5F7] text-[#142231]">
-      <header className="bg-[#142231] px-5 py-4 text-white">
-        <div className="flex items-center gap-2 text-xs text-[#B9C6D3]"><Logo size={18} /> Froid-Pass · Technicien</div>
-        <div className="font-display text-xl font-bold">{name ? `Bonjour ${name.split(" ")[0]}` : "Mission"}</div>
-      </header>
-      <main className="flex flex-col gap-3.5 p-4">{children}</main>
+    <div className="min-h-dvh bg-[#E4E8EC] md:flex md:flex-col md:items-center md:justify-center md:bg-[#DCE3EA] md:px-4 md:py-5">
+      <div className="mb-3 hidden w-full max-w-[410px] items-center justify-between text-xs font-medium text-[#3E4C59] md:flex">
+        <span>Vue téléphone · Technicien</span>
+        <span className="flex items-center gap-3">
+          <a href="/equipe" className="font-semibold text-[#0A58A8] hover:underline">Planning SAV</a>
+          <a href="/stage" className="font-semibold text-[#0A58A8] hover:underline">Scène</a>
+          <a href="/" className="font-semibold text-[#142231] hover:underline">Accueil</a>
+        </span>
+      </div>
+      <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-[#F3F5F7] text-[#142231] shadow-sm md:h-[min(830px,calc(100dvh-72px))] md:min-h-0 md:w-[410px] md:max-w-[410px] md:overflow-hidden md:rounded-[40px] md:border-[10px] md:border-[#142231] md:shadow-2xl">
+        <div className="hidden h-5 flex-none items-center justify-center bg-[#142231] md:flex" aria-hidden="true">
+          <span className="h-1.5 w-20 rounded-full bg-[#2A3B4D]" />
+        </div>
+        <header className="flex-none bg-[#142231] px-5 py-4 text-white">
+          <div className="flex items-center gap-2 text-xs text-[#B9C6D3]"><Logo size={18} /> Froid-Pass · Technicien</div>
+          <div className="font-display text-xl font-bold">{name ? `Bonjour ${name.split(" ")[0]}` : "Mission"}</div>
+        </header>
+        <main className="flex flex-1 flex-col gap-3.5 overflow-y-auto p-4">{children}</main>
+      </div>
     </div>
   );
 }

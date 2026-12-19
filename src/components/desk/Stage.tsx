@@ -21,12 +21,28 @@ export default function Stage({ overview }: { overview: OverviewData }) {
             <div className="text-sm font-medium text-[#B9C6D3]">Froid-Pass · Brévane 2.0</div>
             <h1 className="font-display text-3xl font-bold lg:text-4xl">Scannez un cas ou ouvrez sa fiche.</h1>
           </div>
-          <button className="rounded-full bg-white px-4 py-2 font-semibold text-[#142231]" onClick={() => display.current?.showModal()}>Afficher un thermomètre test</button>
-          <dialog ref={display} className="m-auto rounded-3xl p-8 text-center backdrop:bg-black/80">
-            <div className="p-8 font-mono text-[16vw] leading-tight">-18</div>
-            <button onClick={() => display.current?.close()}>Fermer l’afficheur de démonstration</button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#142231] transition hover:bg-[#E6F0FA]" onClick={() => display.current?.showModal()}>
+              Thermomètre test (−18 °C)
+            </button>
+            <a href="/pass/CLI-12939?tab=compte" className="rounded-full border border-[#3A4D60] px-4 py-2 text-sm font-semibold text-white transition hover:border-white">
+              Vitrine Rungis (9 pannes) →
+            </a>
+            <a href="/equipe/parc" className="px-2 py-2 text-sm font-semibold text-[#B9C6D3] hover:text-white">Suivi parc</a>
+            <a href="/equipe" className="px-2 py-2 text-sm font-semibold text-[#B9C6D3] hover:text-white">Planning SAV</a>
+          </div>
+          <dialog ref={display} className="m-auto rounded-3xl border-4 border-[#2A3B4D] bg-[#0B1219] p-8 text-center text-white shadow-2xl backdrop:bg-black/85">
+            <div className="text-xs font-semibold uppercase tracking-widest text-[#8FA1B3]">Afficheur test · Chambre froide négative</div>
+            <div className="my-4 rounded-2xl border border-[#1E3245] bg-black px-10 py-6 font-mono text-[15vw] font-bold leading-none tracking-tight text-[#FF453A] tabular-nums">
+              -18<span className="ml-2 text-[6vw] text-[#FF8A80]">°C</span>
+            </div>
+            <button
+              onClick={() => display.current?.close()}
+              className="mt-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#142231]"
+            >
+              Fermer l’afficheur de démonstration
+            </button>
           </dialog>
-          <a href="/equipe" className="text-sm font-semibold text-[#B9C6D3]">← Vue équipe</a>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:gap-5">
