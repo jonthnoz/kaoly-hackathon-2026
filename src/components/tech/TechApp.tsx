@@ -148,89 +148,102 @@ export default function TechApp({ clientRef, planifId }: { clientRef: string; pl
   const next = nextAction(step, !!part);
   const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${client.address}, ${client.city}`)}`;
 
-  return (
-    <Shell name={techName}>
-      <Card className="flex flex-col gap-3">
-        <div className="text-[15px] font-bold">Votre mission</div>
-        <BriefCard brief={brief} />
-      </Card>
+  const flow = (["accepted", "part_ready", "en_route", "on_site", "done"] as TripStep[]).filter((s) => s !== "part_ready" || part);
+  const doneCount = flow.filter((s) => trip?.steps[s]).length;
+  const STEP_LABEL: Record<TripStep, string> = { accepted: "Mission acceptée", part_ready: "Pièce dans le camion", en_route: "En route", on_site: "Sur place", done: "Réparé" };
+  const headline = step === "none" ? "Nouvelle mission" : step === "done" ? "Mission terminée" : STEP_LABEL[step as TripStep];
 
-      <Card className="flex flex-col gap-3">
-        <ol className="flex flex-col gap-2">
-          {(["accepted", "part_ready", "en_route", "on_site", "done"] as TripStep[]).filter((s) => s !== "part_ready" || part).map((s, i) => {
+  const footer = next ? (
+    <Btn big kind={next.step === "done" ? "success" : "primary"} disabled={busy} onClick={() => advance(next.step)}>
+      {next.label}
+    </Btn>
+  ) : (
+    <div className="flex items-center gap-2.5 rounded-xl bg-[#E7F5EC] p-3 text-[#11592F]">
+      <CheckCircle2 size={22} aria-hidden="true" />
+      <div className="text-[13px] leading-snug">
+        <div className="text-[15px] font-semibold">Mission terminée</div>
+        {trip?.clientOk === true ? "Le client confirme : tout fonctionne." : trip?.clientOk === false ? "Le client signale que ça ne marche pas encore." : "En attente de la confirmation du client."}
+      </div>
+    </div>
+  );
+
+  return (
+    <Shell name={techName} footer={footer}>
+      {/* Où en est la mission */}
+      <Card className="flex flex-col gap-2.5">
+        <div className="flex items-baseline justify-between gap-2">
+          <div className="font-display text-xl font-bold">{headline}</div>
+          <div className="text-xs font-semibold text-[#5B6B78]">{doneCount}/{flow.length}</div>
+        </div>
+        <div className="flex gap-1" aria-hidden="true">
+          {flow.map((s) => (
+            <span key={s} className={`h-1.5 flex-1 rounded-full ${trip?.steps[s] ? "bg-[#1F7A63]" : "bg-[#E1E6E9]"}`} />
+          ))}
+        </div>
+        <ol className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#5B6B78]">
+          {flow.map((s) => {
             const at = trip?.steps[s];
-            const label = { accepted: "Mission acceptée", part_ready: "Pièce chargée dans le camion", en_route: "En route", on_site: "Sur place", done: "Réparé" }[s];
             return (
-              <li key={s} className="flex items-center gap-3 text-sm">
-                <span className={`flex h-7 w-7 flex-none items-center justify-center rounded-full text-sm font-bold ${at ? "bg-[#146C3A] text-white" : "border-2 border-[#D9DFE5] text-[#4A5866]"}`}>
-                  {at ? "✓" : i + 1}
-                </span>
-                <span className={at ? "font-semibold" : "text-[#4A5866]"}>{label}</span>
-                {at && <span className="ml-auto text-xs text-[#4A5866]">{new Date(at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })}</span>}
+              <li key={s} className={at ? "font-semibold text-[#165A49]" : ""}>
+                {at ? "✓ " : ""}{STEP_LABEL[s]}{at ? ` ${new Date(at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })}` : ""}
               </li>
             );
           })}
         </ol>
+      </Card>
 
-        {step === "en_route" && (
-          <div className="flex flex-col gap-2.5 rounded-2xl bg-[#1F3A3D] p-4 text-white">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#A9C7C0]">
-              <Car size={16} aria-hidden="true" /> Mode conduite · ne touchez pas le téléphone
-            </div>
-            <div className="font-display text-4xl font-bold">{route.eta ? `${route.eta.minutes} min` : "En route"}</div>
-            <div className="text-[15px] leading-snug text-[#D5DEE7]">
-              {displayName(client.name)}, {client.city}
-              {route.eta ? ` · ${route.eta.distanceKm} km` : ""}
-            </div>
-            <div className="text-[13px] text-[#A9C7C0]">L'arrivée est détectée toute seule à moins de 150 m.</div>
-            <div className={`flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] ${gps.state === "denied" ? "bg-[#5A2A10] text-[#FFD9C2]" : "bg-[#2B4C4F] text-[#D5DEE7]"}`}>
-              <LocateFixed size={16} aria-hidden="true" />
-              {gps.state === "on" && `Position partagée avec le client (précision ${gps.accuracy} m)`}
-              {gps.state === "waiting" && "Recherche du GPS… autorisez la localisation"}
-              {gps.state === "denied" && "GPS refusé : le client voit seulement les étapes"}
-              {gps.state === "off" && "GPS inactif"}
-            </div>
-            <a href={mapsUrl} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white font-semibold text-[#142231]">
-              <Navigation size={18} aria-hidden="true" /> Ouvrir le GPS (Maps)
-            </a>
+      {step === "en_route" ? (
+        <div className="flex flex-col gap-2.5 rounded-xl bg-[#1F3A3D] p-4 text-white">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#A9C7C0]">
+            <Car size={16} aria-hidden="true" /> Mode conduite · ne touchez pas le téléphone
           </div>
-        )}
+          <div className="font-display text-5xl font-bold">{route.eta ? `${route.eta.minutes} min` : "En route"}</div>
+          <div className="text-[15px] leading-snug text-[#D5DEE7]">
+            {displayName(client.name)}, {client.city}
+            {route.eta ? ` · ${route.eta.distanceKm} km` : ""}
+          </div>
+          <div className="text-[13px] text-[#A9C7C0]">L'arrivée est détectée toute seule à moins de 150 m.</div>
+          <div className={`flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] ${gps.state === "denied" ? "bg-[#5A2A10] text-[#FFD9C2]" : "bg-[#2B4C4F] text-[#D5DEE7]"}`}>
+            <LocateFixed size={16} aria-hidden="true" />
+            {gps.state === "on" && `Position partagée avec le client (précision ${gps.accuracy} m)`}
+            {gps.state === "waiting" && "Recherche du GPS… autorisez la localisation"}
+            {gps.state === "denied" && "GPS refusé : le client voit seulement les étapes"}
+            {gps.state === "off" && "GPS inactif"}
+          </div>
+          <a href={mapsUrl} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white font-semibold text-[#1D2B36] no-underline">
+            <Navigation size={18} aria-hidden="true" /> Ouvrir le GPS (Maps)
+          </a>
+        </div>
+      ) : (
+        <Card className="flex flex-col gap-3">
+          <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#5B6B78]">Votre fiche de départ</div>
+          <BriefCard brief={brief} />
+        </Card>
+      )}
 
-        {step === "on_site" && (
-          <label className="flex flex-col gap-1 text-sm font-medium">
+      {step === "on_site" && (
+        <Card>
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">
             Un mot pour le client (facultatif)
             <textarea
               value={report}
               onChange={(e) => setReport(e.target.value)}
               rows={2}
               placeholder="Ex. joint de porte changé, température revenue à −19 °C"
-              className="rounded-xl border border-[#D9DFE5] p-3 text-[15px] font-normal outline-none"
+              className="rounded-lg border border-[#D6DBDE] p-3 text-[15px] font-normal outline-none focus:border-[#1F7A63]"
             />
           </label>
-        )}
+        </Card>
+      )}
 
-        {next ? (
-          <Btn big kind={next.step === "done" ? "success" : "primary"} disabled={busy} onClick={() => advance(next.step)}>
-            {next.label}
-          </Btn>
-        ) : (
-          <div className="flex flex-col gap-1.5 rounded-xl bg-[#E7F5EC] p-3 text-[#11592F]">
-            <div className="flex items-center gap-2 font-semibold"><CheckCircle2 size={18} aria-hidden="true" /> Mission terminée</div>
-            <div className="text-[13px]">
-              {trip?.clientOk === true ? "Le client confirme : tout fonctionne." : trip?.clientOk === false ? "Le client signale que ça ne marche pas encore." : "En attente de la confirmation du client."}
-            </div>
-          </div>
-        )}
-      </Card>
-
-      <button onClick={resetDemo} className="mx-auto flex items-center gap-1.5 text-xs text-[#4A5866]">
+      <button onClick={resetDemo} className="mx-auto mt-auto flex items-center gap-1.5 text-xs text-[#5B6B78]">
         <RotateCcw size={12} aria-hidden="true" /> Recommencer la mission (démo)
       </button>
     </Shell>
   );
 }
 
-function Shell({ name, children }: { name?: string; children: React.ReactNode }) {
+function Shell({ name, children, footer }: { name?: string; children: React.ReactNode; footer?: React.ReactNode }) {
   return (
     <div className="min-h-dvh bg-[#F0F2F3] md:flex md:flex-col md:items-center md:justify-center md:bg-[#E3E8EA] md:px-4 md:py-5">
       <div className="mb-3 hidden w-full max-w-[640px] flex-col items-center gap-2 md:flex">
@@ -245,7 +258,8 @@ function Shell({ name, children }: { name?: string; children: React.ReactNode })
           <div className="flex items-center gap-2 text-xs text-[#A9C7C0]"><Logo size={18} /> Froid-Pass · Technicien</div>
           <div className="font-display text-xl font-bold">{name ? `Bonjour ${name.split(" ")[0]}` : "Mission"}</div>
         </header>
-        <main className="flex flex-1 flex-col gap-3.5 overflow-y-auto p-4">{children}</main>
+        <main className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">{children}</main>
+        {footer && <div className="sticky bottom-0 flex-none border-t border-[#D6DBDE] bg-white p-3 pb-[max(12px,env(safe-area-inset-bottom))]">{footer}</div>}
       </div>
     </div>
   );

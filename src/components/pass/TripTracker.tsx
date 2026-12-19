@@ -65,7 +65,7 @@ export default function TripTracker({ clientRef, visit, onProblem, onStarted }: 
       </div>
       <div className="flex items-center gap-2.5">
         {enRoute ? <Logo state="live" size={26} /> : steps.done ? <Logo state="done" size={26} /> : <Icon size={22} className="flex-none text-[#1F7A63]" aria-hidden="true" />}
-        <div className="text-[17px] font-bold leading-snug">{headline}</div>
+        <div className="font-display text-xl font-bold leading-snug">{headline}</div>
       </div>
       {started && (
         <div className="flex items-center gap-3 rounded-xl bg-[#F3F5F7] px-3 py-2.5">

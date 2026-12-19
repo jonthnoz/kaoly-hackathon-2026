@@ -66,3 +66,15 @@ a:hover > .fp-logo-idle .fp-logo-flake { animation: fp-spin 1.2s ease-in-out 1; 
 @media (prefers-reduced-motion: reduce) {
   .fp-logo *, .fp-logo { animation: none !important; }
 }
+
+/* ===== Salle de contrôle ===== */
+@keyframes fp-ring { 0% { box-shadow: 0 0 0 0 var(--c); } 100% { box-shadow: 0 0 0 14px transparent; } }
+.fp-incident { animation: fp-ring 1.8s ease-out infinite; }
+.leaflet-tooltip.fp-tip { background: #fff; color: #1d2b36; border: 1px solid #d6dbde; border-radius: 6px; font: 600 12px/1.3 Inter, sans-serif; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+.leaflet-tooltip.fp-tip::before { display: none; }
+.leaflet-tooltip.fp-tip-tech { color: #1f7a63; }
+@keyframes fp-drawer { from { transform: translateX(100%); } to { transform: none; } }
+.fp-drawer { animation: fp-drawer 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes fp-fade { from { opacity: 0; } to { opacity: 1; } }
+.fp-fade { animation: fp-fade 0.2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .fp-incident, .fp-drawer, .fp-fade { animation: none !important; } }
