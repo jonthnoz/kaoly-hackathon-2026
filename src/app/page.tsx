@@ -1,11 +1,7 @@
 import { getOverview } from "@/lib/data";
-import Desk from "@/components/desk/Desk";
+import Home from "@/components/desk/Home";
 
-/**
- * Vue équipe / jury : recherche, 4 cas héros, téléphone client en direct, QR,
- * brief technicien et 3 compteurs tribunal (lus depuis l'état partagé).
- * overview.json est lu au build (page statique) ; tout le reste est en direct via /api.
- */
+/** Accueil : l'idée en une phrase et les 4 espaces (équipe, techniciens, client, technicien). */
 export default function HomePage() {
-  return <Desk overview={getOverview()} />;
+  return <Home overview={getOverview()} />;
 }

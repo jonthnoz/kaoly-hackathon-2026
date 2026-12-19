@@ -19,7 +19,7 @@ export default function Stage({ overview }: { overview: OverviewData }) {
             <div className="text-sm font-medium text-[#B9C6D3]">Froid-Pass · Brévane 2.0</div>
             <h1 className="font-display text-3xl font-bold lg:text-4xl">Sortez votre téléphone : scannez un frigo.</h1>
           </div>
-          <a href="/" className="text-sm font-semibold text-[#B9C6D3]">← Vue équipe</a>
+          <a href="/equipe" className="text-sm font-semibold text-[#B9C6D3]">← Vue équipe</a>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:gap-5">
