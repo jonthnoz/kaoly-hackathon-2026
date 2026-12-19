@@ -82,7 +82,7 @@ export interface OverviewData {
     revisitRatioParisPct: MetricWithDefinition;
     revisitRatioLyonPct: MetricWithDefinition;
     aircallFollowupPct: MetricWithDefinition;
-    weakSignalVsHardP1: MetricWithDefinition;
+    weakSignalVsHardP1: MetricWithDefinition & { numericValue: number; hardP1Pct: number };
     savTempExit: MetricWithDefinition;
   };
   tribunalTargets: {

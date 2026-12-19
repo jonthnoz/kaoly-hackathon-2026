@@ -1022,6 +1022,7 @@ def main() -> None:
                 "label": "Prévention : Signal faible vs Panne franche",
                 "value": f"{weak_p1_pct} % P1 vs {hard_p1_pct} % P1 ({weak_median_days} j d'avance)",
                 "numericValue": weak_p1_pct,
+                "hardP1Pct": hard_p1_pct,
                 "definition": f"Part d'urgences P1 sur symptômes faibles ({weak_symp_p1}/{weak_symp_tot}) vs pannes franches ({hard_symp_p1}/{hard_symp_tot}) ; médiane de {weak_median_days} j entre signal faible non-P1 et P1 ultérieure ({len(weak_gaps)} séquences IDF).",
                 "source": "interventions/interventions_idf.csv",
             },

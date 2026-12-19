@@ -121,3 +121,26 @@ test("another phone can read the confirmation and the client's HACCP register", 
   expect(register[1]).toMatchObject(reading);
   expect((await read(visit.clientRef)).haccpLog).toEqual([]);
 });
+
+test("the stock briefing gives the pickup location and visit time in one short message", async () => {
+  const response = await post(act, {
+    type: "unlock_stock_part", clientRef: "CLI-15663", planifId: "PLAN-2026-0007",
+  });
+  const { smsText, voiceScriptFr } = (await response.json()).latestTechBrief;
+  expect(smsText).toContain("08:00-10:00");
+  expect(smsText).toContain("VEVAP-KAL-100");
+  expect(smsText).toContain("13");
+  expect(voiceScriptFr).toContain("Gennevilliers");
+  expect(voiceScriptFr).toContain("ventilateur");
+  expect(voiceScriptFr.split(/\s+/).length).toBeLessThanOrEqual(24);
+});
+
+test("the diagnosis uses the same historical rates as the dashboard", async () => {
+  for (const [symptomText, rate] of [["vibre", 1.2], ["en panne", 62.1]]) {
+    const response = await post(diagnose, { clientRef, equipementId, symptomText, temperatureC: -17 });
+    const result = await response.json();
+    expect(result.p1RiskPct).toBe(rate);
+    expect(result.techBrief.voiceScriptFr).toContain("-17");
+    expect(result.techBrief.voiceScriptFr.split(/\s+/).length).toBeLessThanOrEqual(28);
+  }
+});

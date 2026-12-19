@@ -1,4 +1,4 @@
-import { getCatalogueStock } from "./data";
+import { getCatalogueStock, getOverview } from "./data";
 import type {
   CataloguePartItem,
   ClientPassDetail,
@@ -197,22 +197,16 @@ export async function runDiagnosis(
       : ""
   }${machine?.inManufacturerWarranty ? " SOUS GARANTIE CONSTRUCTEUR." : ""}`;
 
-  const voiceScriptFr = `Bonjour ${techNom}. ${hasHard ? "Panne franche signalée" : "Signal faible détecté"} chez ${
-    client.name
-  } à ${client.city}, sur ${
-    machine ? `${machine.type} ${machine.marque}` : "leur équipement froid"
-  }.${tempInfo} Le client signale : ${req.symptomText}. Avant de partir, prends la pièce ${
-    part ? `${part.libelle}, référence ${part.ref}` : "de diagnostic standard"
-  } : ${stockStatusLabel}. ${
-    urgent ? "Intervention en urgence aujourd’hui." : machine.breakdowns24m >= 4
-      ? `Attention, cette machine a déjà subi ${machine.breakdowns24m} pannes en deux ans, propose au gérant la bascule en Froid as a Service.`
-      : "Intervention planifiable en tournée normale pour éviter une urgence P1."
-  }`;
+  const timing = urgent ? "Intervention en urgence aujourd’hui" : "À prévoir en tournée";
+  const reading = typeof req.temperatureC === "number" ? `, ${req.temperatureC} degrés` : "";
+  const check = part ? `Vérifie la disponibilité de la pièce ${part.ref}.` : "Prévois un diagnostic sur place.";
+  const voiceScriptFr = `${timing} chez ${client.name}. ${machine.type} ${machine.marque}${reading}. ${req.symptomText}. ${check}`;
 
+  const rates = getOverview().metrics.weakSignalVsHardP1;
   return {
     mode,
     severity,
-    p1RiskPct: severity === "signal_faible" ? 2 : 63,
+    p1RiskPct: hasHard ? rates.hardP1Pct : rates.numericValue,
     suggestedPriority: priority,
     probableCause,
     recommendedPart: part

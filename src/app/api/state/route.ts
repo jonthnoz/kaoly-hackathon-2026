@@ -87,10 +87,17 @@ export async function POST(req: NextRequest) {
       savCallsAvoided = 2; // Eliminates follow-up calls
       label = `Pièce ${visit.pieceAttendue} débloquée du stock interne (${visit.planifId})`;
       if (!techBrief) {
+        const pickup = visit.stockSameBranch > 0
+          ? `${visit.stockSameBranch} en stock à ${visit.agence}`
+          : visit.stockVansSameBranch > 0
+          ? `${visit.stockVansSameBranch} en véhicule à ${visit.agence}`
+          : `${visit.stockOtherBranch} à l’autre agence, transfert à organiser`;
+        const part = visit.pieceLibelle?.toLowerCase() || visit.pieceAttendue;
+        const day = visit.datePrevue.slice(5).split("-").reverse().join("/");
         techBrief = {
           technicienNom: visit.technicienNom,
-          smsText: `[BRÉVANE 2.0 · STOCK] ${client.name} (${visit.planifId}) : ${visit.pieceAttendue} disponible en interne. ${visit.stockSameBranch} au magasin de ${visit.agence}, ${visit.stockVansSameBranch} en véhicule et ${visit.stockOtherBranch} à l’autre agence.`,
-          voiceScriptFr: `Bonjour ${visit.technicienNom}. Pour ${client.name}, la pièce ${visit.pieceLibelle || visit.pieceAttendue} est disponible en interne. Confirmez sa récupération avant le passage.`,
+          smsText: `${visit.priorite} · ${day} ${visit.creneauPrevu} · ${client.name} · ${visit.planifId}\n${visit.pieceAttendue} — ${pickup}. Confirmer le retrait avant départ.`,
+          voiceScriptFr: `Pour ${client.name}, pièce à récupérer avant ${parseInt(visit.creneauPrevu, 10)} heures. ${part}, ${pickup}.`,
         };
       }
     } else if (body.type === "fix_fgas_violation") {
