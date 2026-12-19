@@ -75,3 +75,19 @@
 - [ ] Synchroniser les branches, vérifier la production et le contrôle officiel. Figer la version présentée. Ratz garde l’envoi des cinq éléments sur BuilderBase, visé à 17 h 20 avant la clôture à 17 h 30.
 
 **Si le temps se resserre.** Protéger le comparatif de remplacement, la demande visible en agence, le rappel de facture et la synthèse économique. Garder les variantes financières dans les notes. Reporter les notifications externes, les intégrations ERP et bancaires et toute nouvelle interface qui ne sert pas ces actions.
+
+## Revue transversale · appliquer le même principe à tous les métiers
+
+**Une situation, une action principale, un résultat visible.** Partir de la tâche qui revient le plus souvent. Placer l’exception et les preuves à un geste. Les exemples ci-dessous orientent l’exécution des lots précédents.
+
+| Situation constatée | Décision produit | Preuve à montrer |
+|---|---|---|
+| Boulanger en ouverture, même avec une visite prévue | Le relevé du jour ou de la semaine arrive en premier. La fréquence vient du site, les contrats exportés ne la précisent pas. L’historique reste replié. | Enregistrer puis passer au frigo suivant sans créer de rendez-vous. |
+| Restaurateur avec une échéance | Ouvrir la facture concernée avant le détail des couvertures. | Un paiement fait disparaître le rappel, même sur un autre appareil. |
+| Client qui attend le technicien | Mettre en avant la prochaine étape et l’heure utile. Regrouper les interventions passées derrière « Historique ». | Une seule progression, actualisée par le terrain. |
+| Planificateur et technicien | Montrer d’abord le blocage et la décision à prendre, puis la pièce et le point de retrait. Reléguer les preuves, le GPS et les explications au bon moment. | Le planificateur prépare, le technicien confirme, le client voit l’avancement. |
+| Responsable du parc | Centraliser les écarts, demandes et remplacements économiquement pertinents. Séparer le traitement d’une anomalie du démarchage commercial. | Une machine à examiner peut être suivie sans afficher une vente après chaque relevé. |
+| Direction et jury | Ouvrir sur un cas favorable puis sur la contribution nette des cinq leviers. Présenter les hypothèses au-dessous, avec un cas où conserver la machine reste préférable. | Même calcul dans le README, l’application et le pitch. Séparer gain client, marge Brévane et trésorerie. |
+| Review et livraison | Vérifier les affirmations contre le dernier commit et la production. | Le commit a83ef1d était déjà intégré par la PR 15. Un commentaire antérieur au déploiement ne crée pas une tâche. |
+
+**Correction de la base économique.** Pour EQ-138778, les factures rattachées représentent 2 923 € HT dont 145 € de contrôle. Les 2 778 € de dépannage et revisite sur les deux exercices donnent une base de 1 389 €/an. Avec 520 € d’énergie estimée et 1 656 € de loyer annuel, le gain indicatif devient **253 €/an** si ces réparations sont évitées. Cette comparaison remplace les 754 € du forfait initial. Aucun calendrier de gains mensuels n’est observé.

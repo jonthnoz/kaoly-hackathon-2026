@@ -34,9 +34,9 @@ export default function TabVisite({ client, done, markDone, goMachines }: Props)
       )}
 
       {client.recentVisits.length > 0 && (
-        <Card className="flex flex-col gap-2.5">
-          <Kicker>Dernières interventions</Kicker>
-          {client.recentVisits.slice(0, 5).map((r) => (
+        <details className="rounded-xl bg-white p-4"><summary className="cursor-pointer font-semibold">Historique des interventions</summary>
+        <div className="mt-3 flex flex-col gap-2.5">
+          {client.recentVisits.map((r) => (
             <div key={r.id} className="flex gap-3 text-[13px] leading-snug">
               <span className="w-[78px] flex-none text-[#4A5866]">{shortDate(r.date)}</span>
               <span>
@@ -45,7 +45,7 @@ export default function TabVisite({ client, done, markDone, goMachines }: Props)
               </span>
             </div>
           ))}
-        </Card>
+        </div></details>
       )}
     </div>
   );

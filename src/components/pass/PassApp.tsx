@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CalendarDays, Snowflake, UserRound } from "lucide-react";
 import type { ClientPassDetail } from "@/lib/types";
+import { needsReading } from "@/lib/routine";
 import { fetchPass, loadDone, registerFromServer, saveDone, type HaccpEntry } from "./api";
 import { displayName } from "./ui";
 import TabVisite from "./TabVisite";
@@ -12,8 +13,8 @@ import TabCompte from "./TabCompte";
 export type TabKey = "visite" | "machines" | "compte";
 
 const TABS: { key: TabKey; label: string; Icon: typeof Snowflake }[] = [
+  { key: "machines", label: "Relevés", Icon: Snowflake },
   { key: "visite", label: "Ma visite", Icon: CalendarDays },
-  { key: "machines", label: "Mes machines", Icon: Snowflake },
   { key: "compte", label: "Mon compte", Icon: UserRound },
 ];
 
@@ -33,7 +34,7 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
         if (!alive) return;
         setClient(c);
         setRegister(registerFromServer(c)); // registre HACCP partagé (serveur), visible depuis n'importe quel téléphone
-        setTab((t) => t ?? (c.liveVisits.length > 0 ? "visite" : "machines"));
+        setTab((t) => t ?? (c.machines.some(needsReading) || !c.liveVisits.length ? "machines" : "visite"));
       })
       .catch((e: Error) => alive && setError(e.message));
     return () => {
@@ -98,19 +99,17 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
   return (
     <Shell>
       <header className="bg-[#142231] px-5 pb-4 pt-5 text-white">
-        <div className="text-[13px] font-medium text-[#B9C6D3]">Froid-Pass · Brévane</div>
+
         <h1 className="font-display mt-1.5 text-2xl font-bold leading-tight">{displayName(client.name)}</h1>
-        <div className="text-sm text-[#D5DEE7]">
-          {client.address}, {client.city}
-        </div>
+        {tab !== "machines" && <div className="text-sm text-[#D5DEE7]">{client.address}, {client.city}</div>}
       </header>
 
       <main className="flex-1 p-4 pb-28">
         {tab === "visite" && <TabVisite client={client} done={done} markDone={markDone} goMachines={() => selectTab("machines")} />}
         {tab === "machines" && (
-          <TabMachines key={tabNonce} client={client} done={done} markDone={markDone} register={register} setRegister={setRegister} />
+          <TabMachines fromLink={tabNonce === 0} key={tabNonce} client={client} done={done} markDone={markDone} register={register} setRegister={setRegister} />
         )}
-        {tab === "compte" && <TabCompte client={client} done={done} markDone={markDone} />}
+        {tab === "compte" && <TabCompte onRhythm={rhythm => setClient({ ...client, rhythm })} client={client} done={done} markDone={markDone} />}
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 mx-auto grid h-[76px] max-w-[480px] grid-cols-3 border-t border-[#D9DFE5] bg-white pb-[env(safe-area-inset-bottom)]">

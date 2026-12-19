@@ -280,3 +280,24 @@ test("a cropped display can be read independently of machine visibility", () => 
   expect(displayTemperature({ ...crop, confidence: "faible" })).toBeNull();
   expect(displayTemperature({ ...crop, available: false })).toBeNull();
 });
+
+test("the bakery routine uses local days and weeks and syncs across phones", async () => {
+  const { readingPeriod, needsReading } = await import("../src/lib/routine");
+  const { GET: pass } = await import("../src/app/api/pass/[clientRef]/route");
+  const bakery = "CLI-16444";
+  const read = async () => (await pass(null, { params: Promise.resolve({ clientRef: bakery }) })).json();
+  expect((await read()).rhythm).toBe("daily");
+  expect((await read()).machines.filter(needsReading)).toHaveLength(3);
+  const moment = new Date("2026-12-20T23:10:00Z");
+  expect(readingPeriod(moment, "daily")).toBe("2026-12-21");
+  expect(readingPeriod(moment, "weekly")).toBe("2026-12-21");
+  expect(readingPeriod(new Date("2026-12-20T22:59:00Z"), "weekly")).toBe("2026-12-14");
+  await post(act, { type: "set_rhythm", clientRef: bakery, rhythm: "weekly" });
+  expect((await read()).rhythm).toBe("weekly");
+  const response = await post(act, { type: "haccp_ok", clientRef: bakery, equipementId: "EQ-179564", temperatureC: 12 });
+  const result = await response.json();
+  expect(result.haccpLog[0].type).toBe("haccp_signal_faible");
+  expect(result.confirmedVisits).toEqual({});
+  expect(result.latestTechBrief).toBeNull();
+  expect(result.counters.recurringResultEurYr).toBe(0);
+});

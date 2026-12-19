@@ -6,12 +6,13 @@ import { postAction } from "./api";
 import { Btn, Card, DoneNote, Kicker, Pill, displayName, eur, eur0, shortDate } from "./ui";
 
 interface Props {
+  onRhythm: (value: "daily" | "weekly") => void;
   client: ClientPassDetail;
   done: Record<string, string>;
   markDone: (key: string, value?: string) => void;
 }
 
-export default function TabCompte({ client, done, markDone }: Props) {
+export default function TabCompte({ client, done, markDone, onRhythm }: Props) {
   const [busy, setBusy] = useState<string | null>(null);
 
   async function run(key: string, payload: Parameters<typeof postAction>[0]) {
@@ -114,6 +115,23 @@ export default function TabCompte({ client, done, markDone }: Props) {
           ))}
         </Card>
       )}
+
+      <Card>
+        <label className="flex items-center justify-between gap-2 font-semibold">Rythme des relevés
+          <select className="rounded-lg border border-[#D9DFE5] p-2 text-sm" disabled={!!busy} value={client.rhythm ?? "daily"} onChange={async e => {
+            const rhythm = e.target.value === "weekly" ? "weekly" : "daily";
+            setBusy("rhythm");
+            try {
+              await postAction({ type: "set_rhythm", clientRef: client.clientRef, rhythm });
+              onRhythm(rhythm);
+            } catch { alert("Fréquence non enregistrée. Réessayez."); }
+            finally { setBusy(null); }
+          }}>
+            <option value="daily">Chaque jour</option>
+            <option value="weekly">Chaque semaine</option>
+          </select>
+        </label>
+      </Card>
 
       <Card className="flex flex-col gap-1 text-[13px] text-[#4A5866]">
         <div className="font-semibold text-[#142231]">{displayName(client.name)}</div>

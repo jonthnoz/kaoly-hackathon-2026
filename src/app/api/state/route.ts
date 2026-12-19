@@ -1,3 +1,4 @@
+import { outsideRange, type Rhythm } from "@/lib/routine";
 import { NextRequest, NextResponse } from "next/server";
 import { assessReport } from "@/lib/diagnose";
 import { getClientDetail } from "@/lib/data";
@@ -10,6 +11,7 @@ export async function GET() {
 }
 
 interface ActionPayload {
+  rhythm?: Rhythm;
   type: LiveActionType;
   clientRef: string;
   equipementId?: string;
@@ -58,7 +60,11 @@ export async function POST(req: NextRequest) {
     let label = body.customLabel || body.type;
     let techBrief = body.techBrief;
 
-    if (body.type === "confirm_visit") {
+    if (body.type === "set_rhythm") {
+      if (body.rhythm !== "daily" && body.rhythm !== "weekly") return invalid("Fréquence inconnue");
+    } else if (body.type === "review_machine") {
+      if (!machine) return invalid("Machine requise");
+    } else if (body.type === "confirm_visit") {
       const visit = client.liveVisits.find((v) => v.planifId === body.planifId);
       if (!visit) return invalid("Rendez-vous introuvable");
       let name = visit.technicienNom;
@@ -145,7 +151,12 @@ export async function POST(req: NextRequest) {
         },
       };
     } else if (body.type === "haccp_ok") {
-      label = `Relevé enregistré (${body.equipementId || ""})`;
+      if (!machine || typeof body.temperatureC !== "number") return invalid("Température et machine requises");
+      if (outsideRange(machine, body.temperatureC)) {
+        body.type = "haccp_signal_faible";
+        body.symptomText = "Température hors plage";
+        label = "À vérifier · " + machine.type + " · " + body.temperatureC + " °C";
+      } else label = `Relevé enregistré (${body.equipementId || ""})`;
     } else if (body.type === "haccp_signal_faible") {
       if (!machine || typeof body.symptomText !== "string" || !body.symptomText.trim()) {
         return invalid("Machine et symptôme requis");
@@ -175,6 +186,7 @@ export async function POST(req: NextRequest) {
       id: `ACT-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       timestamp: new Date().toISOString(),
       type: body.type,
+      rhythm: body.rhythm,
       clientRef: client.clientRef,
       clientName: client.name,
       label,

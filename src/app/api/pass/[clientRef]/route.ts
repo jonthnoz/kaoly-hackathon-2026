@@ -25,6 +25,7 @@ export async function GET(
 
   return NextResponse.json({
     ...detail,
+    rhythm: shared.rhythms[detail.clientRef] ?? "daily",
     canReadPhoto: !!process.env.ANTHROPIC_API_KEY,
     liveVisits: detail.liveVisits.map((visit) => ({
       ...planVisit(visit, detail, shared.reassignedVisits[visit.planifId]),

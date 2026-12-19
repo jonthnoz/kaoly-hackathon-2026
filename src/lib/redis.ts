@@ -20,6 +20,8 @@ function emptyState(storage: "upstash-redis" | "memory-fallback"): SharedStateRe
     counters: emptyCounters(),
     recentActions: [],
     processed: {},
+    rhythms: {},
+    reviewed: {},
     confirmedVisits: {},
     reassignedVisits: {},
     haccpLog: [],
@@ -98,6 +100,12 @@ export async function readSharedState(): Promise<SharedStateResponse> {
 }
 
 function applyAction(current: SharedStateResponse, action: LiveActionRecord): SharedStateResponse {
+  if (action.type === "set_rhythm" && action.rhythm) {
+    return { ...current, rhythms: { ...current.rhythms, [action.clientRef]: action.rhythm } };
+  }
+  if (action.type === "review_machine" && action.equipementId) {
+    return { ...current, reviewed: { ...current.reviewed, [action.equipementId]: action.timestamp } };
+  }
   const processed = { ...current.processed };
   if (["unlock_stock_part", "pay_invoice", "renew_contract", "request_faas_switch"].includes(action.type)) {
     const id = action.planifId ?? action.invoiceNumber ?? action.equipementId ?? action.clientRef;
@@ -140,7 +148,7 @@ function applyAction(current: SharedStateResponse, action: LiveActionRecord): Sh
   }
 
   return {
-    storage: current.storage,
+    ...current,
     processed,
     confirmedVisits,
     reassignedVisits,

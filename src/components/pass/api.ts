@@ -16,6 +16,7 @@ export async function fetchPass(clientRef: string): Promise<ClientPassDetail> {
 }
 
 export interface ActionInput {
+  rhythm?: ClientPassDetail["rhythm"];
   type: LiveActionType;
   clientRef: string;
   equipementId?: string;

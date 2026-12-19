@@ -1,3 +1,4 @@
+import type { Rhythm } from "./routine";
 /**
  * Contrat TypeScript partagé (Binôme A <-> Binôme B) — FROID-PASS (Brévane 2.0)
  * Toute donnée est issue de scripts/etl_build_data.py sur les 48 Mo bruts de data/.
@@ -259,6 +260,7 @@ export interface RecentVisitItem {
 }
 
 export interface ClientPassDetail {
+  rhythm?: Rhythm;
   canReadPhoto?: boolean;
   clientRef: string;
   aliases: string[];
@@ -380,6 +382,8 @@ export interface TechBriefCard {
 
 export type LiveActionType =
   | "confirm_visit"
+  | "set_rhythm"
+  | "review_machine"
   | "haccp_ok"
   | "haccp_signal_faible"
   | "unlock_stock_part"
@@ -390,6 +394,7 @@ export type LiveActionType =
   | "pay_invoice";
 
 export interface LiveActionRecord {
+  rhythm?: Rhythm;
   id: string;
   timestamp: string;
   type: LiveActionType;
@@ -423,6 +428,8 @@ export type HaccpEntry = Pick<
 >;
 
 export interface SharedStateResponse {
+  rhythms: Record<string, Rhythm>;
+  reviewed: Record<string, string>;
   processed: Record<string, boolean>;
   confirmedVisits: Record<string, string>;
   reassignedVisits: Record<string, string>;
