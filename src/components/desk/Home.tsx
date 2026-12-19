@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { ArrowRight, Map, Smartphone, Truck, Users } from "lucide-react";
 import type { OverviewData } from "@/lib/types";
+import { scenario } from "@/lib/scenario";
+import { eur0 } from "@/components/pass/ui";
 import AppNav from "./AppNav";
 import Counters from "./Counters";
 import { useSharedState } from "./useShared";
@@ -14,10 +16,9 @@ const SPACES = [
   { href: "/equipe/techniciens", Icon: Map, who: "Le responsable d’agence", title: "Suivi des techniciens", text: "Toutes les missions sur une carte : en route, sur place, terminé, et ce qu'en dit le client." },
 ];
 
-export default function Home({ overview }: { overview: OverviewData }) {
+export default function Home({ overview, pool }: { overview: OverviewData; pool: typeof import("@/lib/portfolio").pool }) {
   const [rate, setRate] = useState(20);
-  const { expiredExpressContracts, expiredExpressArrHt } = overview.counts;
-  const margin = Math.round(expiredExpressArrHt * rate / 100 * 0.65);
+  const result = scenario(pool, rate);
   const { state } = useSharedState(3000);
   return (
     <div className="min-h-dvh bg-[#F3F5F7] text-[#142231]">
@@ -33,13 +34,14 @@ export default function Home({ overview }: { overview: OverviewData }) {
           <div className="flex flex-wrap items-center gap-4">
             <a className="rounded-xl bg-[#0A58A8] px-5 py-3 font-semibold !text-white" href="/pass/CLI-14483?tab=machines&machine=EQ-156841">Essayer le relevé →</a>
             <a href="/stage" className="font-semibold">Démo à plusieurs</a>
+            <a href="/equipe/parc" className="font-semibold">Suivi du parc</a>
           </div>
         </section>
 
         <section aria-label="Comment ça marche" className="grid gap-3 rounded-2xl bg-[#142231] p-5 text-white sm:grid-cols-4">
           {[
             ["1", "Le restaurant", "photographie l’afficheur et confirme la température."],
-            ["2", "L’agence", "reçoit le signalement et prépare le départ."],
+            ["2", "L’agence", "examine les écarts et décide s’il faut intervenir."],
             ["3", "Le technicien", "reçoit une fiche courte et un message vocal, puis part."],
             ["4", "Le client", "suit son arrivée en direct et confirme que tout marche."],
           ].map(([n, who, what]) => (
@@ -68,15 +70,28 @@ export default function Home({ overview }: { overview: OverviewData }) {
 
         <Counters counters={state?.counters} targets={overview.tribunalTargets} />
         <details className="rounded-2xl border border-[#D9DFE5] bg-white p-5">
-          <summary className="cursor-pointer font-semibold">Direction · combien rapporteraient les renouvellements ?</summary>
+          <summary className="cursor-pointer font-semibold">Direction · {eur0(result.recurring)}/an de contribution estimée à {rate} %</summary>
           <div className="mt-4 grid gap-6 text-sm sm:grid-cols-2">
             <div>
-              <p>{expiredExpressContracts} contrats échus représentent {expiredExpressArrHt.toLocaleString("fr-FR")} € HT par an.</p>
-              <label className="mt-3 block font-semibold">Part du chiffre d’affaires reconquise · {rate} %
-                <input type="range" min="0" max="100" step="5" value={rate} onChange={e => setRate(Number(e.target.value))} className="mt-2 block w-full" />
+              <label className="block font-semibold">Part du potentiel commercial réalisée · {rate} %
+                <input type="range" min="0" max="30" step="5" value={rate} onChange={e => setRate(Number(e.target.value))} className="mt-2 block w-full" />
               </label>
-              <output className="my-2 block text-xl font-bold text-[#11592F]">{margin.toLocaleString("fr-FR")} € de marge par an</output>
-              <p>Hypothèse de marge de 65 % avant abonnement. Il reste {(overview.tribunalTargets.recurringResultTargetEurYr - margin).toLocaleString("fr-FR")} € à trouver sur l’objectif de 1 M€.</p>
+              <dl className="my-3 space-y-1">
+                {[
+                  ["Nouveaux contrats", result.acquisition],
+                  ["Renouvellements", result.renewal],
+                  ["Entretien en location", result.service],
+                  ["Revisites évitées", result.productivity],
+                  ["Deux agences", -result.subscription],
+                ].map(([label, amount]) => <div key={label} className="flex justify-between"><dt>{label}</dt><dd>{eur0(Number(amount))}</dd></div>)}
+              </dl>
+              <output className="block text-xl font-bold">{eur0(result.recurring)}/an après abonnement</output>
+              <p>Écart à l’objectif annuel de 1 M€ · {eur0(overview.tribunalTargets.recurringResultTargetEurYr - result.recurring)}.</p>
+              <p className="mt-2">À part, {eur0(result.extra)} de marge ponctuelle sur les contrôles gaz.</p>
+              <details className="mt-3"><summary className="cursor-pointer font-semibold">Hypothèses et capacité</summary>
+                <p>{pool.prospects} prospects à 40 % de marge, {pool.renewals} contrats échus à 65 %, {pool.financeable} locations possibles à 49 €/mois de service avec 40 % de marge moins 15 % des réparations perdues. {pool.checks} contrôles à confirmer à 40 %.</p>
+                <p className="mt-2">Au moins {result.visits} visites à planifier à panier moyen. Sur {pool.returns} revisites, {rate/2} % évitées libéreraient {result.saved} créneaux à 95 € de frais évitables chacun. Valider le solde de capacité avant extension.</p>
+              </details>
             </div>
             <div>
               <h2 className="mb-2 font-bold">Offre pilote proposée · 490 € HT par mois pour une agence</h2>
