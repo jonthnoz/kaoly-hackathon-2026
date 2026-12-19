@@ -48,9 +48,24 @@ export const STORY: StoryStep[] = [
     text: "Brévane vise 1 M€ de résultat annuel supplémentaire. Suivez un dépannage, puis découvrez comment le carnet gratuit ouvre la voie aux contrats d’entretien.",
   },
   {
-    screen: "releves", phase: 2, mood: "thinking", target: g("reading", "save-reading", "pass-main"), act: true,
+    screen: "releves", phase: 2, mood: "idle", target: g("reading", "pass-main"), act: true, advanceWhen: '[data-guide="photo"]',
     title: "Le relevé du client",
-    text: "Après le scan du QR, ouvrez la chambre négative. Photographiez l’afficheur ou saisissez −5 °C et enregistrez pour signaler l’écart.",
+    text: "Après le scan du QR, le restaurateur ouvre son relevé du jour. Cliquez sur « Faire mon relevé du jour ».",
+  },
+  {
+    screen: "releves", phase: 2, mood: "idle", target: g("photo"), act: true, advanceWhen: '[data-guide="photo-analyzing"], [data-guide="photo-done"]',
+    title: "Une photo suffit",
+    text: "Il photographie l’afficheur du frigo. Cliquez et choisissez une photo : c’est moi, Glaçon, qui lis le chiffre !",
+  },
+  {
+    screen: "releves", phase: 2, mood: "thinking", target: g("photo-card"), advanceWhen: '[data-guide="photo-done"]',
+    title: "Je lis l’afficheur…",
+    text: "Je regarde la photo et je trouve la température. Quelques secondes, rien à taper.",
+  },
+  {
+    screen: "releves", phase: 2, mood: "done", target: g("save-reading", "photo-card"), act: true,
+    title: "Vérifier et enregistrer",
+    text: "Voilà le chiffre que j’ai lu : le restaurateur vérifie puis enregistre. Pas de photo ? Saisissez −5 °C pour signaler l’écart.",
   },
   {
     screen: "agence", phase: 3, mood: "idle", target: ['tr[data-ref="CLI-15663"]'], act: true, advanceWhen: '[data-guide="drawer"]',
