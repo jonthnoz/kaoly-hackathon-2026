@@ -22,6 +22,8 @@ export interface ActionInput {
   planifId?: string;
   invoiceNumber?: string;
   chargeKg?: number;
+  temperatureC?: number | null;
+  symptomText?: string;
   techBrief?: LiveActionRecord["techBrief"];
 }
 
@@ -83,20 +85,17 @@ export interface HaccpEntry {
   at: string;
 }
 
-export function loadRegister(clientRef: string): HaccpEntry[] {
-  try {
-    return JSON.parse(localStorage.getItem(`froidpass:haccp:${clientRef}`) || "[]");
-  } catch {
-    return [];
-  }
-}
-
-export function appendRegister(clientRef: string, entry: HaccpEntry): HaccpEntry[] {
-  const next = [entry, ...loadRegister(clientRef)].slice(0, 50);
-  try {
-    localStorage.setItem(`froidpass:haccp:${clientRef}`, JSON.stringify(next));
-  } catch {
-    /* ignore */
-  }
-  return next;
+/** Registre HACCP partagé renvoyé par /api/pass (haccpLog), mis au format d'affichage. */
+export function registerFromServer(client: ClientPassDetail): HaccpEntry[] {
+  const label = (eq?: string) => client.machines.find((m) => m.equipementId === eq)?.type ?? "Machine";
+  return (client.haccpLog ?? [])
+    .map((e) => ({
+      equipementId: e.equipementId ?? "",
+      label: label(e.equipementId),
+      temperatureC: e.temperatureC ?? null,
+      status: (e.type === "haccp_ok" ? "ok" : "signal") as HaccpEntry["status"],
+      note: e.symptomText ?? "",
+      at: e.timestamp,
+    }))
+    .sort((a, b) => b.at.localeCompare(a.at));
 }

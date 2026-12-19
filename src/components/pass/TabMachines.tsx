@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Camera, ChevronLeft, ChevronRight, FileText, Mic, Minus, Plus, Volume2 } from "lucide-react";
 import type { ClientPassDetail, DiagnosisResponse, MachineItem } from "@/lib/types";
-import { appendRegister, postAction, postDiagnose, speakFr, type HaccpEntry } from "./api";
+import { postAction, postDiagnose, speakFr, type HaccpEntry } from "./api";
 import { Btn, Card, DoneNote, Kicker, Pill, eur0, firstName, shortDate } from "./ui";
 
 interface Props {
@@ -112,7 +112,7 @@ export default function TabMachines(props: Props) {
   );
 }
 
-function MachineDetail({ client, done, markDone, setRegister, machine: m, back }: Props & { machine: MachineItem; back: () => void }) {
+function MachineDetail({ client, done, markDone, register, setRegister, machine: m, back }: Props & { machine: MachineItem; back: () => void }) {
   const cold = isCold(m);
   const target = isNegative(m) ? -18 : 4;
   const [temp, setTemp] = useState<number>(target);
@@ -127,23 +127,23 @@ function MachineDetail({ client, done, markDone, setRegister, machine: m, back }
   const tooWarm = cold && (isNegative(m) ? temp > -18 : temp > 4);
   const history = client.recentVisits.filter((r) => r.equipementId === m.equipementId);
 
+  // Le relevé est enregistré côté serveur par l'action ; on l'ajoute aussi tout de suite à l'affichage.
   function record(status: "ok" | "signal", text: string) {
-    setRegister(
-      appendRegister(client.clientRef, {
-        equipementId: m.equipementId,
-        label: m.type,
-        temperatureC: cold ? temp : null,
-        status,
-        note: text,
-        at: new Date().toISOString(),
-      })
-    );
+    setRegister([
+      { equipementId: m.equipementId, label: m.type, temperatureC: cold ? temp : null, status, note: text, at: new Date().toISOString() },
+      ...register,
+    ]);
   }
 
   async function allGood() {
     setBusy(true);
     try {
-      await postAction({ type: "haccp_ok", clientRef: client.clientRef, equipementId: m.equipementId });
+      await postAction({
+        type: "haccp_ok",
+        clientRef: client.clientRef,
+        equipementId: m.equipementId,
+        temperatureC: cold ? temp : null,
+      });
       record("ok", "");
       setSavedOk(true);
     } catch {
@@ -176,6 +176,8 @@ function MachineDetail({ client, done, markDone, setRegister, machine: m, back }
         type: "haccp_signal_faible",
         clientRef: client.clientRef,
         equipementId: m.equipementId,
+        temperatureC: cold ? temp : null,
+        symptomText,
         techBrief: diag.techBrief,
       });
       record("signal", symptomText);

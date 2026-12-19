@@ -96,7 +96,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
                 <input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder={`Chercher parmi ${overview.counts.uniqueSiretsTotal.toLocaleString("fr-FR")} clients (nom, ville, CLI-, 411LY…)`}
+                  placeholder={`Chercher parmi ${(overview.counts.clientsTotal ?? overview.counts.uniqueSiretsTotal).toLocaleString("fr-FR")} clients (nom, ville, CLI-, 411LY…)`}
                   className="w-full bg-transparent text-[15px] outline-none"
                 />
               </label>

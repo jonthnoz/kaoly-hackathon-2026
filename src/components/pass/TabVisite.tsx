@@ -72,12 +72,14 @@ function VisitCard({
   const confirmKey = `confirm:${v.planifId}`;
   const techName = done[reassignKey] ? client.recommendedTech.nom : v.technicienNom;
 
-  async function run(type: "unlock_stock_part" | "fix_fgas_violation", key: string) {
+  const confirmed = !!v.confirmedAt || !!done[confirmKey];
+
+  async function run(type: "unlock_stock_part" | "fix_fgas_violation" | "confirm_visit", key: string) {
     setBusy(true);
     try {
       const state = await postAction({ type, clientRef: client.clientRef, planifId: v.planifId, equipementId: v.equipementId });
       markDone(key);
-      setBrief(state.latestTechBrief ?? null);
+      if (type !== "confirm_visit") setBrief(state.latestTechBrief ?? null);
     } catch {
       alert("Connexion impossible, réessayez.");
     } finally {
@@ -166,10 +168,12 @@ function VisitCard({
           {dayLabel(v.datePrevue)}, {slotLabel(v.creneauPrevu)}
         </div>
         <div className="text-sm text-[#4A5866]">Technicien : {firstName(techName)}</div>
-        {done[confirmKey] ? (
+        {confirmed ? (
           <DoneNote>Rendez-vous confirmé, pas besoin d'appeler</DoneNote>
         ) : (
-          <Btn onClick={() => markDone(confirmKey)}>Je confirme</Btn>
+          <Btn disabled={busy} onClick={() => run("confirm_visit", confirmKey)}>
+            Je confirme
+          </Btn>
         )}
       </Card>
 

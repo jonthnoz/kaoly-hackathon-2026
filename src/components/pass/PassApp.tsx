@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CalendarDays, Snowflake, UserRound } from "lucide-react";
 import type { ClientPassDetail } from "@/lib/types";
-import { fetchPass, loadDone, loadRegister, saveDone, type HaccpEntry } from "./api";
+import { fetchPass, loadDone, registerFromServer, saveDone, type HaccpEntry } from "./api";
 import { displayName } from "./ui";
 import TabVisite from "./TabVisite";
 import TabMachines from "./TabMachines";
@@ -28,11 +28,11 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
   useEffect(() => {
     let alive = true;
     setDone(loadDone(clientRef));
-    setRegister(loadRegister(clientRef));
     fetchPass(clientRef)
       .then((c) => {
         if (!alive) return;
         setClient(c);
+        setRegister(registerFromServer(c)); // registre HACCP partagé (serveur), visible depuis n'importe quel téléphone
         setTab((t) => t ?? (c.liveVisits.length > 0 ? "visite" : "machines"));
       })
       .catch((e: Error) => alive && setError(e.message));
