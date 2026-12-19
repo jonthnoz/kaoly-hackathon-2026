@@ -141,11 +141,10 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-[#F0F2F3] md:flex md:flex-col md:items-center md:justify-center md:bg-[#E3E8EA] md:bg-[linear-gradient(rgba(20,34,49,.35),rgba(20,34,49,.35)),url(/bg/commerce.jpg)] md:bg-cover md:bg-center md:px-4 md:py-5">
+    <div className="min-h-dvh bg-[#F0F2F3] md:flex md:flex-col md:items-center md:justify-center md:bg-[#E3E8EA] md:bg-[linear-gradient(rgba(16,24,32,.25),rgba(16,24,32,.25)),url(/bg/frigo.jpg)] md:bg-cover md:bg-[position:center_35%] md:px-4 md:py-5">
       <div className="mb-3 hidden w-full max-w-[640px] flex-col items-center gap-2 md:flex">
         <DemoTabs dark={false} />
         <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-medium text-[#3E4C59]">Vue téléphone · Restaurateur</span>
-        <a href="https://commons.wikimedia.org/wiki/File:Kuehlregal_USA.jpg" target="_blank" rel="noreferrer" className="fixed bottom-2 left-3 hidden text-[10px] text-white/80 no-underline md:block">Photo : N-Lange.de, CC BY-SA 4.0</a>
       </div>
       <div data-phone-frame className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-[#F3F5F7] text-[#142231] shadow-sm md:h-[min(830px,calc(100dvh-72px))] md:min-h-0 md:w-[410px] md:max-w-[410px] md:overflow-hidden md:rounded-[40px] md:border-[10px] md:border-[#16191C] md:shadow-2xl">
         <div className="hidden h-5 flex-none items-center justify-center bg-[#16191C] md:flex" aria-hidden="true">
