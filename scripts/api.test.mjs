@@ -144,3 +144,10 @@ test("the diagnosis uses the same historical rates as the dashboard", async () =
     expect(result.techBrief.voiceScriptFr.split(/\s+/).length).toBeLessThanOrEqual(28);
   }
 });
+
+test("the spoken pickup time preserves half-hour slots", async () => {
+  const response = await post(act, {
+    type: "unlock_stock_part", clientRef: "411LY0734", planifId: "PLAN-2026-0054",
+  });
+  expect((await response.json()).latestTechBrief.voiceScriptFr).toContain("13 heures 30");
+});

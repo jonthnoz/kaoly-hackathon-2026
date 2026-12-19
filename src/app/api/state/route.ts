@@ -93,11 +93,13 @@ export async function POST(req: NextRequest) {
           ? `${visit.stockVansSameBranch} en véhicule à ${visit.agence}`
           : `${visit.stockOtherBranch} à l’autre agence, transfert à organiser`;
         const part = visit.pieceLibelle?.toLowerCase() || visit.pieceAttendue;
+        const [hour, minute] = visit.creneauPrevu.split("-")[0].split(":").map(Number);
+        const start = minute ? `${hour} heures ${minute}` : `${hour} heures`;
         const day = visit.datePrevue.slice(5).split("-").reverse().join("/");
         techBrief = {
           technicienNom: visit.technicienNom,
           smsText: `${visit.priorite} · ${day} ${visit.creneauPrevu} · ${client.name} · ${visit.planifId}\n${visit.pieceAttendue} — ${pickup}. Confirmer le retrait avant départ.`,
-          voiceScriptFr: `Pour ${client.name}, pièce à récupérer avant ${parseInt(visit.creneauPrevu, 10)} heures. ${part}, ${pickup}.`,
+          voiceScriptFr: `Pour ${client.name}, pièce à récupérer avant ${start}. ${part}, ${pickup}.`,
         };
       }
     } else if (body.type === "fix_fgas_violation") {
