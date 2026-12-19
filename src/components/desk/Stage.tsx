@@ -1,0 +1,57 @@
+"use client";
+
+import { QRCodeSVG } from "qrcode.react";
+import type { OverviewData } from "@/lib/types";
+import { displayName } from "@/components/pass/ui";
+import Counters from "./Counters";
+import { useOrigin, useSharedState } from "./useShared";
+
+export default function Stage({ overview }: { overview: OverviewData }) {
+  const origin = useOrigin();
+  const { state } = useSharedState(1500);
+  const last = state?.recentActions[0];
+
+  return (
+    <div className="min-h-dvh bg-[#142231] px-6 py-6 text-white lg:px-10">
+      <div className="mx-auto flex max-w-[1500px] flex-col gap-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <div className="text-sm font-medium text-[#B9C6D3]">Froid-Pass · Brévane 2.0</div>
+            <h1 className="font-display text-3xl font-bold lg:text-4xl">Sortez votre téléphone : scannez un frigo.</h1>
+          </div>
+          <a href="/" className="text-sm font-semibold text-[#B9C6D3]">← Vue équipe</a>
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {overview.heroes.map((h) => (
+            <div key={h.clientRef} className="flex flex-col items-center gap-3 rounded-3xl bg-white p-5 text-center text-[#142231]">
+              <div className="text-xs font-semibold uppercase tracking-wide text-[#08467F]">Cas {h.heroNumber} · {h.tag}</div>
+              {origin ? (
+                <QRCodeSVG value={`${origin}/pass/${h.clientRef}`} size={220} level="M" className="h-auto w-full max-w-[220px]" />
+              ) : (
+                <div className="aspect-square w-full max-w-[220px]" />
+              )}
+              <div className="text-lg font-bold leading-tight">{displayName(h.name)}</div>
+              <div className="text-[13px] leading-snug text-[#4A5866]">{h.headline}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="text-[#142231]">
+          <Counters counters={state?.counters} targets={overview.tribunalTargets} big />
+        </div>
+
+        <div className="min-h-12 rounded-2xl bg-[#1E3245] px-5 py-3 text-lg" aria-live="polite">
+          {last ? (
+            <>
+              <span className="text-[#B9C6D3]">À l'instant · {displayName(last.clientName)} : </span>
+              {last.label}
+            </>
+          ) : (
+            <span className="text-[#B9C6D3]">En attente du premier scan…</span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
