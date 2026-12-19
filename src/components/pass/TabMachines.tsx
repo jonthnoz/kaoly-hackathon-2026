@@ -1,6 +1,6 @@
 "use client";
 
-import { parseReading, readDisplay } from "./reading";
+import { displayTemperature, parseReading, readDisplay } from "./reading";
 import { useState } from "react";
 import { Camera, ChevronLeft, ChevronRight, FileText, Loader2, Mic, Sparkles } from "lucide-react";
 import type { ClientPassDetail, DiagnosisResponse, MachineItem } from "@/lib/types";
@@ -153,14 +153,16 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
         mediaType,
         allowedSymptoms: chipsFor(m),
       });
-      if (!r.usable || r.confidence === "faible" || (cold && parseReading(String(r.temperatureC)) === null)) {
+      const value = displayTemperature(r);
+      if (cold ? value === null : !r.usable || r.confidence === "faible") {
         setVision({ state: "unavailable" });
         return;
       }
-      setVision({ state: "done", result: r });
-      setChips(r.symptoms ?? []);
-      if (r.symptoms?.length) setShowSymptoms(true);
-      if (cold) setReading(String(r.temperatureC));
+      const symptoms = r.usable ? r.symptoms ?? [] : [];
+      setChips(symptoms);
+      if (symptoms.length) setShowSymptoms(true);
+      if (cold) setReading(String(value));
+      setVision({ state: "done", result: { ...r, symptoms } });
     } catch {
       setVision({ state: "unavailable" });
     }
@@ -371,12 +373,12 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
             <div className={`flex gap-2.5 rounded-xl p-3 ${vision.result.symptoms?.length ? "bg-[#FFF1E6]" : "bg-[#E9F5EE]"}`}>
               <Sparkles size={18} className={`mt-0.5 flex-none ${vision.result.symptoms?.length ? "text-[#9A3A08]" : "text-[#11592F]"}`} aria-hidden="true" />
               <div className="flex flex-col gap-0.5">
-                <div className="text-sm font-semibold">{vision.result.usable ? vision.result.summary : "Photo difficile à lire : rapprochez-vous ou choisissez ci-dessous."}</div>
+                <div className="text-sm font-semibold">{cold && !vision.result.symptoms?.length ? "Vérifiez le signe et les chiffres." : vision.result.summary}</div>
               </div>
             </div>
           )}
           {vision.state === "unavailable" && (
-            <div className="text-center text-[13px] text-[#4A5866]">Lecture impossible. Saisissez la valeur ou reprenez la photo.</div>
+            <div className="text-center text-[13px] text-[#4A5866]">{cold ? "Lecture impossible. Saisissez la valeur ou reprenez la photo." : "Photo illisible. Choisissez un symptôme ou reprenez la photo."}</div>
           )}
         </Card>
       )}
