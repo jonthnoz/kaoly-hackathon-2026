@@ -100,3 +100,43 @@ export function registerFromServer(client: ClientPassDetail): HaccpEntry[] {
     }))
     .sort((a, b) => b.at.localeCompare(a.at));
 }
+
+/* ---------- Photo analysée par l'IA ---------- */
+
+export interface VisionResult {
+  available: boolean;
+  usable?: boolean;
+  symptoms?: string[];
+  temperatureC?: number | null;
+  summary?: string;
+  confidence?: "haute" | "moyenne" | "faible";
+}
+
+/** Réduit la photo (côté le plus long 1024 px, JPEG) pour qu'elle parte vite depuis un téléphone. */
+export async function shrinkPhoto(file: File, maxSide = 1024): Promise<{ base64: string; mediaType: "image/jpeg" }> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+  return { base64: dataUrl.slice(dataUrl.indexOf(",") + 1), mediaType: "image/jpeg" };
+}
+
+export async function postVision(input: {
+  clientRef: string;
+  equipementId: string;
+  imageBase64: string;
+  mediaType: string;
+  allowedSymptoms: string[];
+}): Promise<VisionResult> {
+  const res = await fetch("/api/vision", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) return { available: false };
+  return res.json();
+}
