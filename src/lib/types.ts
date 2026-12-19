@@ -435,3 +435,39 @@ export interface ClientsSearchResponse {
   totalMatched: number;
   items: ClientSummary[];
 }
+
+/* ---------- Suivi du technicien (façon livraison) ---------- */
+
+export type TripStep = "accepted" | "en_route" | "on_site" | "done";
+
+export interface TripPosition {
+  lat: number;
+  lng: number;
+  accuracyM: number | null;
+  at: string;
+}
+
+export interface TripState {
+  planifId: string;
+  clientRef: string;
+  technicienNom: string;
+  steps: Partial<Record<TripStep, string>>; // horodatage ISO de chaque étape franchie
+  position?: TripPosition; // dernière position GPS partagée par le téléphone du technicien
+  report?: string; // mot du technicien à la fin
+  clientOk?: boolean; // réponse du client après réparation
+}
+
+export interface TripResponse {
+  trip: TripState | null;
+  destination: { lat: number; lng: number; label: string } | null;
+  eta: { minutes: number; distanceKm: number; source: "osrm" | "estimation" } | null;
+}
+
+export interface FleetItem {
+  trip: TripState;
+  clientName: string;
+  city: string;
+  machine: string;
+  destination: TripResponse["destination"];
+  eta: TripResponse["eta"];
+}

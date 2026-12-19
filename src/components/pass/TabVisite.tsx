@@ -5,6 +5,7 @@ import { CheckCircle2, PackageCheck, ShieldAlert, Volume2 } from "lucide-react";
 import type { ClientPassDetail, LiveActionRecord, LiveVisitItem } from "@/lib/types";
 import { postAction, speakFr } from "./api";
 import { Btn, Card, DoneNote, Kicker, Pill, dayLabel, firstName, shortDate, slotLabel } from "./ui";
+import TripTracker from "./TripTracker";
 
 interface Props {
   client: ClientPassDetail;
@@ -28,7 +29,7 @@ export default function TabVisite({ client, done, markDone, goMachines }: Props)
         </Card>
       ) : (
         visits.map((v) => (
-          <VisitCard key={v.planifId} client={client} visit={v} done={done} markDone={markDone} />
+          <VisitCard key={v.planifId} client={client} visit={v} done={done} markDone={markDone} goMachines={goMachines} />
         ))
       )}
 
@@ -55,11 +56,13 @@ function VisitCard({
   visit: v,
   done,
   markDone,
+  goMachines,
 }: {
   client: ClientPassDetail;
   visit: LiveVisitItem;
   done: Record<string, string>;
   markDone: (key: string, value?: string) => void;
+  goMachines: () => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [brief, setBrief] = useState<LiveActionRecord["techBrief"] | null>(null);
@@ -124,6 +127,8 @@ function VisitCard({
           ))}
         </ol>
       </Card>
+
+      {(!needsReassign || confirmed) && <TripTracker clientRef={client.clientRef} visit={v} onProblem={goMachines} />}
 
       {partInStock && (
         <Card className="flex flex-col gap-2 border-[#A9D8BB] bg-[#E7F5EC]">

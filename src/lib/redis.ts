@@ -1,4 +1,4 @@
-import type { LiveActionRecord, SharedStateResponse, TribunalCounters } from "./types";
+import type { LiveActionRecord, SharedStateResponse, TribunalCounters, TripState } from "./types";
 
 const STATE_KEY = "froidpass:brevane2:shared_state:v1";
 
@@ -151,6 +151,7 @@ export async function appendSharedAction(action: LiveActionRecord): Promise<Shar
 }
 
 export async function resetSharedState(): Promise<SharedStateResponse> {
+  await resetTrips();
   const cfg = getUpstashConfig();
   memoryState = emptyState("memory-fallback");
   if (!cfg) {
@@ -161,5 +162,43 @@ export async function resetSharedState(): Promise<SharedStateResponse> {
     return emptyState("upstash-redis");
   } catch {
     return memoryState;
+  }
+}
+
+/* ---------- Suivi des trajets technicien : un hash Redis, une entrée par visite ---------- */
+
+const TRIPS_KEY = "froidpass:brevane2:trips:v1";
+const memoryTrips = new Map<string, TripState>();
+
+export async function readTrip(planifId: string): Promise<TripState | null> {
+  if (!getUpstashConfig()) return memoryTrips.get(planifId) ?? null;
+  try {
+    const raw = await upstashCommand(["HGET", TRIPS_KEY, planifId]);
+    return typeof raw === "string" ? (JSON.parse(raw) as TripState) : null;
+  } catch {
+    return memoryTrips.get(planifId) ?? null;
+  }
+}
+
+export async function writeTrip(trip: TripState): Promise<TripState> {
+  memoryTrips.set(trip.planifId, trip);
+  if (getUpstashConfig()) await upstashCommand(["HSET", TRIPS_KEY, trip.planifId, JSON.stringify(trip)]);
+  return trip;
+}
+
+export async function resetTrips(): Promise<void> {
+  memoryTrips.clear();
+  if (getUpstashConfig()) await upstashCommand(["DEL", TRIPS_KEY]).catch(() => null);
+}
+
+export async function readAllTrips(): Promise<TripState[]> {
+  if (!getUpstashConfig()) return [...memoryTrips.values()];
+  try {
+    const flat = (await upstashCommand(["HGETALL", TRIPS_KEY])) as string[] | null;
+    const out: TripState[] = [];
+    for (let i = 1; flat && i < flat.length; i += 2) out.push(JSON.parse(flat[i]) as TripState);
+    return out;
+  } catch {
+    return [...memoryTrips.values()];
   }
 }

@@ -8,6 +8,8 @@ import { displayName } from "@/components/pass/ui";
 import Dispatch from "./Dispatch";
 import BriefCard from "@/components/pass/BriefCard";
 import Counters from "./Counters";
+import TechQr from "./TechQr";
+import Fleet from "./Fleet";
 import { useOrigin, useSharedState, useWeather } from "./useShared";
 
 const FILTERS: { key: string; label: string }[] = [
@@ -172,6 +174,8 @@ export default function Desk({ overview }: { overview: OverviewData }) {
               </div>
             </div>
 
+            <TechQr clientRef={selected} origin={origin} />
+
             <div className="flex flex-col gap-2.5 rounded-2xl bg-[#142231] p-4 text-white">
               <h2 className="text-[15px] font-bold">Côté technicien</h2>
               {brief ? (
@@ -206,6 +210,8 @@ export default function Desk({ overview }: { overview: OverviewData }) {
             </div>
           </section>
         </div>
+
+        <Fleet />
 
         <section className="rounded-2xl border border-[#D9DFE5] bg-white p-5">
           <h2 className="text-[17px] font-bold">Ce qu'on dit chez Brévane, ce que montrent les données</h2>

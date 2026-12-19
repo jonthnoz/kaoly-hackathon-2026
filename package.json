@@ -10,6 +10,8 @@
     "etl": "python3 scripts/etl_build_data.py"
   },
   "dependencies": {
+    "@types/leaflet": "^1.9.23",
+    "leaflet": "^1.9.4",
     "lucide-react": "^0.511.0",
     "next": "^15.3.3",
     "qrcode.react": "^4.2.0",
