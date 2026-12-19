@@ -36,6 +36,20 @@ export default function Home({ overview }: { overview: OverviewData }) {
           </div>
         </section>
 
+        <section aria-label="Comment ça marche" className="grid gap-3 rounded-2xl bg-[#142231] p-5 text-white sm:grid-cols-4">
+          {[
+            ["1", "Le restaurant", "photographie l’afficheur de son frigo : 10 secondes."],
+            ["2", "L’agence", "voit le souci tout de suite, avec la bonne pièce et le bon technicien."],
+            ["3", "Le technicien", "reçoit une fiche courte et un message vocal, puis part."],
+            ["4", "Le client", "suit son arrivée en direct et confirme que tout marche."],
+          ].map(([n, who, what]) => (
+            <div key={n} className="flex gap-3">
+              <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-[#0A58A8] font-display text-sm font-bold">{n}</span>
+              <p className="text-sm leading-snug text-[#D5DEE7]"><strong className="text-white">{who}</strong> {what}</p>
+            </div>
+          ))}
+        </section>
+
         <section className="grid gap-4 sm:grid-cols-2">
           {SPACES.map(({ href, Icon, who, title, text }) => (
             <a key={href} href={href} className="group flex flex-col gap-2 rounded-2xl border border-[#D9DFE5] bg-white p-5 text-[#142231] no-underline transition hover:border-[#0A58A8]">

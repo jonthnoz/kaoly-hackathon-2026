@@ -91,7 +91,7 @@ function VisitCard({
     { label: v.interventionOrigine ? "Premier passage fait" : "Demande reçue", ok: true },
     waitingPart
       ? { label: v.pickupRequested ? "Retrait demandé au technicien" : partInStock ? "Pièce disponible à l’agence" : "Pièce commandée", ok: !!v.pickupRequested }
-      : { label: needsReassign ? "Recherche d’un frigoriste" : "Technicien planifié", ok: !needsReassign },
+      : { label: needsReassign ? "Recherche d’un technicien" : "Technicien planifié", ok: !needsReassign },
     { label: v.statut === "en_cours" ? "Technicien en route ou sur place" : "Passage du technicien", ok: v.statut === "en_cours" },
   ];
 
@@ -124,12 +124,12 @@ function VisitCard({
       {needsReassign && (
         <Card className="flex flex-col gap-2 border-[#F2C9AE] bg-[#FFF8F2]">
           <div className="flex items-center gap-2 text-base font-bold text-[#9A3A08]">
-            <ShieldAlert size={20} aria-hidden="true" /> Votre visite nécessite un frigoriste
+            <ShieldAlert size={20} aria-hidden="true" /> Votre visite demande un technicien spécialisé
           </div>
           <p className="text-sm leading-relaxed">
             {v.replacement
               ? "Votre agence vérifie la disponibilité d’un spécialiste. Vous pourrez confirmer le créneau ici."
-              : "Aucun frigoriste disponible sur ce créneau. Contactez l’agence pour replanifier."}
+              : "Aucun technicien disponible sur ce créneau. L’agence vous rappelle pour une autre date."}
           </p>
         </Card>
       )}
