@@ -10,13 +10,14 @@ import { displayName } from "@/components/pass/ui";
 const STATUS: Record<TripStep | "none", { label: string; cls: string }> = {
   none: { label: "Prévu", cls: "bg-[#E7EBEF] text-[#3E4C59]" },
   accepted: { label: "Acceptée", cls: "bg-[#E6F0FA] text-[#08467F]" },
+  part_ready: { label: "Pièce récupérée", cls: "bg-[#E6F0FA] text-[#08467F]" },
   en_route: { label: "En route", cls: "bg-[#0A58A8] text-white" },
   on_site: { label: "Sur place", cls: "bg-[#FFF1E6] text-[#9A3A08]" },
   done: { label: "Terminée", cls: "bg-[#E9F5EE] text-[#11592F]" },
 };
 
 const stepOf = (i: FleetItem): TripStep | "none" =>
-  (["done", "on_site", "en_route", "accepted"] as TripStep[]).find((s) => i.trip.steps[s]) ?? "none";
+  (["done", "on_site", "en_route", "part_ready", "accepted"] as TripStep[]).find((s) => i.trip.steps[s]) ?? "none";
 
 function ago(iso?: string) {
   if (!iso) return "";
