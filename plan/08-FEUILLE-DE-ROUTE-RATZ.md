@@ -11,7 +11,7 @@
 | Acquis à conserver | Conséquence pour la suite |
 |---|---|
 | Le QR du cas 1 ouvre la bonne machine. Claude lit uniquement les chiffres. La saisie manuelle et l’observation facultative restent disponibles. | Ne pas relancer un chantier de diagnostic photo. Le technicien interprète les symptômes saisis. |
-| La branche `binome-b/ux-clair` ajoute des pictogrammes, remonte les machines à surveiller et simplifie les mots. L’accueil montre le parcours en quatre étapes. | B réutilise la liste, la fiche et le bouton de rappel. Vérifier la lisibilité sur téléphone. Éviter un nouvel écran d’accueil ou un second catalogue. |
+| La branche `binome-b/ux-clair` ajoute des pictogrammes, remonte les machines à surveiller et simplifie les mots. L’accueil montre le parcours en quatre étapes. Les compteurs, le fil d’activité et les étapes de suivi mettent en évidence chaque changement. | B réutilise la liste, la fiche et le bouton de rappel. Vérifier la lisibilité sur téléphone. Éviter un nouvel écran d’accueil ou un second catalogue. |
 | Le planning détecte les pièces en stock et les conflits. Le client voit le retrait demandé. La fiche de départ et le suivi existent. | A vérifie un vrai arbitrage assisté par Claude. B vérifie le passage entre les trois appareils. Garder les tâches commerciales hors du planning du technicien. |
 | Paiement simulé, renouvellement, demande de rappel et état partagé existent. La direction peut déjà simuler les renouvellements. | Relier la notification à la facture, traiter les demandes de rappel et étendre le calcul existant aux cinq leviers. |
 | Schéma IA, README, questions du jury et démo interactive disponibles. | Les actualiser une fois les parcours stabilisés. La nouvelle vidéo reste en pause jusque-là. |
@@ -60,7 +60,7 @@
 
 - [ ] **A · Hôtel.** Tester Claude sur le conflit de 10 h. Montrer les disponibilités calculées, le rapport cité, l’avis facultatif et la validation du planificateur. Vérifier que la recommandation locale reste exploitable si Claude ne répond pas.
 - [ ] **B · Épicerie.** Vérifier que le retrait préparé côté agence arrive sur la bonne mission, puis que le client voit la progression. Tester le suivi sur téléphone avec et sans GPS.
-- [ ] **A + B · Essai 4G.** Deux téléphones, photo lisible puis blanche, saisie manuelle, retrait et paiement simultanés. Vérifier l’état partagé et la lisibilité en projection. Corriger d’abord ce qui bloque ou induit en erreur.
+- [ ] **A + B · Essai 4G.** Deux téléphones, photo lisible puis blanche, saisie manuelle, retrait et paiement simultanés. Vérifier l’état partagé. Depuis le fond de la salle, relier chaque action au bon compteur, même une fois l’animation terminée. Corriger d’abord ce qui bloque ou induit en erreur.
 
 ### 6. Établir le prix du service et son coût · A
 

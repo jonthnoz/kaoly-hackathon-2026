@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { ExternalLink, RotateCcw, Search } from "lucide-react";
 import type { ClientSummary, ClientsSearchResponse, OverviewData } from "@/lib/types";
-import { displayName } from "@/components/pass/ui";
+import { displayName, plainTag } from "@/components/pass/ui";
 import Dispatch from "./Dispatch";
 import BriefCard from "@/components/pass/BriefCard";
 import Counters from "./Counters";
@@ -119,7 +119,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
                     onClick={() => open(h.clientRef)}
                     className={`rounded-xl border p-3 text-left transition ${h.clientRef === selected ? "border-[#0A58A8] bg-[#E6F0FA]" : "border-[#D9DFE5] hover:border-[#8C99A6]"}`}
                   >
-                    <div className="text-xs font-semibold text-[#08467F]">Cas {h.heroNumber} · {h.tag}</div>
+                    <div className="text-xs font-semibold text-[#08467F]">Cas {h.heroNumber} · {plainTag(h.tag)}</div>
                     <div className="text-[15px] font-semibold">{displayName(h.name)}</div>
                     <div className="text-[13px] leading-snug text-[#4A5866]">{h.headline}</div>
                   </button>
@@ -181,7 +181,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
               {state?.recentActions.length ? (
                 <ol className="flex flex-col gap-2">
                   {state.recentActions.slice(0, 6).map((a) => (
-                    <li key={a.id} className="text-[13px] leading-snug">
+                    <li key={a.id} className={`-mx-1.5 px-1.5 py-0.5 text-[13px] leading-snug ${Date.now() - new Date(a.timestamp).getTime() < 15000 ? "fp-new" : ""}`}>
                       <span className="text-[#4A5866]">
                         {new Date(a.timestamp).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })} · {displayName(a.clientName)}
                       </span>

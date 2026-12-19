@@ -76,7 +76,7 @@ export default function TripTracker({ clientRef, visit, onProblem }: { clientRef
       <ol className="flex flex-col gap-2">
         {(Object.keys(LABELS) as TripStep[]).filter((s) => s !== "part_ready" || hasPart).map((s) => (
           <li key={s} className="flex items-center gap-3 text-sm">
-            <span className={`h-3 w-3 flex-none rounded-full ${steps[s] ? "bg-[#146C3A]" : "border-2 border-[#D9DFE5]"}`} />
+            <span key={steps[s] ? "on" : "off"} className={`h-3 w-3 flex-none rounded-full ${steps[s] ? "fp-step-on bg-[#146C3A]" : "border-2 border-[#D9DFE5]"}`} />
             <span className={steps[s] ? "font-medium" : "text-[#4A5866]"}>{LABELS[s]}</span>
             {steps[s] && <span className="ml-auto text-xs text-[#4A5866]">{hhmm(steps[s]!)}</span>}
           </li>
