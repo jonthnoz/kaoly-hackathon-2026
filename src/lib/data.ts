@@ -4,6 +4,7 @@ import type {
   CataloguePartItem,
   ClientPassDetail,
   ClientSummary,
+  MachineItem,
   OverviewData,
 } from "./types";
 
@@ -115,5 +116,27 @@ export function searchClients(params: {
   return {
     totalMatched: list.length,
     items: list.slice(0, limit),
+  };
+}
+
+// Same inspection intervals and reference date as the Brévane export.
+export function withReportedCharge(machine: MachineItem, chargeKg?: number): MachineItem {
+  if (!chargeKg || chargeKg <= 0) return machine;
+
+  const teqCo2 = machine.prg > 0 ? Math.round(chargeKg * machine.prg / 10) / 100 : null;
+  let prochainControleDue = null;
+  let fgasStatus: MachineItem["fgasStatus"] = "EXEMPT";
+  if (machine.prg > 3 && teqCo2 !== null && teqCo2 >= 5) {
+    fgasStatus = "NEVER_CHECKED";
+    if (machine.dernierControleEtancheite) {
+      const due = new Date(machine.dernierControleEtancheite);
+      due.setUTCDate(due.getUTCDate() + (teqCo2 >= 50 ? 182 : 365));
+      prochainControleDue = due.toISOString().slice(0, 10);
+      fgasStatus = prochainControleDue < getOverview().exportDate ? "OVERDUE" : "OK";
+    }
+  }
+  return {
+    ...machine, chargeKg, teqCo2, prochainControleDue, fgasStatus,
+    r404aVirginRechargeBanned: machine.fluide === "R404A" && teqCo2 !== null && teqCo2 >= 40,
   };
 }

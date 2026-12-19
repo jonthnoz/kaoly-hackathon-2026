@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getClientDetail } from "@/lib/data";
+import { getClientDetail, withReportedCharge } from "@/lib/data";
 import { readSharedState } from "@/lib/redis";
 
 export async function GET(
@@ -18,29 +18,9 @@ export async function GET(
 
   // Apply live F-Gas charge patches stored in Upstash Redis (Living Loop Lyon)
   const shared = await readSharedState();
-  const patches = shared.fgasChargePatches || {};
-
-  const machines = detail.machines.map((m) => {
-    const patchedCharge = patches[m.equipementId];
-    if (typeof patchedCharge === "number" && patchedCharge > 0) {
-      const teq = m.prg > 0 ? Math.round(((patchedCharge * m.prg) / 1000) * 100) / 100 : null;
-      const banned = m.fluide === "R404A" && teq !== null && teq >= 40;
-      const status =
-        teq === null || teq < 5
-          ? "EXEMPT"
-          : m.dernierControleEtancheite
-          ? "OK"
-          : "NEVER_CHECKED";
-      return {
-        ...m,
-        chargeKg: patchedCharge,
-        teqCo2: teq,
-        fgasStatus: status,
-        r404aVirginRechargeBanned: banned,
-      };
-    }
-    return m;
-  });
+  const machines = detail.machines.map((m) =>
+    withReportedCharge(m, shared.fgasChargePatches[m.equipementId])
+  );
 
   return NextResponse.json({
     ...detail,
