@@ -105,10 +105,7 @@ export function registerFromServer(client: ClientPassDetail): HaccpEntry[] {
 
 export interface VisionResult {
   available: boolean;
-  usable?: boolean;
-  symptoms?: string[];
   temperatureC?: number | null;
-  summary?: string;
   confidence?: "haute" | "moyenne" | "faible";
 }
 
@@ -130,7 +127,6 @@ export async function postVision(input: {
   equipementId: string;
   imageBase64: string;
   mediaType: string;
-  allowedSymptoms: string[];
 }): Promise<VisionResult> {
   const res = await fetch("/api/vision", {
     method: "POST",

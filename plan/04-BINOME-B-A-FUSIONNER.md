@@ -1,3 +1,5 @@
+> Note de passation historique. Branches intégrées. Le README et le plan 06 décrivent la version déployée. La photo sert uniquement à lire la température.
+
 # Binôme B → Binôme A : ce qu'il y a dans `binome-b/final` et comment le fusionner
 
 **À lire en 3 minutes.** La branche `binome-b/final` part de `main` (1766822) et contient tout le travail B depuis :

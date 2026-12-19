@@ -2,9 +2,9 @@
 
 import { displayTemperature, parseReading, readDisplay } from "./reading";
 import { useState } from "react";
-import { Camera, ChevronLeft, ChevronRight, FileText, Loader2, Mic, Sparkles } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, FileText, Loader2, Mic } from "lucide-react";
 import type { ClientPassDetail, DiagnosisResponse, MachineItem } from "@/lib/types";
-import { postAction, postDiagnose, postVision, shrinkPhoto, type HaccpEntry, type VisionResult } from "./api";
+import { postAction, postDiagnose, postVision, shrinkPhoto, type HaccpEntry } from "./api";
 import { Btn, Card, DoneNote, Kicker, Pill, eur0, shortDate } from "./ui";
 
 interface Props {
@@ -121,50 +121,30 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
   const [showSymptoms, setShowSymptoms] = useState(!cold);
   const [chips, setChips] = useState<string[]>([]);
   const [note, setNote] = useState("");
-  const [photo, setPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<DiagnosisResponse | null>(null);
   const [savedOk, setSavedOk] = useState(false);
   const [charge, setCharge] = useState("");
-  const [vision, setVision] = useState<{ state: "idle" | "analyzing" | "done" | "unavailable"; result?: VisionResult }>({ state: "idle" });
+  const [vision, setVision] = useState<"idle" | "analyzing" | "done" | "unavailable">("idle");
 
-  // Photo → IA (vision) → symptômes pré-cochés + afficheur lu. Le client confirme avant d'envoyer.
   async function analyzePhoto(file: File) {
-    setPhoto(file.name);
     setReading("");
     setPreview("");
-    setChips([]);
-    setVision({ state: "analyzing" });
+    setVision("analyzing");
     try {
       const { base64, mediaType } = await shrinkPhoto(file);
       const url = "data:" + mediaType + ";base64," + base64;
       setPreview(url);
-      if (!client.canReadPhoto) {
-        const value = await Promise.race([readDisplay(url), new Promise<null>(resolve => setTimeout(() => resolve(null), 8000))]);
-        if (value === null) return setVision({ state: "unavailable" });
-        setReading(String(value));
-        setVision({ state: "done", result: { available: true, usable: true, summary: "Vérifiez le signe et les chiffres." } });
-        return;
-      }
-      const r = await postVision({
-        clientRef: client.clientRef,
-        equipementId: m.equipementId,
-        imageBase64: base64,
-        mediaType,
-        allowedSymptoms: chipsFor(m),
-      });
-      const value = displayTemperature(r);
-      if (cold ? value === null : !r.usable || r.confidence === "faible") {
-        setVision({ state: "unavailable" });
-        return;
-      }
-      const symptoms = r.usable ? r.symptoms ?? [] : [];
-      setChips(symptoms);
-      if (symptoms.length) setShowSymptoms(true);
-      if (cold) setReading(String(value));
-      setVision({ state: "done", result: { ...r, symptoms } });
+      const value = client.canReadPhoto
+        ? displayTemperature(await postVision({
+            clientRef: client.clientRef, equipementId: m.equipementId, imageBase64: base64, mediaType,
+          }))
+        : await Promise.race([readDisplay(url), new Promise<null>(resolve => setTimeout(() => resolve(null), 8000))]);
+      if (value === null) return setVision("unavailable");
+      setReading(String(value));
+      setVision("done");
     } catch {
-      setVision({ state: "unavailable" });
+      setVision("unavailable");
     }
   }
 
@@ -341,21 +321,21 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
     <div className="flex flex-col gap-3.5">
       {header}
 
-      {!savedOk && (cold || client.canReadPhoto) && (
+      {!savedOk && cold && (
         <Card className="flex flex-col gap-2.5">
           <label
             className={`flex min-h-14 cursor-pointer items-center justify-center gap-2.5 rounded-xl text-[17px] font-semibold ${
-              vision.state === "analyzing" ? "bg-[#E7EBEF] text-[#4A5866]" : "bg-[#0A58A8] text-white"
+              vision === "analyzing" ? "bg-[#E7EBEF] text-[#4A5866]" : "bg-[#0A58A8] text-white"
             }`}
           >
-            {vision.state === "analyzing" ? <Loader2 size={22} className="animate-spin" aria-hidden="true" /> : <Camera size={22} aria-hidden="true" />}
-            {vision.state === "analyzing" ? "Lecture en cours…" : photo ? "Reprendre la photo" : cold ? "Photographier l’afficheur" : "Photographier la machine"}
+            {vision === "analyzing" ? <Loader2 size={22} className="animate-spin" aria-hidden="true" /> : <Camera size={22} aria-hidden="true" />}
+            {vision === "analyzing" ? "Lecture en cours…" : preview ? "Reprendre la photo" : "Photographier l’afficheur"}
             <input
               type="file"
               accept="image/*"
               capture="environment"
               className="sr-only"
-              disabled={vision.state === "analyzing"}
+              disabled={vision === "analyzing"}
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 e.target.value = "";
@@ -363,22 +343,15 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
               }}
             />
           </label>
-          {vision.state === "idle" && (
+          {vision === "idle" && (
             <div className="text-center text-[13px] text-[#4A5866]">
               Cadrez uniquement les chiffres et le signe, ou saisissez la valeur ci-dessous.
             </div>
           )}
           {preview && <img src={preview} alt="Votre photo à vérifier" className="max-h-28 rounded-lg object-contain" />}
-          {vision.state === "done" && vision.result && (
-            <div className={`flex gap-2.5 rounded-xl p-3 ${vision.result.symptoms?.length ? "bg-[#FFF1E6]" : "bg-[#E9F5EE]"}`}>
-              <Sparkles size={18} className={`mt-0.5 flex-none ${vision.result.symptoms?.length ? "text-[#9A3A08]" : "text-[#11592F]"}`} aria-hidden="true" />
-              <div className="flex flex-col gap-0.5">
-                <div className="text-sm font-semibold">{cold && !vision.result.symptoms?.length ? "Vérifiez le signe et les chiffres." : vision.result.summary}</div>
-              </div>
-            </div>
-          )}
-          {vision.state === "unavailable" && (
-            <div className="text-center text-[13px] text-[#4A5866]">{cold ? "Lecture impossible. Saisissez la valeur ou reprenez la photo." : "Photo illisible. Choisissez un symptôme ou reprenez la photo."}</div>
+          {vision === "done" && <p className="text-center text-sm">Vérifiez le signe et les chiffres.</p>}
+          {vision === "unavailable" && (
+            <p role="status" className="text-center text-sm font-semibold text-[#9A3A08]">Lecture impossible. Saisissez la valeur ou reprenez la photo.</p>
           )}
         </Card>
       )}
@@ -387,8 +360,8 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
         <Card className="flex flex-col items-center gap-2.5">
           <label className="text-center text-sm font-semibold">Température affichée (°C)
             <div className="mt-2 flex items-center justify-center gap-2">
-              <button type="button" className="size-12 rounded-full bg-[#E6F0FA] text-2xl" aria-label="Changer le signe" disabled={vision.state === "analyzing"} onClick={() => setReading(reading.startsWith("-") ? reading.slice(1) : "-" + reading)}>±</button>
-              <input aria-label="Température affichée" inputMode="decimal" placeholder="—" value={reading} disabled={vision.state === "analyzing"} onChange={e => setReading(e.target.value)} className="w-40 rounded-xl border border-[#8C99A6] py-2 text-center text-4xl font-bold" />
+              <button type="button" className="size-12 rounded-full bg-[#E6F0FA] text-2xl" aria-label="Changer le signe" disabled={vision === "analyzing"} onClick={() => setReading(reading.startsWith("-") ? reading.slice(1) : "-" + reading)}>±</button>
+              <input aria-label="Température affichée" inputMode="decimal" placeholder="—" value={reading} disabled={vision === "analyzing"} onChange={e => setReading(e.target.value)} className="w-40 rounded-xl border border-[#8C99A6] py-2 text-center text-4xl font-bold" />
             </div>
           </label>
           {reading && temp === null && <p role="alert">Vérifiez la valeur en °C.</p>}
@@ -405,7 +378,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
         </>
       ) : (
         <>
-          <button className="min-h-11 text-left font-semibold text-[#08467F]" aria-expanded={showSymptoms} onClick={() => setShowSymptoms(!showSymptoms)}>{showSymptoms ? "− Symptômes" : "+ Ajouter un symptôme"}</button>
+          <button className="min-h-11 text-left font-semibold text-[#08467F]" aria-expanded={showSymptoms} onClick={() => setShowSymptoms(!showSymptoms)}>{showSymptoms ? "− Observation pour le technicien" : "+ Une observation pour le technicien"}</button>
           {showSymptoms && <>
 
           <div className="flex flex-wrap gap-2">
@@ -436,7 +409,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
             />
           </label>
           </>}
-          <Btn kind={issue ? "warn" : "success"} big disabled={busy || vision.state === "analyzing" || (cold && temp === null)} onClick={issue ? signal : allGood}>
+          <Btn kind={issue ? "warn" : "success"} big disabled={busy || vision === "analyzing" || (cold && temp === null)} onClick={issue ? signal : allGood}>
             {busy ? "Envoi…" : issue ? "Signaler à Brévane" : cold && temp !== null ? "Confirmer " + temp + " °C" : "Enregistrer le relevé"}
           </Btn>
         </>
