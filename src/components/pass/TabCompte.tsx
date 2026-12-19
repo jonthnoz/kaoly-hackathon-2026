@@ -61,7 +61,8 @@ export default function TabCompte({ onUpdate, client, done, markDone, onRhythm }
           </Card>
         );
       });
-  const {study,maintenanceFee,clientRef} = client;
+  const {maintenanceFee,clientRef} = client;
+  const study = client.study?.study ? client.study : undefined;
   return (
     <div className="flex flex-col gap-3.5">
       {paid && <DoneNote>{paid}</DoneNote>}
@@ -98,6 +99,10 @@ export default function TabCompte({ onUpdate, client, done, markDone, onRhythm }
         ))
       )}
 
+      {client.study && client.study.gain <= 0 && <details className="rounded-xl bg-white p-4 text-sm">
+        <summary className="cursor-pointer font-semibold">{client.study.machine} · conserver ou remplacer ?</summary>
+        <p className="mt-2">Privilégier l’entretien. À {eur0(client.study.rent)} HT/mois, louer coûterait environ {eur0(-client.study.gain)} de plus par an, même en économisant {eur0(client.study.repairs)} de réparations et {eur0(client.study.energy)} d’énergie.</p>
+      </details>}
       {uncovered.length > 0 && (
         <Card className="flex flex-col gap-1.5">
           <div className="text-[15px] font-semibold">
@@ -109,7 +114,7 @@ export default function TabCompte({ onUpdate, client, done, markDone, onRhythm }
               {m.dateMiseEnService ? `, posée le ${shortDate(m.dateMiseEnService)}` : ""}
             </div>
           ))}
-          <div className="text-[13px] text-[#142231]">On l'ajoute à votre contrat lors du renouvellement.</div>
+          <div className="text-[13px] text-[#142231]">Demandez à votre agence de revoir la couverture.</div>
         </Card>
       )}
 

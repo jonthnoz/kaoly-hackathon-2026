@@ -29,7 +29,7 @@ export async function GET(
   const callbackKey = study?.study ? study.id : detail.clientRef;
   return NextResponse.json({
     ...detail,
-    study: study?.study ? study : undefined,
+    study: study?.study || (study && study.gain <= 0) ? study : undefined,
     maintenanceFee: maintenanceFee(detail.clientRef),
     callbackRequested: !!shared.callbacks[callbackKey],
     openInvoices,

@@ -18,7 +18,8 @@ const SPACES = [
 
 export default function Home({ overview, pool }: { overview: OverviewData; pool: typeof import("@/lib/portfolio").pool }) {
   const [rate, setRate] = useState(20);
-  const result = scenario(pool, rate);
+  const [avoided, setAvoided] = useState(10);
+  const result = scenario(pool, rate, avoided);
   const { state } = useSharedState(3000);
   return (
     <div className="min-h-dvh bg-[#F3F5F7] text-[#142231]">
@@ -76,6 +77,9 @@ export default function Home({ overview, pool }: { overview: OverviewData; pool:
               <label className="block font-semibold">Part du potentiel commercial réalisée · {rate} %
                 <input type="range" min="0" max="30" step="5" value={rate} onChange={e => setRate(Number(e.target.value))} className="mt-2 block w-full" />
               </label>
+              <label className="mt-2 block font-semibold">Revisites évitées · {avoided} %
+                <input type="range" min="0" max="15" step="5" value={avoided} onChange={e => setAvoided(Number(e.target.value))} className="mt-2 block w-full" />
+              </label>
               <dl className="my-3 space-y-1">
                 {[
                   ["Nouveaux contrats", result.acquisition],
@@ -90,10 +94,12 @@ export default function Home({ overview, pool }: { overview: OverviewData; pool:
               <p className="mt-2">À part, {eur0(result.extra)} de marge ponctuelle sur les contrôles gaz.</p>
               <details className="mt-3"><summary className="cursor-pointer font-semibold">Hypothèses et capacité</summary>
                 <p>{pool.prospects} prospects à 40 % de marge, {pool.renewals} contrats échus à 65 %, {pool.financeable} locations possibles à 49 €/mois de service avec 40 % de marge moins 15 % des réparations perdues. {pool.checks} contrôles à confirmer à 40 %.</p>
-                <p className="mt-2">Au moins {result.visits} visites à planifier à panier moyen. Sur {pool.returns} revisites, {rate/2} % évitées libéreraient {result.saved} créneaux à 95 € de frais évitables chacun. Valider le solde de capacité avant extension.</p>
+                <p className="mt-2">Au moins {result.visits} visites à planifier à panier moyen. Sur {pool.returns} revisites, {avoided} % évitées libéreraient {result.saved} créneaux à 95 € de frais évitables chacun. Reste à absorber au moins {Math.max(0,result.visits-result.saved)} visites avant les contrôles.</p>
               </details>
             </div>
             <div>
+              <h2 className="mb-2 font-bold">Trésorerie du premier semestre</h2>
+              <p className="mb-4">Encaisser 5 % des {eur0(overview.counts.overdueInvoicesTtc)} TTC échus d’ici juin avancerait {eur0(overview.counts.overdueInvoicesTtc * 0.05)} de trésorerie. Objectif à confirmer après examen des litiges.</p>
               <h2 className="mb-2 font-bold">Offre pilote proposée · 490 € HT par mois pour une agence</h2>
               <p>Accès client inclus, registre partagé, planning SAV et suivi technicien. Tester 30 jours sur 20 sites, puis comparer les appels et les revisites à des sites similaires.</p>
               <p className="mt-2">Lecture locale sans frais d’API. Avec Sonnet, 1 000 photos coûteraient environ 6 $ pour 2 000 jetons en entrée et 200 en sortie par photo. <a className="underline" href="https://platform.claude.com/docs/en/models/sonnet-5-5/overview">Tarif Anthropic</a></p>

@@ -336,8 +336,9 @@ test("agency triage puts temperature before maintenance and keeps reviewed readi
 test("commercial model keeps one-off work out of annual contribution", async () => {
   const { scenario } = await import("../src/lib/scenario");
   const { pool, maintenanceFee } = await import("../src/lib/portfolio");
-  expect(scenario(pool, 0).recurring).toBe(-11760);
-  expect(scenario(pool, 20)).toMatchObject({ recurring: 148547, extra: 5821, saved: 158 });
-  expect(scenario({...pool,checkSales:0},20).recurring).toBe(148547);
+  expect(scenario(pool, 0, 0).recurring).toBe(-11760);
+  expect(scenario(pool, 20, 10)).toMatchObject({ recurring: 148547, extra: 5821, saved: 158 });
+  expect(scenario({...pool,checkSales:0},20,10).recurring).toBe(148547);
+  expect(scenario(pool, 20, 0).recurring).toBe(133537);
   expect(maintenanceFee("CLI-12939")).toBeUndefined();
 });

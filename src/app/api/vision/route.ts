@@ -78,6 +78,7 @@ export async function POST(req: NextRequest) {
       { timeout: 9_000, maxRetries: 0 },
     );
 
+    console.info("vision.tokens", response.usage.input_tokens, response.usage.output_tokens);
     if (response.stop_reason === "refusal") {
       return NextResponse.json({ available: false, reason: "refusal" } satisfies VisionResponse);
     }
