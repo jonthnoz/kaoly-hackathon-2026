@@ -53,8 +53,17 @@ async function upstashCommand(args: (string | number)[]): Promise<unknown> {
   if (!res.ok) {
     throw new Error(`Upstash HTTP ${res.status}`);
   }
-  const data = (await res.json()) as { result?: unknown };
+  const data = (await res.json()) as { result?: unknown; error?: string };
+  if (data.error) throw new Error(data.error);
   return data.result ?? null;
+}
+
+function parseState(raw: unknown): SharedStateResponse {
+  return {
+    ...emptyState("upstash-redis"),
+    ...(typeof raw === "string" ? JSON.parse(raw) : {}),
+    storage: "upstash-redis",
+  };
 }
 
 export async function readSharedState(): Promise<SharedStateResponse> {
@@ -63,26 +72,13 @@ export async function readSharedState(): Promise<SharedStateResponse> {
     return { ...memoryState, storage: "memory-fallback" };
   }
   try {
-    const raw = await upstashCommand(["GET", STATE_KEY]);
-    if (typeof raw === "string" && raw.trim()) {
-      const parsed = JSON.parse(raw) as SharedStateResponse;
-      return {
-        ...emptyState("upstash-redis"),
-        ...parsed,
-        storage: "upstash-redis",
-      };
-    }
-    return emptyState("upstash-redis");
+    return parseState(await upstashCommand(["GET", STATE_KEY]));
   } catch {
     return { ...memoryState, storage: "memory-fallback" };
   }
 }
 
-export async function appendSharedAction(
-  action: LiveActionRecord
-): Promise<SharedStateResponse> {
-  const current = await readSharedState();
-
+function applyAction(current: SharedStateResponse, action: LiveActionRecord): SharedStateResponse {
   const confirmedVisits = { ...current.confirmedVisits };
   if (action.type === "confirm_visit" && action.planifId) {
     if (confirmedVisits[action.planifId]) return current;
@@ -116,7 +112,7 @@ export async function appendSharedAction(
     nextPatches[action.equipementId] = action.chargeKg;
   }
 
-  const nextState: SharedStateResponse = {
+  return {
     storage: current.storage,
     confirmedVisits,
     reassignedVisits,
@@ -126,20 +122,32 @@ export async function appendSharedAction(
     latestTechBrief: action.techBrief ?? current.latestTechBrief,
     fgasChargePatches: nextPatches,
   };
+}
 
-  const cfg = getUpstashConfig();
-  if (!cfg) {
-    memoryState = { ...nextState, storage: "memory-fallback" };
+// Compare and set atomically so concurrent phones cannot overwrite one another.
+const saveIfUnchanged = `
+  if (redis.call("GET", KEYS[1]) or "") ~= ARGV[1] then return 0 end
+  redis.call("SET", KEYS[1], ARGV[2])
+  return 1
+`;
+
+export async function appendSharedAction(action: LiveActionRecord): Promise<SharedStateResponse> {
+  if (!getUpstashConfig()) {
+    memoryState = applyAction(memoryState, action);
     return memoryState;
   }
 
-  try {
-    await upstashCommand(["SET", STATE_KEY, JSON.stringify(nextState)]);
-    return { ...nextState, storage: "upstash-redis" };
-  } catch {
-    memoryState = { ...nextState, storage: "memory-fallback" };
-    return memoryState;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const raw = await upstashCommand(["GET", STATE_KEY]);
+    const current = parseState(raw);
+    const next = applyAction(current, action);
+    if (next === current) return current;
+    const saved = await upstashCommand([
+      "EVAL", saveIfUnchanged, 1, STATE_KEY, typeof raw === "string" ? raw : "", JSON.stringify(next),
+    ]);
+    if (saved === 1) return next;
   }
+  throw new Error("État modifié simultanément, veuillez réessayer");
 }
 
 export async function resetSharedState(): Promise<SharedStateResponse> {
