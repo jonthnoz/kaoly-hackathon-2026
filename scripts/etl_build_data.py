@@ -948,6 +948,15 @@ def main() -> None:
     unique_active_sirets = sum(1 for c in canonical_clients.values() if c["active"] and c["siret"])
     lyon_missing_pct = round(100.0 * lyon_missing_charge / max(1, lyon_cold_total), 1)
 
+    h1 = heroes_detail["CLI-14483"]
+    eq_156841 = next(m for m in h1["machines"] if m["equipementId"] == "EQ-156841")
+    h2 = heroes_detail["CLI-15663"]
+    p0007 = next(v for v in h2["liveVisits"] if v["planifId"] == "PLAN-2026-0007")
+    h3 = heroes_detail["411LY1350"]
+    h4 = heroes_detail["CLI-20232"]
+    p0030 = next(v for v in h4["liveVisits"] if v["planifId"] == "PLAN-2026-0030")
+    missing = sum(m["fgasStatus"] == "MISSING_CHARGE" for m in h3["machines"])
+
     overview = {
         "generatedAt": datetime.now().isoformat(timespec="seconds"),
         "exportDate": EXPORT_DATE.isoformat(),
@@ -1076,9 +1085,9 @@ def main() -> None:
                 "name": canonical_clients["CLI-14483"]["name"],
                 "city": canonical_clients["CLI-14483"]["city"],
                 "agence": "Gennevilliers",
-                "tag": "HACCP 10s + Froid-as-a-Service",
+                "tag": "Relevé HACCP",
                 "defaultTab": "machines",
-                "headline": "Chambre froide négative R404A 2010 (58,2 t éq. CO2, 7 pannes)",
+                "headline": f"Chambre froide négative · {eq_156841['breakdowns24m']} pannes en deux ans",
                 "subline": "Relevé HACCP → signal faible → bascule Froid-as-a-Service + contrat Essentiel échu 31/10 + 180,73 € impayé.",
                 "keyFacts": [
                     "EQ-156841 : 14,84 kg R404A (recharge vierge interdite ≥ 40 t ; contrôle à jour au 18/08/2026)",
@@ -1092,9 +1101,9 @@ def main() -> None:
                 "name": canonical_clients["CLI-15663"]["name"],
                 "city": canonical_clients["CLI-15663"]["city"],
                 "agence": "Gennevilliers",
-                "tag": "Pièce en stock débloquée",
+                "tag": "Pièce en attente",
                 "defaultTab": "visite",
-                "headline": "P1 bloqué « en attente pièce » alors que 13 sont en stock !",
+                "headline": f"{p0007['stockSameBranch']} ventilateurs disponibles à {p0007['agence']}",
                 "subline": "PLAN-2026-0007 (04/12) attend VEVAP-KAL-100 · 13 unités disponibles à Gennevilliers aujourd'hui.",
                 "keyFacts": [
                     "PLAN-2026-0007 : P1 sur chambre froide négative Kalda R404A (EQ-170247)",
@@ -1108,9 +1117,9 @@ def main() -> None:
                 "name": canonical_clients["411LY1350"]["name"],
                 "city": canonical_clients["411LY1350"]["city"],
                 "agence": "Vénissieux",
-                "tag": "Lyon · Living Loop F-Gas",
+                "tag": "Plaque F-Gas",
                 "defaultTab": "machines",
-                "headline": "17 machines (5 sans charge gaz) + Premium échu depuis mars 2025",
+                "headline": f"Charge à renseigner sur {missing} des {len(h3['machines'])} machines",
                 "subline": "Le client complète sa plaque signalétique (Living Loop Lyon) + réactive son Premium servi gratuitement le 03/12.",
                 "keyFacts": [
                     "5 machines froid sans charge_kg renseignée (37,6 % du parc froid Lyon)",
@@ -1124,9 +1133,9 @@ def main() -> None:
                 "name": canonical_clients["CLI-20232"]["name"],
                 "city": canonical_clients["CLI-20232"]["city"],
                 "agence": "Gennevilliers",
-                "tag": "Sécurité F-Gas + Triple-Booking",
+                "tag": "Planning",
                 "defaultTab": "visite",
-                "headline": "Tech cuisine triple-booké envoyé recharger 13,76 kg R404A !",
+                "headline": f"{p0030['technicienId']} affecté à {p0030['doubleBookedCount']} visites sur le même créneau",
                 "subline": "PLAN-2026-0030 (01/12 10h-12h, P1) : E072 sur 3 chantiers en même temps et non frigoriste.",
                 "keyFacts": [
                     "E072 (Technicien cuisine pro) triple-booké sur le créneau 10h-12h le 01/12",
@@ -1149,8 +1158,6 @@ def main() -> None:
     assert overview["counts"]["duplicateCrossBranch"] == 37, overview["counts"]["duplicateCrossBranch"]
 
     # Hero 1 checks
-    h1 = heroes_detail["CLI-14483"]
-    eq_156841 = next(m for m in h1["machines"] if m["equipementId"] == "EQ-156841")
     eq_294247 = next(m for m in h1["machines"] if m["equipementId"] == "EQ-294247")
     assert eq_156841["fluide"] == "R404A" and abs(eq_156841["chargeKg"] - 14.84) < 0.01
     assert eq_156841["dernierControleEtancheite"] == "2026-08-18" and eq_156841["fgasStatus"] == "OK"
@@ -1159,19 +1166,14 @@ def main() -> None:
     assert abs(h1["overdueTotalTtc"] - 180.73) < 0.05, h1["overdueTotalTtc"]
 
     # Hero 2 checks
-    h2 = heroes_detail["CLI-15663"]
-    p0007 = next(v for v in h2["liveVisits"] if v["planifId"] == "PLAN-2026-0007")
     assert p0007["pieceAttendue"] == "VEVAP-KAL-100" and p0007["stockSameBranch"] == 13
 
     # Hero 3 checks
-    h3 = heroes_detail["411LY1350"]
     assert len(h3["machines"]) == 17
-    assert sum(1 for m in h3["machines"] if m["fgasStatus"] == "MISSING_CHARGE") == 5
+    assert missing == 5
     assert any(ct["contratId"] == "CT-LY-1293" and ct["statut"] == "échu non renouvelé" for ct in h3["contracts"])
 
     # Hero 4 checks
-    h4 = heroes_detail["CLI-20232"]
-    p0030 = next(v for v in h4["liveVisits"] if v["planifId"] == "PLAN-2026-0030")
     assert p0030["technicienId"] == "E072" and p0030["doubleBookedCount"] == 3 and p0030["isFgasViolation"] is True
 
     print("  ALL HERO & DATA ASSERTIONS PASSED!")

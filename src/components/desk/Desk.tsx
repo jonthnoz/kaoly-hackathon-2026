@@ -49,9 +49,9 @@ export default function Desk({ overview }: { overview: OverviewData }) {
     setFrameNonce((n) => n + 1);
   }
 
-  const passUrl = `${origin}/pass/${selected}`;
   const brief = state?.latestTechBrief ?? null;
   const selectedHero = heroes.find((h) => h.clientRef === selected);
+  const passPath = `/pass/${selected}${selectedHero ? `?tab=${selectedHero.defaultTab}` : ""}`;
 
   return (
     <div className="min-h-dvh bg-[#F3F5F7] text-[#142231]">
@@ -145,7 +145,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
             <div className="overflow-hidden rounded-[36px] border-[10px] border-[#142231] bg-white shadow-lg">
               <iframe
                 key={`${selected}-${frameNonce}`}
-                src={`/pass/${selected}`}
+                src={passPath}
                 title={`Fiche Froid-Pass de ${selected}`}
                 className="block h-[760px] w-[375px] max-w-full"
               />
@@ -157,14 +157,14 @@ export default function Desk({ overview }: { overview: OverviewData }) {
           <section className="flex min-w-0 flex-[1_1_320px] flex-col gap-3">
             <div className="flex items-center gap-4 rounded-2xl border border-[#D9DFE5] bg-white p-4">
               <div className="rounded-lg bg-white p-1.5 ring-1 ring-[#D9DFE5]">
-                {origin ? <QRCodeSVG value={passUrl} size={124} level="M" /> : <div className="h-[124px] w-[124px]" />}
+                {origin ? <QRCodeSVG value={origin + passPath} size={124} level="M" /> : <div className="h-[124px] w-[124px]" />}
               </div>
               <div className="flex min-w-0 flex-col gap-1">
                 <div className="text-[15px] font-bold">Scannez avec votre téléphone</div>
                 <div className="text-[13px] leading-snug text-[#4A5866]">
                   C'est le QR collé sur la machine{selectedHero ? ` de ${displayName(selectedHero.name)}` : ""}. Aucune appli, aucun mot de passe.
                 </div>
-                <a href={`/pass/${selected}`} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[13px] font-semibold">
+                <a href={passPath} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[13px] font-semibold">
                   Ouvrir la fiche <ExternalLink size={14} aria-hidden="true" />
                 </a>
               </div>
