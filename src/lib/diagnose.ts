@@ -14,6 +14,8 @@ const HARD_KEYWORDS = [
   "plus de froid",
   "ne refroidit plus",
   "ne fait plus",
+  "ne produit plus",
+  "ne chauffe plus",
   "disjoncte",
   "marchandise",
   "urgent",
@@ -134,28 +136,31 @@ async function tryLlmRefinement(
   }
 }
 
+export function assessReport(machine: MachineItem, symptomText: string, temperatureC?: number | null) {
+  const lower = symptomText.toLowerCase();
+  const hasHard = HARD_KEYWORDS.some((kw) => lower.includes(kw.toLowerCase()));
+  const threshold = /négative|congél/i.test(machine.type) ? -14 : 7;
+  const urgent = hasHard || (typeof temperatureC === "number" && temperatureC > threshold);
+  return {
+    hasHard,
+    urgent,
+    impactDelta: {
+      recurringResultEurYr: urgent ? 0 : 95,
+      savCallsAvoided: urgent ? 1 : 2,
+      p1Prevented: urgent ? 0 : 1,
+    },
+  };
+}
+
 export async function runDiagnosis(
   client: ClientPassDetail,
   machine: MachineItem,
   req: DiagnosisRequest
 ): Promise<DiagnosisResponse> {
-  const symptomLower = (req.symptomText || "").toLowerCase();
-
-  // Determine severity: weak signal (HACCP drift / early sign) vs hard breakdown
-  const isTempAlert =
-    typeof req.temperatureC === "number" &&
-    machine &&
-    ((machine.type.toLowerCase().includes("négative") && req.temperatureC > -14) ||
-      (!machine.type.toLowerCase().includes("négative") && req.temperatureC > 7));
-
-  const hasHard = HARD_KEYWORDS.some((kw) => symptomLower.includes(kw.toLowerCase()));
-
-  const severity: "signal_faible" | "panne_franche" =
-    hasHard ? "panne_franche" : "signal_faible";
-
-  const urgent = hasHard || isTempAlert;
+  const { hasHard, urgent, impactDelta } = assessReport(machine, req.symptomText, req.temperatureC);
+  const severity = hasHard ? "panne_franche" : "signal_faible";
   const priority = urgent ? "P1 (Urgence jour même)" : "P2 (Préventif planifié)";
-  const { part, cause: deterministicCause } = pickBestPart(machine, symptomLower);
+  const { part, cause: deterministicCause } = pickBestPart(machine, req.symptomText.toLowerCase());
   const llmCause = await tryLlmRefinement(machine, req.symptomText, part);
   const mode = llmCause ? "llm" : "deterministic-catalog";
   const probableCause = llmCause || deterministicCause;
@@ -227,10 +232,6 @@ export async function runDiagnosis(
       smsText,
       voiceScriptFr,
     },
-    impactDelta: {
-      recurringResultEurYr: severity === "signal_faible" ? 95 : 45,
-      savCallsAvoided: 1,
-      p1Prevented: urgent ? 0 : 1,
-    },
+    impactDelta,
   };
 }

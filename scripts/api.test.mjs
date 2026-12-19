@@ -170,3 +170,17 @@ test("Lyon plate entry reveals an overdue check in the pass and printable record
   expect(html).toContain("22/03/2025");
   expect(html).toContain("11,77");
 });
+
+test("an urgent HACCP report does not count as a prevented breakdown on stage", async () => {
+  for (const [symptomText, temperatureC] of [
+    ["Ne refroidit plus", -18], ["Givre", -5], ["Ne produit plus de glaçons", null], ["Ne chauffe plus", null],
+  ]) {
+    const input = { clientRef, equipementId, symptomText, temperatureC };
+    const diagnosis = await (await post(diagnose, input)).json();
+    expect(diagnosis.suggestedPriority).toStartWith("P1");
+    const result = await (await post(act, { ...input, type: "haccp_signal_faible" })).json();
+    expect(result.recentActions[0].p1Prevented).toBe(0);
+    expect(result.recentActions[0].label).toContain("Urgence");
+    expect(result.recentActions[0].recurringResultEurYr).toBe(0);
+  }
+});
