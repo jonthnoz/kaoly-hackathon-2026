@@ -47,7 +47,7 @@ Sources du cas synthétique · [Décisions du comité de direction](data/documen
 
 **Froid-as-a-Service.** Pour EQ-156841, 286 €/mois entretien compris représentent 3 432 €/an. Après 2 620 € d’économies estimées, le surcoût annuel serait de 812 €. L’intérêt à discuter est la disponibilité de la machine. Financement tiers envisagé sans apport client ni investissement initial de Brévane, sous réserve de devis et d’accord. Un rappel ne produit aucune vente.
 
-**Coût IA.** Sans clé, Tesseract lit les chiffres sur le téléphone, sans facturation API. Avec une clé Anthropic, Sonnet 5.5 peut aussi proposer des symptômes visibles. Au [tarif standard](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) de 2 $/million de jetons entrants et 10 $/million sortants, 1 000 photos de 2 000 jetons entrants et 200 sortants coûteraient 6 $. Cent avis sur rapport à 3 000 entrants et 400 sortants ajouteraient 1 $. Budget illustratif hors hébergement, support et intégration. Le pilote doit mesurer les consommations réelles.
+**Coût IA.** Sans clé, Tesseract lit les chiffres sur le téléphone, sans facturation API. Avec une clé Anthropic, Sonnet 5.5 lit uniquement la température. Le client peut ajouter une observation pour le technicien. Au [tarif standard](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) de 2 $/million de jetons entrants et 10 $/million sortants, 1 000 photos de 2 000 jetons entrants et 200 sortants coûteraient 6 $. Cent avis sur rapport à 3 000 entrants et 400 sortants ajouteraient 1 $. Budget illustratif hors hébergement, support et intégration. Le pilote doit mesurer les consommations réelles.
 
 ## Comment nous avons construit Froid-Pass
 

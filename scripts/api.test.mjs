@@ -274,7 +274,7 @@ test("requests are not sales and repeat pickups are counted once", async () => {
 });
 
 test("a cropped display can be read independently of machine visibility", () => {
-  const crop = { available: true, usable: false, temperatureC: -18.5, confidence: "moyenne" };
+  const crop = { available: true, temperatureC: -18.5, confidence: "moyenne" };
   expect(displayTemperature(crop)).toBe(-18.5);
   expect(displayTemperature({ ...crop, temperatureC: null, confidence: "haute" })).toBeNull();
   expect(displayTemperature({ ...crop, confidence: "faible" })).toBeNull();
