@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { assessReport } from "@/lib/diagnose";
 import { getClientDetail } from "@/lib/data";
 import { appendSharedAction, readSharedState, resetSharedState } from "@/lib/redis";
 import type { LiveActionRecord, LiveActionType } from "@/lib/types";
@@ -123,10 +124,13 @@ export async function POST(req: NextRequest) {
       savCallsAvoided = 1;
       label = `Relevé HACCP 10s validé (✅ RAS) — Registre numérique à jour (${body.equipementId || ""})`;
     } else if (body.type === "haccp_signal_faible") {
-      recurringResultEurYr = 95; // Prevented P1 / revisit direct cost
-      savCallsAvoided = 2;
-      p1Prevented = 1;
-      label = `Signal faible HACCP remonté (${body.equipementId || ""}) → Brief technicien généré`;
+      if (!machine || typeof body.symptomText !== "string" || !body.symptomText.trim()) {
+        return invalid("Machine et symptôme requis");
+      }
+      const { urgent, impactDelta } = assessReport(machine, body.symptomText, body.temperatureC);
+      ({ recurringResultEurYr, savCallsAvoided, p1Prevented } = impactDelta);
+      const reading = typeof body.temperatureC === "number" ? ` · ${body.temperatureC} °C` : "";
+      label = `${urgent ? "Urgence P1" : "Signal faible"} · ${machine.type}${reading} · ${body.symptomText}`;
     } else if (body.type === "submit_fgas_charge") {
       if (!machine || !Number.isFinite(body.chargeKg) || (body.chargeKg ?? 0) <= 0) {
         return invalid("Équipement et charge positive requis");

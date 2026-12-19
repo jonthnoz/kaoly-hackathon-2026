@@ -267,7 +267,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
 
   // Écran après un signalement
   if (result) {
-    const urgent = result.severity === "panne_franche";
+    const urgent = result.suggestedPriority.startsWith("P1");
     return (
       <div className="flex flex-col gap-3.5">
         <div className={`-mx-4 -mt-4 flex flex-col gap-1 px-5 pb-4 pt-3 text-white ${urgent ? "bg-[#B4470B]" : "bg-[#146C3A]"}`}>
