@@ -52,13 +52,12 @@ export function getCatalogueStock(): CataloguePartItem[] {
 }
 
 export function getClientDetail(rawRef: string): ClientPassDetail | null {
-  const cleaned = decodeURIComponent(rawRef || "").trim();
+  const cleaned = rawRef.trim();
   if (!cleaned) return null;
 
   const aliases = getAliasMap();
-  const hit =
-    aliases[cleaned] ||
-    aliases[cleaned.toUpperCase()];
+  const key = cleaned.toUpperCase();
+  const hit = Object.hasOwn(aliases, key) ? aliases[key] : null;
 
   if (!hit) return null;
 

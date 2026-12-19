@@ -49,6 +49,7 @@ export interface OverviewData {
     rawClientsTotal: number; // 5381
     rawClientsIdf: number; // 4152
     rawClientsLyon: number; // 1229
+    clientsTotal: number; // 5291, dont 124 sans SIRET
     uniqueSiretsTotal: number; // 5167
     uniqueSiretsActive: number; // 4857
     duplicateIdfRows: number; // 53
@@ -81,7 +82,7 @@ export interface OverviewData {
     revisitRatioParisPct: MetricWithDefinition;
     revisitRatioLyonPct: MetricWithDefinition;
     aircallFollowupPct: MetricWithDefinition;
-    weakSignalVsHardP1: MetricWithDefinition;
+    weakSignalVsHardP1: MetricWithDefinition & { numericValue: number; hardP1Pct: number };
     savTempExit: MetricWithDefinition;
   };
   tribunalTargets: {
@@ -122,6 +123,7 @@ export interface ClientSummary {
 
 export interface LiveVisitItem {
   planifId: string;
+  confirmedAt?: string;
   datePrevue: string;
   creneauPrevu: string;
   agence: Agence;
@@ -266,6 +268,7 @@ export interface ClientPassDetail {
   overdueTotalTtc: number;
   quotes: QuoteItem[];
   recentVisits: RecentVisitItem[];
+  haccpLog?: HaccpEntry[];
   recommendedTech: {
     matricule: string;
     nom: string;
@@ -351,6 +354,7 @@ export interface TribunalCounters {
 }
 
 export type LiveActionType =
+  | "confirm_visit"
   | "haccp_ok"
   | "haccp_signal_faible"
   | "unlock_stock_part"
@@ -371,6 +375,8 @@ export interface LiveActionRecord {
   planifId?: string;
   invoiceNumber?: string;
   chargeKg?: number;
+  temperatureC?: number | null;
+  symptomText?: string;
   cashUnlockedEur: number;
   recurringResultEurYr: number;
   savCallsAvoided: number;
@@ -383,7 +389,14 @@ export interface LiveActionRecord {
   };
 }
 
+export type HaccpEntry = Pick<
+  LiveActionRecord,
+  "id" | "timestamp" | "clientRef" | "type" | "equipementId" | "temperatureC" | "symptomText"
+>;
+
 export interface SharedStateResponse {
+  confirmedVisits: Record<string, string>;
+  haccpLog: HaccpEntry[];
   storage: "upstash-redis" | "memory-fallback";
   counters: TribunalCounters;
   recentActions: LiveActionRecord[];
