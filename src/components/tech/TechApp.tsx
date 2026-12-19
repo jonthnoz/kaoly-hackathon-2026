@@ -245,12 +245,12 @@ export default function TechApp({ clientRef, planifId }: { clientRef: string; pl
 
 function Shell({ name, children, footer }: { name?: string; children: React.ReactNode; footer?: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-[#F0F2F3] md:flex md:flex-col md:items-center md:justify-center md:bg-[#E3E8EA] md:px-4 md:py-5">
+    <div className="min-h-dvh bg-[#F0F2F3] md:flex md:flex-col md:items-center md:justify-center md:bg-[#E3E8EA] md:bg-[url(/bg/technique.svg)] md:bg-cover md:bg-center md:px-4 md:py-5">
       <div className="mb-3 hidden w-full max-w-[640px] flex-col items-center gap-2 md:flex">
         <DemoTabs dark={false} />
-        <span className="text-xs font-medium text-[#3E4C59]">Vue téléphone · Technicien</span>
+        <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-medium text-[#3E4C59]">Vue téléphone · Technicien</span>
       </div>
-      <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-[#F3F5F7] text-[#142231] shadow-sm md:h-[min(830px,calc(100dvh-72px))] md:min-h-0 md:w-[410px] md:max-w-[410px] md:overflow-hidden md:rounded-[40px] md:border-[10px] md:border-[#16191C] md:shadow-2xl">
+      <div data-phone-frame className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-[#F3F5F7] text-[#142231] shadow-sm md:h-[min(830px,calc(100dvh-72px))] md:min-h-0 md:w-[410px] md:max-w-[410px] md:overflow-hidden md:rounded-[40px] md:border-[10px] md:border-[#16191C] md:shadow-2xl">
         <div className="hidden h-5 flex-none items-center justify-center bg-[#16191C] md:flex" aria-hidden="true">
           <span className="h-1.5 w-20 rounded-full bg-[#33383D]" />
         </div>

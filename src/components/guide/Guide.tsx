@@ -172,6 +172,18 @@ export default function Guide({ autoStart = false, button = true }: { autoStart?
         top = (vh - ch) / 2;
         left = (vw - cw) / 2;
       }
+      // Sur ordinateur, la bulle se met à côté du téléphone (jamais dessus) ou à côté d'une grande zone.
+      const phone = vw >= 768 ? document.querySelector<HTMLElement>("[data-phone-frame]") : null;
+      const side = phone?.getBoundingClientRect() ?? (el && b && (b.height > vh * 0.45 || b.left + b.width + GAP * 2 + cw <= vw - MARGIN) ? b : null);
+      if (side) {
+        const anchorY = el ? (() => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; })() : side.top + side.height / 3;
+        const right = side.left + side.width + GAP * 2;
+        const leftSide = side.left - GAP * 2 - cw;
+        if (right + cw <= vw - MARGIN) left = right;
+        else if (leftSide >= MARGIN) left = leftSide;
+        else left = Math.max(side.left + side.width - cw - GAP, MARGIN); // pas de place : dans le coin
+        top = Math.min(Math.max(anchorY - ch / 2, MARGIN), vh - ch - MARGIN);
+      }
       const next = waiting ? null : { top: Math.max(top, MARGIN), left, width: cw };
       const key = JSON.stringify([b, next && [Math.round(next.top), Math.round(next.left), cw]]);
       if (key !== last) {
