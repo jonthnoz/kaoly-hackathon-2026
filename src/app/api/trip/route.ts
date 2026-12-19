@@ -7,7 +7,7 @@ import type { FleetItem, TripResponse, TripState, TripStep } from "@/lib/types";
  * Suivi du technicien, façon livraison.
  * - Le téléphone du technicien (page /tech/...) fait avancer les étapes et partage sa vraie position GPS.
  * - Le téléphone du client lit l'état, la destination (adresse géocodée par la Géoplateforme IGN)
- *   et l'heure d'arrivée (itinéraire routier OSRM). Aucune position n'est inventée.
+ *   et l'heure d'arrivée (itinéraire routier OSRM). La flotte agence inclut aussi un trajet de démonstration marqué simulated.
  */
 
 const STEPS: TripStep[] = ["accepted", "part_ready", "en_route", "on_site", "done"];
@@ -71,6 +71,39 @@ async function technicianName(visit: { planifId: string; technicienNom: string; 
   return visit.candidates?.find((c) => c.matricule === assigned)?.nom ?? visit.technicienNom;
 }
 
+const DEMO_TRIP = { clientRef: "CLI-19021", planifId: "PLAN-2026-0076" };
+const AGENCE = { lat: 48.9301, lng: 2.2967 }; // agence Brévane de Gennevilliers
+const LOOP_S = 25 * 60; // un aller simulé dure 25 min, puis recommence
+
+async function simulatedTrip(): Promise<FleetItem | null> {
+  const found = findVisit(DEMO_TRIP.clientRef, DEMO_TRIP.planifId);
+  if (!found) return null;
+  const destination = await geocode(found.client.address, found.client.city);
+  if (!destination) return null;
+  const now = Date.now();
+  const p = ((now / 1000) % LOOP_S) / LOOP_S;
+  const k = 0.1 + 0.85 * p; // ne touche jamais l'arrivée
+  const position = { lat: AGENCE.lat + (destination.lat - AGENCE.lat) * k, lng: AGENCE.lng + (destination.lng - AGENCE.lng) * k, accuracyM: null, at: new Date(now).toISOString() };
+  const started = new Date(now - p * LOOP_S * 1000).toISOString();
+  const trip: TripState = {
+    planifId: DEMO_TRIP.planifId,
+    clientRef: DEMO_TRIP.clientRef,
+    technicienNom: found.visit.technicienNom,
+    steps: { accepted: started, part_ready: started, en_route: started },
+    position,
+    simulated: true,
+  };
+  const km = haversineKm(position, destination) * 1.3;
+  return {
+    trip,
+    clientName: found.client.name,
+    city: found.client.city,
+    machine: found.visit.equipementLabel,
+    destination,
+    eta: { minutes: Math.max(1, Math.round((km / 25) * 60)), distanceKm: Math.round(km * 10) / 10, source: "estimation" },
+  };
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
 
@@ -92,6 +125,12 @@ export async function GET(req: NextRequest) {
         };
       }),
     );
+    // Mission de démonstration : un technicien déjà en route à l'ouverture du tableau de bord,
+    // pour que la carte vive. Trajet simulé (agence → client) et clairement marqué comme tel.
+    if (!items.some((i) => i.trip.planifId === DEMO_TRIP.planifId)) {
+      const sim = await simulatedTrip();
+      if (sim) items.push(sim);
+    }
     items.sort((a, b) => (latest(b.trip) > latest(a.trip) ? 1 : -1));
     return NextResponse.json({ items });
   }

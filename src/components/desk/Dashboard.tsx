@@ -250,7 +250,7 @@ export default function Dashboard({ overview, pool }: { overview: OverviewData; 
       <section data-guide="kpis" aria-label="Compteurs en direct" className="grid flex-none grid-cols-2 gap-2 px-3 pt-3 md:grid-cols-3 xl:grid-cols-6">
         <Stat label="Signalements ouverts" value={cases.filter(c => c.state !== "fait").length + live.length} />
         <Stat label="Urgences" value={urgentCount} tone={urgentCount ? "#C8372D" : undefined} />
-        <Stat label="Techniciens en route" value={enRoute.length} tone={enRoute.length ? "#1F7A63" : undefined} />
+        <Stat label={enRoute.some(f => f.trip.simulated) ? "En route · dont 1 simulé" : "Techniciens en route"} value={enRoute.length} tone={enRoute.length ? "#1F7A63" : undefined} />
         <Stat label="Économies ponctuelles (est.)" value={state?.counters.oneTimeSavingsEur ?? 0} euro tone="#12603F" />
         <Stat label="Gain par an (estimé)" value={state?.counters.recurringResultEurYr ?? 0} euro prefix="+" target={overview.tribunalTargets.recurringResultTargetEurYr} tone="#12603F" />
         <Stat label="Argent récupéré (simulé)" value={state?.counters.cashUnlockedEur ?? 0} euro />
@@ -319,7 +319,7 @@ export default function Dashboard({ overview, pool }: { overview: OverviewData; 
                     <Logo state="live" size={30} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{f.trip.technicienNom}</span>
-                      <span className="block truncate text-xs" style={{ color: D.muted }}>En route → {displayName(f.clientName)}</span>
+                      <span className="block truncate text-xs" style={{ color: D.muted }}>{f.trip.simulated ? "Trajet simulé" : "En route"} → {displayName(f.clientName)}</span>
                     </span>
                     {f.eta && <span className="font-display text-xl font-bold text-[#1F7A63]">{f.eta.minutes} min</span>}
                   </button>
