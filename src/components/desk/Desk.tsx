@@ -6,6 +6,7 @@ import { ExternalLink, RotateCcw, Search, Volume2 } from "lucide-react";
 import type { ClientSummary, ClientsSearchResponse, OverviewData } from "@/lib/types";
 import { speakFr } from "@/components/pass/api";
 import { displayName } from "@/components/pass/ui";
+import Dispatch from "./Dispatch";
 import Counters from "./Counters";
 import { useOrigin, useSharedState, useWeather } from "./useShared";
 
@@ -26,7 +27,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("all");
   const [results, setResults] = useState<ClientsSearchResponse | null>(null);
-  const { state, reset } = useSharedState(2000);
+  const { state, reset, refresh } = useSharedState(2000);
   const weather = useWeather();
   const origin = useOrigin();
 
@@ -155,6 +156,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
 
           {/* Droite : QR + brief technicien + activité */}
           <section className="flex min-w-0 flex-[1_1_320px] flex-col gap-3">
+            <Dispatch key={selected} clientRef={selected} refresh={refresh} />
             <div className="flex items-center gap-4 rounded-2xl border border-[#D9DFE5] bg-white p-4">
               <div className="rounded-lg bg-white p-1.5 ring-1 ring-[#D9DFE5]">
                 {origin ? <QRCodeSVG value={origin + passPath} size={124} level="M" /> : <div className="h-[124px] w-[124px]" />}

@@ -239,6 +239,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
           <div className="text-lg font-bold">{eur0(faas.annualRepairAvoidedEur + faas.annualEnergySavingEur)}/an</div>
         </div>
       </div>
+      <p className="text-[13px]">0 € d’apport prévu. Un partenaire finance la machine, sans investissement initial de Brévane.</p>
       <div className="text-xs text-[#B9C6D3]">Estimations indicatives. {faas.ceeNote}</div>
       {done[`faas:${m.equipementId}`] ? (
         <DoneNote>Demande envoyée, un conseiller vous rappelle</DoneNote>

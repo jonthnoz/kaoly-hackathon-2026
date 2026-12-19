@@ -41,6 +41,18 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
     };
   }, [clientRef]);
 
+  const awaitingAssignment = client?.liveVisits.some((v) => v.isFgasViolation && v.replacement);
+  useEffect(() => {
+    if (!awaitingAssignment) return;
+    let active = true;
+    const interval = setInterval(() => {
+      fetchPass(clientRef).then((next) => {
+        if (active) setClient(next);
+      }).catch(() => { /* Le prochain rafraîchissement retentera la lecture. */ });
+    }, 2500);
+    return () => { active = false; clearInterval(interval); };
+  }, [awaitingAssignment, clientRef]);
+
   const markDone = useCallback(
     (key: string, value = "1") => {
       setDone((d) => {
