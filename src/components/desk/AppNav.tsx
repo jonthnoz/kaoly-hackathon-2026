@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import { usePathname } from "next/navigation";
 import { useWeather } from "./useShared";
 
@@ -18,7 +19,8 @@ export default function AppNav() {
   return (
     <header className="bg-[#142231] text-white">
       <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 lg:px-8">
-        <a href="/" className="flex items-baseline gap-2.5 text-white no-underline">
+        <a href="/" className="flex items-center gap-2.5 text-white no-underline">
+          <Logo size={30} />
           <span className="font-display text-[22px] font-bold">Froid-Pass</span>
           <span className="text-sm text-[#B9C6D3]">Brévane 2.0</span>
         </a>

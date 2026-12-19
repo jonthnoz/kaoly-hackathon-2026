@@ -4,6 +4,18 @@
 @theme {
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+
+  /* Palette Froid-Pass (référence unique ; les composants utilisent ces mêmes valeurs) */
+  --color-ink: #142231;        /* texte principal, en-têtes sombres */
+  --color-muted: #4a5866;      /* texte secondaire */
+  --color-line: #d9dfe5;       /* bordures */
+  --color-canvas: #f3f5f7;     /* fond de page */
+  --color-brand: #0a58a8;      /* action principale, liens, logo */
+  --color-brand-soft: #e6f0fa;
+  --color-ok: #146c3a;         /* tout va bien, validé */
+  --color-ok-soft: #e7f5ec;
+  --color-warn: #b4470b;       /* à faire, urgence */
+  --color-warn-soft: #fff1e6;
 }
 
 @layer base {
@@ -37,3 +49,20 @@
   .leaflet-marker-icon.fp-tech-smooth { transition: none; }
 }
 .leaflet-zoom-anim .fp-tech-smooth { transition: none; }
+
+/* ===== Logo flocon dynamique ===== */
+@keyframes fp-spin { to { transform: rotate(360deg); } }
+@keyframes fp-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.86); } }
+@keyframes fp-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+.fp-logo .fp-logo-flake, .fp-logo .fp-logo-bg { transform-box: fill-box; transform-origin: center; }
+.fp-logo .fp-logo-bg { transition: fill 0.4s ease; }
+.fp-logo-thinking .fp-logo-flake { animation: fp-spin 1.6s linear infinite; }
+.fp-logo-thinking .fp-logo-bg { animation: fp-breathe 1.6s ease-in-out infinite; }
+.fp-logo-live .fp-logo-flake { animation: fp-breathe 2s ease-in-out infinite; }
+.fp-logo-done { animation: fp-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+.fp-logo-done .fp-logo-flake { animation: fp-spin 0.7s ease-out 1; }
+.fp-logo-alert .fp-logo-flake { animation: fp-shake 0.5s ease-in-out 2; }
+a:hover > .fp-logo-idle .fp-logo-flake { animation: fp-spin 1.2s ease-in-out 1; }
+@media (prefers-reduced-motion: reduce) {
+  .fp-logo *, .fp-logo { animation: none !important; }
+}

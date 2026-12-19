@@ -1,13 +1,16 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import { displayTemperature, parseReading, readDisplay } from "./reading";
+import { needsReading, outsideRange, readingPeriod } from "@/lib/routine";
 import { useState } from "react";
-import { Camera, ChevronLeft, ChevronRight, Droplets, FileText, Flame, Loader2, Mic, Snowflake } from "lucide-react";
-import type { ClientPassDetail, DiagnosisResponse, MachineItem } from "@/lib/types";
+import { Camera, ChevronLeft, ChevronRight, Droplets, FileText, Flame, Mic, Snowflake } from "lucide-react";
+import type { ClientPassDetail, MachineItem } from "@/lib/types";
 import { postAction, postDiagnose, postVision, shrinkPhoto, type HaccpEntry } from "./api";
-import { Btn, Card, DoneNote, Kicker, Pill, eur0, shortDate } from "./ui";
+import { Btn, Card, DoneNote, Pill, shortDate } from "./ui";
 
 interface Props {
+  fromLink: boolean;
   client: ClientPassDetail;
   done: Record<string, string>;
   markDone: (key: string, value?: string) => void;
@@ -34,42 +37,59 @@ function machineStatus(m: MachineItem): { tone: "ok" | "warn" | "info"; label: s
 
 export default function TabMachines(props: Props) {
   const { client, register } = props;
-  const [selected, setSelected] = useState<string | null>(() => new URLSearchParams(location.search).get("machine"));
-  const machine = client.machines.find((m) => m.equipementId === selected);
-
-  if (machine) return <MachineDetail {...props} machine={machine} back={() => setSelected(null)} />;
-
-  const toCheck = client.machines.filter(isCold);
-  const checkedToday = new Set(
-    register.filter((e) => e.at.slice(0, 10) === new Date().toISOString().slice(0, 10)).map((e) => e.equipementId)
+  const [selected, setSelected] = useState<string | null>(() =>
+    props.fromLink ? new URLSearchParams(location.search).get("machine") : null
   );
-  const next = toCheck.find((m) => !checkedToday.has(m.equipementId));
+  const rhythm = client.rhythm ?? "daily";
+  const period = readingPeriod(new Date(), rhythm);
+  const completed = new Set(register.filter(e => e.temperatureC !== null &&
+    readingPeriod(new Date(e.at), rhythm) === period).map(e => e.equipementId));
+  const pending = client.machines.filter(m => needsReading(m) && !completed.has(m.equipementId));
+  const next = pending[0];
+  const machine = client.machines.find(m => m.equipementId === selected);
+  const open = (id: string | null) => {
+    setSelected(id);
+    window.scrollTo(0, 0);
+  };
+  if (machine) return <MachineDetail key={machine.equipementId} {...props} machine={machine}
+    back={() => open(null)} next={next ? () => open(next.equipementId) : undefined} />;
 
   return (
     <div className="flex flex-col gap-3.5">
-      {toCheck.length > 0 && (
+      {client.machines.some(needsReading) && (
         <Card className="flex flex-col gap-3">
-          <div className="text-[15px] font-semibold">Relevé du jour</div>
-          <p className="text-sm leading-relaxed text-[#4A5866]">
-            10 secondes par frigo. Ça remplace votre feuille de températures, et on voit les pannes arriver.
-          </p>
-          {next ? (
-            <Btn big onClick={() => setSelected(next.equipementId)}>
-              Faire mon relevé ({toCheck.length - checkedToday.size} restant{toCheck.length - checkedToday.size > 1 ? "s" : ""})
+          {next ? <>
+            <div className="flex items-center justify-between text-sm font-medium text-[#4A5866]">
+              <span>{rhythm === "weekly" ? "Cette semaine" : "Aujourd’hui"}</span>
+              <span>{pending.length} à relever</span>
+            </div>
+            <div>
+              <h2 className="font-display text-xl font-bold">{next.type}</h2>
+              <p className="text-sm text-[#4A5866]">{[next.localisation, next.marque, next.equipementId].filter(Boolean).join(" · ")}</p>
+            </div>
+            <Btn big onClick={() => open(next.equipementId)}>
+              {rhythm === "weekly" ? "Faire mon relevé de la semaine" : "Faire mon relevé du jour"}
             </Btn>
-          ) : (
-            <DoneNote>Tous les relevés du jour sont faits</DoneNote>
-          )}
+          </> : <DoneNote>{rhythm === "weekly" ? "Relevés de la semaine terminés" : "Relevés du jour terminés"}</DoneNote>}
         </Card>
       )}
 
-      <div className="mt-1 text-[13px] font-semibold uppercase tracking-wide text-[#4A5866]">
-        Mes {client.machines.length} machines
-        {(() => {
-          const n = client.machines.filter((m) => machineStatus(m).tone === "warn").length;
-          return n ? <span className="ml-1 normal-case tracking-normal text-[#9A3A08]">· {n} à surveiller</span> : null;
-        })()}
-      </div>
+      <details className="rounded-2xl bg-white p-4">
+        <summary className="cursor-pointer font-semibold">Historique des températures</summary>
+        {register.length === 0 && <p className="mt-3 text-sm">Aucun relevé enregistré.</p>}
+        {register.map(e => (
+          <div key={e.at + e.equipementId} className="mt-3 flex justify-between gap-2 border-t border-[#E7EBEF] pt-3 text-sm">
+            <div>{e.label} · {e.equipementId}
+              <div className="text-xs text-[#4A5866]">{new Date(e.at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" })}</div>
+              {e.note && <div>{e.note}</div>}
+            </div>
+            <strong className="whitespace-nowrap">{e.temperatureC !== null ? e.temperatureC + " °C" : "Observation"}</strong>
+          </div>
+        ))}
+      </details>
+
+      <details open={!next} className="rounded-2xl bg-white p-4">
+        <summary className="cursor-pointer font-semibold">Mes machines ({client.machines.length})</summary>
       <div className="overflow-hidden rounded-2xl border border-[#D9DFE5] bg-white">
         {[...client.machines].sort((a, b) => Number(machineStatus(b).tone === "warn") - Number(machineStatus(a).tone === "warn")).map((m, i) => {
           const s = machineStatus(m);
@@ -77,7 +97,7 @@ export default function TabMachines(props: Props) {
           return (
             <button
               key={m.equipementId}
-              onClick={() => setSelected(m.equipementId)}
+              onClick={() => open(m.equipementId)}
               className={`flex w-full items-center gap-3 px-4 py-3 text-left active:bg-[#F3F5F7] ${
                 i ? "border-t border-[#E7EBEF]" : ""
               }`}
@@ -100,27 +120,13 @@ export default function TabMachines(props: Props) {
         })}
       </div>
 
-      {register.length > 0 && (
-        <Card className="flex flex-col gap-2">
-          <Kicker>Mon cahier de températures</Kicker>
-          {register.slice(0, 6).map((e) => (
-            <div key={e.at + e.equipementId} className="flex justify-between gap-3 text-[13px]">
-              <span className="min-w-0 truncate">
-                {shortDate(e.at)} · {e.label}
-              </span>
-              <span className={e.status === "ok" ? "text-[#11592F]" : "font-semibold text-[#9A3A08]"}>
-                {e.temperatureC !== null ? `${e.temperatureC} °C` : ""} {e.status === "ok" ? "✓" : "signalé"}
-              </span>
-            </div>
-          ))}
-        </Card>
-      )}
+      </details>
     </div>
   );
 }
 
-function MachineDetail({ client, done, markDone, register, setRegister, machine: m, back }: Props & { machine: MachineItem; back: () => void }) {
-  const cold = isCold(m);
+function MachineDetail({ client, done, markDone, register, setRegister, machine: m, back, next }: Props & { machine: MachineItem; back: () => void; next?: () => void }) {
+  const cold = needsReading(m);
   const [reading, setReading] = useState("");
   const temp = parseReading(reading);
   const [preview, setPreview] = useState("");
@@ -128,7 +134,6 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
   const [chips, setChips] = useState<string[]>([]);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<DiagnosisResponse | null>(null);
   const [savedOk, setSavedOk] = useState(false);
   const [charge, setCharge] = useState("");
   const [vision, setVision] = useState<"idle" | "analyzing" | "done" | "unavailable">("idle");
@@ -154,8 +159,8 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
     }
   }
 
-  const tooWarm = cold && temp !== null && (isNegative(m) ? temp > -18 : temp > 4 || temp < 0);
-  const issue = tooWarm || chips.length > 0 || !!note.trim();
+  const tooWarm = cold && temp !== null && outsideRange(m, temp);
+  const issue = chips.length > 0 || !!note.trim();
   const history = client.recentVisits.filter((r) => r.equipementId === m.equipementId);
 
   // Le relevé est enregistré côté serveur par l'action ; on l'ajoute aussi tout de suite à l'affichage.
@@ -175,8 +180,9 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
         equipementId: m.equipementId,
         temperatureC: cold ? temp : null,
       });
-      record("ok", "");
+      record(tooWarm ? "signal" : "ok", tooWarm ? "Température hors plage" : "");
       setSavedOk(true);
+      window.scrollTo(0, 0);
     } catch {
       alert("Connexion impossible, réessayez.");
     } finally {
@@ -211,7 +217,8 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
         techBrief: diag.techBrief,
       });
       record("signal", symptomText);
-      setResult(diag);
+      setSavedOk(true);
+      window.scrollTo(0, 0);
     } catch {
       alert("Connexion impossible, réessayez.");
     } finally {
@@ -219,7 +226,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
     }
   }
 
-  async function act(type: "request_faas_switch" | "submit_fgas_charge", key: string, chargeKg?: number) {
+  async function act(type: "submit_fgas_charge", key: string, chargeKg?: number) {
     setBusy(true);
     try {
       await postAction({ type, clientRef: client.clientRef, equipementId: m.equipementId, chargeKg });
@@ -238,47 +245,9 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
       </button>
       <h2 className="font-display text-2xl font-bold leading-tight">{m.type}</h2>
       <div className="text-sm text-[#D5DEE7]">
-        {[m.marque, m.dateMiseEnService && `installée en ${m.dateMiseEnService.slice(0, 4)}`, m.localisation, m.equipementId].filter(Boolean).join(" · ")}
+        {[m.localisation, m.marque, m.equipementId].filter(Boolean).join(" · ")}
       </div>
     </div>
-  );
-
-  const faas = m.faasOffer?.eligible ? m.faasOffer : null;
-  const faasCard = faas && (
-    <Card className="flex flex-col gap-2 border-0 bg-[#142231] text-white">
-      <div className="text-[15px] font-semibold">
-        {m.ageYears ? `Cette machine a ${Math.floor(m.ageYears)} ans` : "Cette machine vous coûte cher"}
-      </div>
-      <p className="text-[13px] leading-relaxed text-[#D5DEE7]">
-        {[
-          m.breakdowns24m > 0 && `${m.breakdowns24m} panne${m.breakdowns24m > 1 ? "s" : ""} en 24 mois`,
-          m.fluide === "R404A" && "elle utilise du R404A",
-        ]
-          .filter(Boolean)
-          .join(", ")
-          .replace(/^./, (c) => c.toUpperCase()) || "Elle tombe souvent en panne"}
-        . Passez à une machine neuve, moins gourmande, payée par mois, entretien compris.
-      </p>
-      <div className="grid grid-cols-2 gap-2 text-[13px]">
-        <div className="rounded-lg bg-[#1E3245] p-2.5">
-          <div className="text-[#B9C6D3]">Par mois</div>
-          <div className="text-lg font-bold">{eur0(faas.monthlyLeaseEur)}</div>
-        </div>
-        <div className="rounded-lg bg-[#1E3245] p-2.5">
-          <div className="text-[#B9C6D3]">Économies estimées</div>
-          <div className="text-lg font-bold">{eur0(faas.annualRepairAvoidedEur + faas.annualEnergySavingEur)}/an</div>
-        </div>
-      </div>
-      <p className="text-[13px]">Loyer annuel de {eur0(faas.monthlyLeaseEur * 12)}. Écart après économies estimées de {eur0(faas.monthlyLeaseEur * 12 - faas.annualRepairAvoidedEur - faas.annualEnergySavingEur)}/an. Apport prévu de 0 € sous réserve de financement partenaire.</p>
-      <div className="text-xs text-[#B9C6D3]">Estimations indicatives. {faas.ceeNote}</div>
-      {done[`faas:${m.equipementId}`] ? (
-        <DoneNote>Demande envoyée, un conseiller vous rappelle</DoneNote>
-      ) : (
-        <Btn kind="light" disabled={busy} onClick={() => act("request_faas_switch", `faas:${m.equipementId}`)}>
-          Être rappelé pour cette offre
-        </Btn>
-      )}
-    </Card>
   );
 
   const historyCard = history.length > 0 && (
@@ -296,49 +265,30 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
     </Card>
   );
 
-  // Écran après un signalement
-  if (result) {
-    const urgent = result.suggestedPriority.startsWith("P1");
-    return (
-      <div className="flex flex-col gap-3.5">
-        <div className={`-mx-4 -mt-4 flex flex-col gap-1 px-5 pb-4 pt-3 text-white ${urgent ? "bg-[#B4470B]" : "bg-[#146C3A]"}`}>
-          <button onClick={back} className="flex min-h-11 items-center gap-1 self-start text-sm font-medium text-white/80">
-            <ChevronLeft size={18} aria-hidden="true" /> Mes machines
-          </button>
-          <span className="fp-pop my-1 flex h-14 w-14 items-center justify-center rounded-full bg-white/20" aria-hidden="true">
-            <svg className="fp-check" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-          </span>
-          <h2 className="font-display text-2xl font-bold leading-tight">
-            {urgent ? "Urgence prise en compte" : "C'est noté, on s'en occupe."}
-          </h2>
-          <div className="text-sm text-white/90">{m.type}</div>
-        </div>
-        <Card className="flex flex-col gap-2.5">
-          <Kicker>{urgent ? "Intervention urgente" : "Visite préventive"}</Kicker>
-          <p>Votre agence a reçu le signalement. Elle doit confirmer le créneau.</p>
-          {result.warrantyAlert && /garantie/i.test(result.warrantyAlert) && (
-            <div className="text-[13px] font-semibold text-[#08467F]">Votre machine est peut-être encore sous garantie fabricant : on s'en occupe.</div>
-          )}
-        </Card>
-        <details><summary className="cursor-pointer py-3 font-semibold">Historique · {history.length} interventions</summary>{historyCard}</details>
-        {faasCard}
-      </div>
-    );
-  }
+  if (savedOk) return (
+    <div className="flex flex-col gap-4">
+      {header}
+      <DoneNote>{cold ? temp + " °C enregistré dans votre cahier" : "Observation transmise"}</DoneNote>
+      {(issue || tooWarm) && <p className="text-sm">Votre agence peut consulter {tooWarm ? "l’écart de température" : "votre observation"}. Aucune visite programmée automatiquement.</p>}
+      {next && <Btn big onClick={next}>Relevé suivant</Btn>}
+      {!next && <Btn kind="outline" onClick={back}>Terminer</Btn>}
+      {history.length > 0 && <details><summary className="cursor-pointer py-3 font-semibold">Historique des interventions</summary>{historyCard}</details>}
+    </div>
+  );
 
   return (
     <div className="flex flex-col gap-3.5">
       {header}
 
-      {!savedOk && cold && (
+      {cold && (
         <Card className="flex flex-col gap-2.5">
           <label
             className={`flex min-h-14 cursor-pointer items-center justify-center gap-2.5 rounded-xl text-[17px] font-semibold ${
               vision === "analyzing" ? "bg-[#E7EBEF] text-[#4A5866]" : "bg-[#0A58A8] text-white"
             }`}
           >
-            {vision === "analyzing" ? <Loader2 size={22} className="animate-spin" aria-hidden="true" /> : <Camera size={22} aria-hidden="true" />}
-            {vision === "analyzing" ? "Lecture en cours…" : preview ? "Reprendre la photo" : "Photographier l’afficheur"}
+            {vision === "analyzing" ? <Logo state="thinking" size={26} /> : <Camera size={22} aria-hidden="true" />}
+            {vision === "analyzing" ? "Lecture de l’afficheur…" : preview ? "Reprendre la photo" : "Photographier l’afficheur"}
             <input
               type="file"
               accept="image/*"
@@ -352,11 +302,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
               }}
             />
           </label>
-          {vision === "idle" && (
-            <div className="text-center text-[13px] text-[#4A5866]">
-              Cadrez uniquement les chiffres et le signe, ou saisissez la valeur ci-dessous.
-            </div>
-          )}
+
           {preview && <img src={preview} alt="Votre photo à vérifier" className="max-h-28 rounded-lg object-contain" />}
           {vision === "done" && <p className="text-center text-sm">Vérifiez le signe et les chiffres.</p>}
           {vision === "unavailable" && (
@@ -367,7 +313,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
 
       {cold && (
         <Card className="flex flex-col items-center gap-2.5">
-          <label className="text-center text-sm font-semibold">Température affichée (°C)
+          <label className="text-center text-sm font-semibold">Ou saisir la température (°C)
             <div className="mt-2 flex items-center justify-center gap-2">
               <button type="button" className="size-12 rounded-full bg-[#E6F0FA] text-2xl" aria-label="Changer le signe" disabled={vision === "analyzing"} onClick={() => setReading(reading.startsWith("-") ? reading.slice(1) : "-" + reading)}>±</button>
               <input aria-label="Température affichée" inputMode="decimal" placeholder="—" value={reading} disabled={vision === "analyzing"} onChange={e => setReading(e.target.value)} className="w-40 rounded-xl border border-[#8C99A6] py-2 text-center text-4xl font-bold" />
@@ -380,13 +326,11 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
         </Card>
       )}
 
-      {savedOk ? (
-        <>
-          <DoneNote>Enregistré dans votre cahier de températures</DoneNote>
-          <Btn kind="outline" onClick={back}>Relevé suivant</Btn>
-        </>
-      ) : (
-        <>
+      {tooWarm && <p role="status" className="text-sm font-semibold text-[#9A3A08]">Hors plage. Vérifiez la valeur. Si vous confirmez, l’agence verra cet écart.</p>}
+      {cold && <Btn kind={tooWarm ? "warn" : "success"} big disabled={busy || vision === "analyzing" || temp === null} onClick={issue ? signal : allGood}>
+        {busy ? "Enregistrement…" : temp === null ? "Enregistrer le relevé" : "Enregistrer " + temp.toLocaleString("fr-FR") + " °C"}
+      </Btn>}
+      <div className="flex flex-col gap-2">
           <button className="min-h-11 text-left font-semibold text-[#08467F]" aria-expanded={showSymptoms} onClick={() => setShowSymptoms(!showSymptoms)}>{showSymptoms ? "− Observation pour le technicien" : "+ Une observation pour le technicien"}</button>
           {showSymptoms && <>
 
@@ -418,16 +362,12 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
             />
           </label>
           </>}
-          <Btn kind={issue ? "warn" : "success"} big disabled={busy || vision === "analyzing" || (cold && temp === null)} onClick={issue ? signal : allGood}>
-            {busy ? "Envoi…" : issue ? "Signaler à Brévane" : cold && temp !== null ? "Confirmer " + temp + " °C" : "Enregistrer le relevé"}
-          </Btn>
-        </>
-      )}
-
-      <details><summary className="cursor-pointer py-3 font-semibold">Historique · {history.length} interventions</summary>{historyCard}</details>
+          {!cold && <Btn disabled={busy || !issue} onClick={signal}>Transmettre l’observation</Btn>}
+      </div>
+      {history.length > 0 && <details><summary className="cursor-pointer py-3 font-semibold">Historique des interventions ({history.length})</summary>{historyCard}</details>}
 
       {m.fluide && (
-        <details open={!m.chargeKg}><summary className="cursor-pointer py-3 font-semibold">{m.chargeKg ? "Gaz de la machine" : "Compléter l’info gaz"}</summary>
+        <details open={!m.chargeKg && !cold}><summary className="cursor-pointer py-3 font-semibold">{m.chargeKg ? "Gaz de la machine" : "Compléter l’info gaz"}</summary>
         <Card className="flex flex-col gap-2">
           <div className="text-[15px] font-semibold">Gaz frigorigène</div>
           <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px]">
@@ -465,7 +405,6 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
         </Card></details>
       )}
 
-      {faas && <details><summary className="cursor-pointer py-3 font-semibold">Étudier un remplacement</summary>{faasCard}</details>}
     </div>
   );
 }

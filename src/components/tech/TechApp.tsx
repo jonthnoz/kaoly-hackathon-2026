@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Car, CheckCircle2, LocateFixed, Navigation, RotateCcw } from "lucide-react";
 import type { ClientPassDetail, LiveVisitItem, TripResponse, TripState, TripStep } from "@/lib/types";
@@ -11,7 +12,7 @@ import { getTrip, postTrip } from "./trip";
 function nextAction(step: "none" | TripStep, hasPart: boolean): { step: TripStep; label: string } | null {
   switch (step) {
     case "none": return { step: "accepted", label: "J'accepte la mission" };
-    case "accepted": return hasPart ? { step: "part_ready", label: "J'ai la pièce" } : { step: "en_route", label: "Je pars" };
+    case "accepted": return hasPart ? { step: "part_ready", label: "La pièce est dans le camion" } : { step: "en_route", label: "Je pars" };
     case "part_ready": return { step: "en_route", label: "Je pars" };
     case "en_route": return { step: "on_site", label: "Je suis arrivé" };
     case "on_site": return { step: "done", label: "C'est réparé" };
@@ -157,7 +158,7 @@ export default function TechApp({ clientRef, planifId }: { clientRef: string; pl
         <ol className="flex flex-col gap-2">
           {(["accepted", "part_ready", "en_route", "on_site", "done"] as TripStep[]).filter((s) => s !== "part_ready" || part).map((s, i) => {
             const at = trip?.steps[s];
-            const label = { accepted: "Mission acceptée", part_ready: "Pièce récupérée", en_route: "En route", on_site: "Sur place", done: "Réparé" }[s];
+            const label = { accepted: "Mission acceptée", part_ready: "Pièce chargée dans le camion", en_route: "En route", on_site: "Sur place", done: "Réparé" }[s];
             return (
               <li key={s} className="flex items-center gap-3 text-sm">
                 <span className={`flex h-7 w-7 flex-none items-center justify-center rounded-full text-sm font-bold ${at ? "bg-[#146C3A] text-white" : "border-2 border-[#D9DFE5] text-[#4A5866]"}`}>
@@ -212,7 +213,7 @@ export default function TechApp({ clientRef, planifId }: { clientRef: string; pl
             {next.label}
           </Btn>
         ) : (
-          <div className="flex flex-col gap-1.5 rounded-xl bg-[#E9F5EE] p-3 text-[#11592F]">
+          <div className="flex flex-col gap-1.5 rounded-xl bg-[#E7F5EC] p-3 text-[#11592F]">
             <div className="flex items-center gap-2 font-semibold"><CheckCircle2 size={18} aria-hidden="true" /> Mission terminée</div>
             <div className="text-[13px]">
               {trip?.clientOk === true ? "Le client confirme : tout fonctionne." : trip?.clientOk === false ? "Le client signale que ça ne marche pas encore." : "En attente de la confirmation du client."}
@@ -232,7 +233,7 @@ function Shell({ name, children }: { name?: string; children: React.ReactNode })
   return (
     <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-[#F3F5F7] text-[#142231]">
       <header className="bg-[#142231] px-5 py-4 text-white">
-        <div className="text-xs text-[#B9C6D3]">Froid-Pass · Technicien</div>
+        <div className="flex items-center gap-2 text-xs text-[#B9C6D3]"><Logo size={18} /> Froid-Pass · Technicien</div>
         <div className="font-display text-xl font-bold">{name ? `Bonjour ${name.split(" ")[0]}` : "Mission"}</div>
       </header>
       <main className="flex flex-col gap-3.5 p-4">{children}</main>

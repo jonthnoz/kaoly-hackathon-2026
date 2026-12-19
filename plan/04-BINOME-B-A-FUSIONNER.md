@@ -34,7 +34,7 @@
 | `/client` | client | choix d'un client → `/pass/[ref]` |
 | `/pass/[ref]` | client | 3 onglets ; **photo IA** dans le relevé ; **suivi en direct** dans « Ma visite » |
 | `/technicien` | technicien | missions réelles du planning (4 cas d'abord) → `/tech/[ref]/[planifId]` |
-| `/tech/[ref]/[planifId]` | technicien | fiche 4 lignes + vocal ; J'accepte → J'ai la pièce → Je pars (GPS réel partagé toutes les 10 s, **mode conduite**) → Je suis arrivé (**auto à < 150 m**) → C'est réparé |
+| `/tech/[ref]/[planifId]` | technicien | fiche 4 lignes + vocal ; J'accepte → La pièce est dans le camion → Je pars (GPS réel partagé toutes les 10 s, **mode conduite**) → Je suis arrivé (**auto à < 150 m**) → C'est réparé |
 | `/stage` | scène | inchangé (lien retour vers `/equipe`) |
 
 ⚠️ La racine `/` n'est plus la vue équipe : ton README pointait « Ouvrir la vue équipe » vers `/` → déjà corrigé vers `/equipe`. Dans ta section « Pourquoi proposer Yasmine », la phrase « Le client valide la proposition » est à mettre à jour : depuis ta PR #9, c'est l'agence qui valide dans `/equipe`.

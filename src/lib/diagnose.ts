@@ -53,7 +53,7 @@ const PART_FAMILY_HINTS: Array<{ keywords: string[]; prefixes: string[]; cause: 
   {
     keywords: ["fluide", "gaz", "r404"],
     prefixes: ["FLUID", "DETEN", "FILTR"],
-    cause: "Suspicion de fuite ou manque de charge fluide frigorigène (intervention frigoriste habilité requise).",
+    cause: "Fuite de gaz possible : un technicien spécialisé doit intervenir.",
   },
 ];
 

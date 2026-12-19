@@ -18,6 +18,7 @@ export async function askClaude(prompt: string): Promise<string | null> {
     });
     if (!response.ok) return null;
     const json = await response.json();
+    if (json.usage) console.info("dispatch.tokens", json.usage.input_tokens, json.usage.output_tokens);
     return json.content?.find((block: { type: string }) => block.type === "text")?.text?.trim() || null;
   } catch {
     return null;

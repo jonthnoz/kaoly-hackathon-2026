@@ -6,19 +6,26 @@ import { postAction } from "./api";
 import { Btn, Card, DoneNote, Kicker, Pill, displayName, eur, eur0, shortDate } from "./ui";
 
 interface Props {
+  onUpdate: (patch: Partial<ClientPassDetail>) => void;
+  onRhythm: (value: "daily" | "weekly") => void;
   client: ClientPassDetail;
   done: Record<string, string>;
   markDone: (key: string, value?: string) => void;
 }
 
-export default function TabCompte({ client, done, markDone }: Props) {
+export default function TabCompte({ onUpdate, client, done, markDone, onRhythm }: Props) {
   const [busy, setBusy] = useState<string | null>(null);
 
+  const [paid,setPaid] = useState("");
   async function run(key: string, payload: Parameters<typeof postAction>[0]) {
     setBusy(key);
     try {
       await postAction(payload);
-      markDone(key);
+      if (payload.type === "pay_invoice") {
+        setPaid("Facture " + payload.invoiceNumber + " réglée · simulation");
+        onUpdate({openInvoices:client.openInvoices.filter(inv=>inv.numero!==payload.invoiceNumber)});
+      } else if (key === "callback") onUpdate({callbackRequested:true});
+      else markDone(key);
     } catch {
       alert("Connexion impossible, réessayez.");
     } finally {
@@ -32,43 +39,7 @@ export default function TabCompte({ client, done, markDone }: Props) {
     : [];
   const pendingQuotes = client.quotes.filter((q) => q.statut === "sans_reponse" || q.statut === "en_attente");
 
-  return (
-    <div className="flex flex-col gap-3.5">
-      {client.contracts.length === 0 ? (
-        <Card className="flex flex-col gap-2">
-          <div className="text-[17px] font-bold">Pas de contrat d'entretien</div>
-          <p className="text-sm leading-relaxed text-[#4A5866]">
-            Chaque dépannage vous est facturé. Avec un contrat, le déplacement est inclus et on passe en préventif.
-          </p>
-        </Card>
-      ) : (
-        client.contracts.map((c) => (
-          <ContractCard
-            key={c.contratId}
-            c={c}
-            renewed={!!done[`renew:${c.contratId}`]}
-            busy={busy === `renew:${c.contratId}`}
-            onRenew={() => run(`renew:${c.contratId}`, { type: "renew_contract", clientRef: client.clientRef })}
-          />
-        ))
-      )}
-
-      {uncovered.length > 0 && (
-        <Card className="flex flex-col gap-1.5">
-          <div className="text-[15px] font-semibold">
-            {uncovered.length === 1 ? "Une machine n'est pas couverte" : `${uncovered.length} machines ne sont pas couvertes`}
-          </div>
-          {uncovered.slice(0, 4).map((m) => (
-            <div key={m.equipementId} className="text-[13px] leading-snug text-[#4A5866]">
-              {m.type} {m.marque}
-              {m.dateMiseEnService ? `, posée le ${shortDate(m.dateMiseEnService)}` : ""}
-            </div>
-          ))}
-          <div className="text-[13px] text-[#142231]">On l'ajoute à votre contrat lors du renouvellement.</div>
-        </Card>
-      )}
-
-      {client.openInvoices.map((inv) => {
+  const invoices = [...client.openInvoices].sort((a,b)=>b.daysOverdue-a.daysOverdue).map((inv) => {
         const key = `pay:${inv.numero}`;
         const overdue = inv.daysOverdue > 0;
         return (
@@ -80,24 +51,70 @@ export default function TabCompte({ client, done, markDone }: Props) {
             <div className="text-[13px] text-[#4A5866]">
               {overdue ? `À régler depuis le ${shortDate(inv.dateEcheance)}` : `À régler avant le ${shortDate(inv.dateEcheance)}`} · {inv.nature}
             </div>
-            {done[key] ? (
-              <DoneNote>Payée, merci</DoneNote>
-            ) : (
-              <Btn
+            <Btn
                 kind="success"
-                disabled={busy === key}
+                disabled={!!busy}
                 onClick={() => run(key, { type: "pay_invoice", clientRef: client.clientRef, invoiceNumber: inv.numero })}
               >
-                Payer {eur(inv.montantTtc)}
+                Payer {eur(inv.montantTtc)} · simulation
               </Btn>
-            )}
           </Card>
         );
-      })}
+      });
+  const {maintenanceFee,clientRef} = client;
+  const study = client.study?.study ? client.study : undefined;
+  return (
+    <div className="flex flex-col gap-3.5">
+      {paid && <DoneNote>{paid}</DoneNote>}
+      {invoices[0]}
+      {invoices.length>1 && <details><summary className="cursor-pointer font-semibold">Autres factures ({invoices.length-1})</summary>{invoices.slice(1)}</details>}
+      {(study || maintenanceFee) && <Card className="flex flex-col gap-2">
+        {study ? <>
+          <strong>{study.machine} · {study.failures} pannes en deux ans</strong>
+          <p>Gain estimé de {eur0(study.gain)}/an avec une location à {eur0(study.rent)} HT/mois, entretien compris.</p>
+          <details className="text-sm"><summary className="cursor-pointer font-semibold">Voir le calcul</summary>
+            Si le remplacement évite {eur0(study.repairs)} de réparations annuelles et économise {eur0(study.energy)} d’énergie, déduction faite de {eur0(study.rent*12)} de loyer annuel. Apport de 0 € sous réserve d’accord du financeur.
+          </details>
+        </> : <><strong>Entretien Essentiel · {eur0(maintenanceFee!)} HT/an</strong><p>Une visite préventive par an. Tarif indicatif à confirmer avec votre agence.</p></>}
+        {client.callbackRequested ? <DoneNote>Demande reçue par votre agence</DoneNote> :
+          <Btn disabled={!!busy} onClick={()=>run("callback",study ? {type:"request_faas_switch",clientRef,equipementId:study.id} : {type:"request_maintenance",clientRef})}>{study ? "Être rappelé pour le remplacement" : "Être rappelé pour l’entretien"}</Btn>}
+      </Card>}
+      {!invoices.length && !paid && <p className="text-sm">Aucune facture à régler</p>}
+      {client.contracts.length === 0 ? (!maintenanceFee && !study && (
+        <Card className="flex flex-col gap-2">
+          <div className="text-[17px] font-bold">Pas de contrat d'entretien</div>
+          <p className="text-sm leading-relaxed text-[#4A5866]">
+            Chaque dépannage vous est facturé. Avec un contrat, le déplacement est inclus et on passe en préventif.
+          </p>
+        </Card>
+      )) : (
+        client.contracts.map((c) => (
+          <ContractCard
+            key={c.contratId}
+            c={c}
+            renewed={!!done[`renew:${c.contratId}`]}
+            busy={busy === `renew:${c.contratId}`}
+            onRenew={() => run(`renew:${c.contratId}`, { type: "renew_contract", clientRef: client.clientRef })}
+          />
+        ))
+      )}
 
-      {client.openInvoices.length === 0 && (
-        <Card>
-          <div className="text-[15px] font-semibold">Aucune facture à régler</div>
+      {client.study && client.study.gain <= 0 && <details className="rounded-xl bg-white p-4 text-sm">
+        <summary className="cursor-pointer font-semibold">{client.study.machine} · conserver ou remplacer ?</summary>
+        <p className="mt-2">Privilégier l’entretien. À {eur0(client.study.rent)} HT/mois, louer coûterait environ {eur0(-client.study.gain)} de plus par an, même en économisant {eur0(client.study.repairs)} de réparations et {eur0(client.study.energy)} d’énergie.</p>
+      </details>}
+      {uncovered.length > 0 && (
+        <Card className="flex flex-col gap-1.5">
+          <div className="text-[15px] font-semibold">
+            {uncovered.length === 1 ? "Une machine n'est pas couverte" : `${uncovered.length} machines ne sont pas couvertes`}
+          </div>
+          {uncovered.slice(0, 4).map((m) => (
+            <div key={m.equipementId} className="text-[13px] leading-snug text-[#4A5866]">
+              {m.type} {m.marque}
+              {m.dateMiseEnService ? `, posée le ${shortDate(m.dateMiseEnService)}` : ""}
+            </div>
+          ))}
+          <div className="text-[13px] text-[#142231]">Demandez à votre agence de revoir la couverture.</div>
         </Card>
       )}
 
@@ -114,6 +131,23 @@ export default function TabCompte({ client, done, markDone }: Props) {
           ))}
         </Card>
       )}
+
+      <Card>
+        <label className="flex items-center justify-between gap-2 font-semibold">Rythme des relevés
+          <select className="rounded-lg border border-[#D9DFE5] p-2 text-sm" disabled={!!busy} value={client.rhythm ?? "daily"} onChange={async e => {
+            const rhythm = e.target.value === "weekly" ? "weekly" : "daily";
+            setBusy("rhythm");
+            try {
+              await postAction({ type: "set_rhythm", clientRef: client.clientRef, rhythm });
+              onRhythm(rhythm);
+            } catch { alert("Fréquence non enregistrée. Réessayez."); }
+            finally { setBusy(null); }
+          }}>
+            <option value="daily">Chaque jour</option>
+            <option value="weekly">Chaque semaine</option>
+          </select>
+        </label>
+      </Card>
 
       <Card className="flex flex-col gap-1 text-[13px] text-[#4A5866]">
         <div className="font-semibold text-[#142231]">{displayName(client.name)}</div>
@@ -164,7 +198,7 @@ function ContractCard({ c, renewed, busy, onRenew }: { c: ContractItem; renewed:
         Délai d'intervention garanti : {c.coverage.delaiGaranti} · {c.nbEquipements} machine{c.nbEquipements > 1 ? "s" : ""} couverte
         {c.nbEquipements > 1 ? "s" : ""}
       </div>
-      {ended &&
+      {c.statut === "échu non renouvelé" &&
         (renewed ? (
           <DoneNote>Contrat renouvelé, vous êtes couvert</DoneNote>
         ) : (

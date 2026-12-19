@@ -33,7 +33,7 @@ Montrer le fil « En direct », la carte **Côté technicien** (fiche en 4 ligne
 > Le signalement arrive à l'agence. Le technicien reçoit une fiche de 4 lignes et un message vocal. Ici, une réparation urgente bloquée « en attente de pièce »… alors que 13 pièces dorment au dépôt : c'est 31 visites bloquées sur 43 cette semaine. Un clic, la pièce est réservée.
 
 ### Plan 5 — Le technicien, façon livraison (1:10 → 1:40) · téléphone technicien + `/equipe/techniciens`
-Sur le téléphone technicien : **J'accepte la mission** → **J'ai la pièce** → **Je pars** (voix : « C'est parti… »). Montrer le **mode conduite** (temps restant en grand).
+Sur le téléphone technicien : **J'accepte la mission** → **La pièce est dans le camion** → **Je pars** (voix : « C'est parti… »). Montrer le **mode conduite** (temps restant en grand).
 > Le technicien conduit : un seul gros bouton, un message vocal, et sa position n'est partagée que pendant le trajet.
 Basculer sur `/equipe/techniciens` : la carte avec Maxime et son temps restant.
 > L'agence suit toutes les missions sur une carte.

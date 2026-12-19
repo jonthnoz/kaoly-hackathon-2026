@@ -280,3 +280,65 @@ test("a cropped display can be read independently of machine visibility", () => 
   expect(displayTemperature({ ...crop, confidence: "faible" })).toBeNull();
   expect(displayTemperature({ ...crop, available: false })).toBeNull();
 });
+
+test("the bakery routine uses local days and weeks and syncs across phones", async () => {
+  const { readingPeriod, needsReading } = await import("../src/lib/routine");
+  const { GET: pass } = await import("../src/app/api/pass/[clientRef]/route");
+  const bakery = "CLI-16444";
+  const read = async () => (await pass(null, { params: Promise.resolve({ clientRef: bakery }) })).json();
+  expect((await read()).rhythm).toBe("daily");
+  expect((await read()).machines.filter(needsReading)).toHaveLength(3);
+  const moment = new Date("2026-12-20T23:10:00Z");
+  expect(readingPeriod(moment, "daily")).toBe("2026-12-21");
+  expect(readingPeriod(moment, "weekly")).toBe("2026-12-21");
+  expect(readingPeriod(new Date("2026-12-20T22:59:00Z"), "weekly")).toBe("2026-12-14");
+  await post(act, { type: "set_rhythm", clientRef: bakery, rhythm: "weekly" });
+  expect((await read()).rhythm).toBe("weekly");
+  const response = await post(act, { type: "haccp_ok", clientRef: bakery, equipementId: "EQ-179564", temperatureC: 12 });
+  const result = await response.json();
+  expect(result.haccpLog[0].type).toBe("haccp_signal_faible");
+  expect(result.confirmedVisits).toEqual({});
+  expect(result.latestTechBrief).toBeNull();
+  expect(result.counters.recurringResultEurYr).toBe(0);
+});
+
+test("a study opens an agency callback, payment clears only the invoice", async () => {
+  const { GET: pass } = await import("../src/app/api/pass/[clientRef]/route");
+  const { GET: parc } = await import("../src/app/api/portfolio/route");
+  const clientRef = "CLI-12939";
+  const get = async () => (await pass(null, {params:Promise.resolve({clientRef})})).json();
+  const account = await get();
+  expect(account.study).toMatchObject({id:"EQ-138778", repairs:1389, gain:253});
+  const equipementId = account.study.id;
+  const action = {clientRef,equipementId,type:"request_faas_switch"};
+  expect((await post(act,action)).status).toBe(200);
+  expect((await get()).callbackRequested).toBe(true);
+  expect((await (await parc()).json())[0]).toMatchObject({equipment:equipementId,callback:true,reviewed:false});
+  expect((await (await state()).json()).counters.recurringResultEurYr).toBe(0);
+  await post(act,{...action,type:"review_machine"});
+  expect((await (await parc()).json()).find(r=>r.key===equipementId).reviewed).toBe(true);
+  const invoiceNumber=account.openInvoices[0].numero;
+  await post(act,{clientRef,type:"pay_invoice",invoiceNumber});
+  expect((await get()).openInvoices.some(i=>i.numero===invoiceNumber)).toBe(false);
+});
+
+test("agency triage puts temperature before maintenance and keeps reviewed readings", async () => {
+  const {GET:parc}=await import("../src/app/api/portfolio/route");
+  const rows=async()=> (await parc()).json();
+  await post(act,{clientRef:"CLI-10016",type:"request_maintenance"});
+  expect((await rows())[0].clientRef).toBe("CLI-10016");
+  await post(act,{clientRef,equipementId,type:"haccp_signal_faible",temperatureC:-5,symptomText:"Écart"});
+  expect((await rows())[0]).toMatchObject({equipment:equipementId,priority:0});
+  await post(act,{clientRef,equipementId,type:"review_machine"});
+  expect((await rows()).find(r=>r.key===equipementId).reviewed).toBe(true);
+});
+
+test("commercial model keeps one-off work out of annual contribution", async () => {
+  const { scenario } = await import("../src/lib/scenario");
+  const { pool, maintenanceFee } = await import("../src/lib/portfolio");
+  expect(scenario(pool, 0, 0).recurring).toBe(-11760);
+  expect(scenario(pool, 20, 10)).toMatchObject({ recurring: 148547, extra: 5821, saved: 158 });
+  expect(scenario({...pool,checkSales:0},20,10).recurring).toBe(148547);
+  expect(scenario(pool, 20, 0).recurring).toBe(133537);
+  expect(maintenanceFee("CLI-12939")).toBeUndefined();
+});

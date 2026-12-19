@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { ExternalLink, RotateCcw, Search } from "lucide-react";
 import type { ClientSummary, ClientsSearchResponse, OverviewData } from "@/lib/types";
-import { displayName, plainTag } from "@/components/pass/ui";
+import { displayName, plainHeadline, plainTag } from "@/components/pass/ui";
+import { CalendarX2, Gauge, Package, Thermometer } from "lucide-react";
+
+const HERO_ICON = { 1: Thermometer, 2: Package, 3: Gauge, 4: CalendarX2 } as const;
 import Dispatch from "./Dispatch";
 import BriefCard from "@/components/pass/BriefCard";
 import Counters from "./Counters";
@@ -67,6 +70,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
               Repérez les visites bloquées et préparez le départ du technicien.
             </p>
           </div>
+          <a href="/equipe/parc" className="text-sm font-semibold">Suivi du parc →</a>
           <a href="/equipe/techniciens" className="text-sm font-semibold">Voir le suivi des techniciens →</a>
         </section>
 
@@ -82,7 +86,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
                 <input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder={`Chercher parmi ${(overview.counts.clientsTotal ?? overview.counts.uniqueSiretsTotal).toLocaleString("fr-FR")} clients (nom, ville, CLI-, 411LY…)`}
+                  placeholder={`Chercher parmi ${(overview.counts.clientsTotal ?? overview.counts.uniqueSiretsTotal).toLocaleString("fr-FR")} clients (nom ou ville)`}
                   className="w-full bg-transparent text-[15px] outline-none"
                 />
               </label>
@@ -119,9 +123,15 @@ export default function Desk({ overview }: { overview: OverviewData }) {
                     onClick={() => open(h.clientRef)}
                     className={`rounded-xl border p-3 text-left transition ${h.clientRef === selected ? "border-[#0A58A8] bg-[#E6F0FA]" : "border-[#D9DFE5] hover:border-[#8C99A6]"}`}
                   >
-                    <div className="text-xs font-semibold text-[#08467F]">Cas {h.heroNumber} · {plainTag(h.tag)}</div>
-                    <div className="text-[15px] font-semibold">{displayName(h.name)}</div>
-                    <div className="text-[13px] leading-snug text-[#4A5866]">{h.headline}</div>
+                    {(() => { const I = HERO_ICON[h.heroNumber as 1 | 2 | 3 | 4] ?? Thermometer; return (
+                    <div className="flex gap-3">
+                      <span className="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-[#E6F0FA] text-[#0A58A8]"><I size={18} aria-hidden="true" /></span>
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-[#08467F]">Cas {h.heroNumber} · {plainTag(h.tag)}</div>
+                        <div className="text-[15px] font-semibold">{displayName(h.name)}</div>
+                        <div className="text-[13px] leading-snug text-[#4A5866]">{plainHeadline(h)}</div>
+                      </div>
+                    </div>); })()}
                   </button>
                 ))}
               </div>
@@ -144,7 +154,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
           {/* Droite : QR + brief technicien + activité */}
           <section className="flex min-w-0 flex-[1_1_320px] flex-col gap-3">
             <Dispatch key={selected} clientRef={selected} refresh={refresh} />
-            <details><summary className="cursor-pointer py-2 font-semibold">Partager les accès</summary>
+            <details><summary className="cursor-pointer py-2 font-semibold">QR codes : téléphone client et technicien</summary>
             <div className="flex items-center gap-4 rounded-2xl border border-[#D9DFE5] bg-white p-4">
               <div className="rounded-lg bg-white p-1.5 ring-1 ring-[#D9DFE5]">
                 {origin ? <QRCodeSVG value={origin + passPath} size={124} level="M" /> : <div className="h-[124px] w-[124px]" />}

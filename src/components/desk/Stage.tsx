@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import type { OverviewData } from "@/lib/types";
-import { displayName, plainTag } from "@/components/pass/ui";
+import { displayName, plainHeadline, plainTag } from "@/components/pass/ui";
 import Counters from "./Counters";
 import { useOrigin, useSharedState } from "./useShared";
 
@@ -39,7 +39,7 @@ export default function Stage({ overview }: { overview: OverviewData }) {
                 <div className="aspect-square w-full max-w-[min(26dvh,220px)]" />
               )}
               <div className="text-lg font-bold leading-tight">{displayName(h.name)}</div>
-              <div className="text-[13px] leading-snug text-[#4A5866]">{h.headline}</div>
+              <div className="text-[13px] leading-snug text-[#4A5866]">{plainHeadline(h)}</div>
             </a>
           ))}
         </div>

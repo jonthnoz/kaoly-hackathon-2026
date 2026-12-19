@@ -120,3 +120,10 @@ export function DoneNote({ children }: { children: ReactNode }) {
 /** Libellés des cas de démo (générés par l'ETL) en mots de tous les jours. */
 const TAG_PLAIN: Record<string, string> = { "Relevé HACCP": "Relevé de température", "Plaque F-Gas": "Info gaz à compléter", "Pièce en attente": "Pièce en attente", Planning: "Conflit de planning" };
 export const plainTag = (tag: string) => TAG_PLAIN[tag] ?? tag;
+
+/** Sous-titres des cas de démo sans codes internes (matricule, « charge »). */
+export function plainHeadline(h: { heroNumber: number; headline: string }) {
+  if (h.heroNumber === 3) return h.headline.replace(/^Charge à renseigner sur/, "Info gaz manquante sur");
+  if (h.heroNumber === 4) return h.headline.replace(/^E\d+ affecté à (\d+) visites/, "Un technicien prévu sur $1 visites");
+  return h.headline;
+}

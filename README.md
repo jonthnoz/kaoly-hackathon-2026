@@ -1,6 +1,6 @@
 # Froid-Pass · Brévane 2.0
 
-> Un restaurateur photographie un afficheur. Si la température ou un symptôme l’inquiète, le SAV reçoit le signalement, prépare la pièce et choisit qui envoyer.
+> **Vendre du froid qui fonctionne.** Le carnet HACCP gratuit transforme un geste quotidien en signal pour Brévane, sans capteur à installer. L’agence peut proposer un contrat d’entretien ou une machine entretenue au mois.
 
 | | |
 |---|---|
@@ -32,20 +32,23 @@ Sources du cas synthétique · [Décisions du comité de direction](data/documen
 
 ## Essayer en une minute
 
-1. **Client.** Sur la [scène](https://kaoly-hackathon-2026.vercel.app/stage), scannez le cas 1 puis affichez le thermomètre test sur le grand écran. Cadrez les chiffres. Vérifiez le signe, corrigez si nécessaire et confirmez. Une photo blanche laisse le champ vide. La saisie manuelle est toujours disponible.
-2. **Prévention.** Sur EQ-156841, ouvrez l’historique du 5 janvier 2026 à +12 °C. Pour signaler du givre aujourd’hui, saisissez −18 °C, ajoutez le symptôme puis envoyez. Le registre est partagé et le SAV reçoit une fiche de départ.
-3. **Planificateur SAV.** Sur un autre dossier, l’[épicerie](https://kaoly-hackathon-2026.vercel.app/equipe) attend une pièce disponible à 13 exemplaires. Cliquez sur **Préparer le retrait**. Le client voit la demande et le technicien dispose de la référence. Une demande déjà enregistrée reste visible.
-4. **Technicien.** Ouvrez [la mission de Maxime](https://kaoly-hackathon-2026.vercel.app/tech/CLI-15663/PLAN-2026-0007). Acceptez puis confirmez la récupération de la pièce. Suivez les étapes sur [le téléphone client](https://kaoly-hackathon-2026.vercel.app/pass/CLI-15663?tab=visite). La géolocalisation est facultative et l’heure d’arrivée est estimée.
+1. **À l’ouverture de la [boulangerie](https://kaoly-hackathon-2026.vercel.app/pass/CLI-16444)**, lancez le relevé du jour. Photographiez l’afficheur ou saisissez la valeur. Si la photo est illisible, la saisie reste disponible. Seul le client ajoute une observation.
+2. **Côté [agence](https://kaoly-hackathon-2026.vercel.app/equipe/parc)**, retrouvez un écart confirmé sur la chambre négative, par exemple −5 °C. Le SAV décide de la suite. Les rappels commerciaux passent après les écarts.
+3. **Sur la [vitrine de Rungis](https://kaoly-hackathon-2026.vercel.app/pass/CLI-12939?tab=compte)**, ouvrez le calcul, demandez un rappel et retrouvez EQ-138778 dans le suivi du parc. L’agence voit aussi les échéances à vérifier avant financement.
+
+Pour la démonstration collective, la [scène](https://kaoly-hackathon-2026.vercel.app/stage) propose un afficheur test. Le [conducteur de trois minutes](plan/07-PLAN-DEMO-ET-MODELE-ECONOMIQUE.md) enchaîne le restaurant, le SAV et la vitrine.
 
 ## Business Value & Vision Kaoly
 
-**Offre Ratz proposée.** Audit initial gratuit puis pilote de 30 jours sur 20 sites, 490 € HT par mois pour une agence, accès client inclus. L’abonnement couvre registre, alertes, planning et suivi. Le tarif est une hypothèse commerciale. Les exports de Paris et Lyon alimentent un référentiel commun de 5 291 dossiers et 28 580 machines. À terme, un connecteur ERP pourrait transformer une demande de retrait en réservation effective.
+**Du dépannage au revenu récurrent.** Le cadrage initial de Ratz estime à environ 3,9 M€ le potentiel commercial brut des contrats, renouvellements et contrôles gaz, avant recoupement des dossiers. La priorité est de servir les 1 866 clients sans contrat actif ayant déjà connu au moins trois dépannages en 2026. Avec le départ d’E035, Brévane doit absorber les demandes courantes. Le client peut déjà consulter son passage et [régler sa facture](https://kaoly-hackathon-2026.vercel.app/pass/CLI-14483?tab=compte). Les dépannages répétés permettent ensuite à l’agence de cibler une [offre d’entretien](https://kaoly-hackathon-2026.vercel.app/pass/CLI-10016?tab=compte).
 
-**Résultat annuel.** Les 223 contrats échus représentent 306 260 € HT par an. Récupérer 20 % de ce chiffre à 65 % de marge donnerait 39 814 € par an avant abonnement. Le simulateur en bas de l’accueil permet de modifier cette hypothèse. Même à 100 %, ce seul levier reste sous l’objectif de 1 M€. Mesurer les revisites et appels par site avant toute extrapolation.
+**Froid-as-a-Service.** Neuf pannes en deux ans sur la vitrine EQ-138778. À 138 € HT/mois entretien compris, le client pourrait économiser **253 €/an** si la location évite ses 1 389 € de réparations annuelles et 520 € d’énergie estimés. Un partenaire financerait la machine avec 0 € d’apport et 0 € d’investissement initial pour Brévane, sous réserve d’accord. Sur la chambre froide EQ-156841, l’entretien reste préférable.
 
-**Lecture des compteurs.** Le paiement simulé reprend le montant de la facture. Les économies ponctuelles de 95 € ou 180 € et les appels évités sont des hypothèses. Un signalement ne prouve aucune panne évitée. La saisie d’une charge ne vaut pas contrôle réalisé. Les [135 € à Lyon et 145 € en Île-de-France](data/documents/grille_tarifaire_2026.md) sont des tarifs hors contrat. Les SMS sont préparés, les retraits et affectations sont partagés dans la démo, sans écriture dans un ERP externe.
+**Un premier déploiement.** Sur le sous-ensemble retenu, le scénario de départ à 20 % de conversion et 10 % de revisites évitées représente environ 150 k€/an après abonnement, principalement grâce aux nouveaux contrats. La [vue Direction](https://kaoly-hackathon-2026.vercel.app/) permet de varier ces hypothèses. Le rattrapage de facturation et les kits de pièces en camion sont deux pistes complémentaires à tester pour avancer vers le million. Kaoly pourrait reprendre le carnet, le suivi du parc et les offres récurrentes dans d’autres réseaux européens de maintenance. [Portefeuille](scripts/build_portfolio.py) · [Calcul](src/lib/scenario.ts).
 
-**Froid-as-a-Service.** Pour EQ-156841, 286 €/mois entretien compris représentent 3 432 €/an. Après 2 620 € d’économies estimées, le surcoût annuel serait de 812 €. L’intérêt à discuter est la disponibilité de la machine. Financement tiers envisagé sans apport client ni investissement initial de Brévane, sous réserve de devis et d’accord. Un rappel ne produit aucune vente.
+**Offre Ratz proposée.** 490 € HT par mois pour une agence, accès client inclus. En janvier, tester le carnet, le suivi et le planning sur 20 sites pendant 30 jours. Comparer les relevés terminés, les appels, les revisites et les contrats signés à des sites similaires avant d’étendre le service.
+
+Les montants des factures viennent du cas synthétique. Le règlement est simulé. La scène distingue trésorerie, contribution annuelle estimée et économies ponctuelles. Une demande de rappel ouvre un dossier à traiter.
 
 **Coût IA.** Sans clé, Tesseract lit les chiffres sur le téléphone, sans facturation API. Avec une clé Anthropic, Sonnet 5.5 lit uniquement la température. Le client peut ajouter une observation pour le technicien. Au [tarif standard](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) de 2 $/million de jetons entrants et 10 $/million sortants, 1 000 photos de 2 000 jetons entrants et 200 sortants coûteraient 6 $. Cent avis sur rapport à 3 000 entrants et 400 sortants ajouteraient 1 $. Budget illustratif hors hébergement, support et intégration. Le pilote doit mesurer les consommations réelles.
 
