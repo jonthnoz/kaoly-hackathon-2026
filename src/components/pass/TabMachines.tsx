@@ -1,9 +1,10 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import { displayTemperature, parseReading, readDisplay } from "./reading";
 import { needsReading, outsideRange, readingPeriod } from "@/lib/routine";
 import { useState } from "react";
-import { Camera, ChevronLeft, ChevronRight, Droplets, FileText, Flame, Loader2, Mic, Snowflake } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Droplets, FileText, Flame, Mic, Snowflake } from "lucide-react";
 import type { ClientPassDetail, MachineItem } from "@/lib/types";
 import { postAction, postDiagnose, postVision, shrinkPhoto, type HaccpEntry } from "./api";
 import { Btn, Card, DoneNote, Pill, shortDate } from "./ui";
@@ -286,8 +287,8 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
               vision === "analyzing" ? "bg-[#E7EBEF] text-[#4A5866]" : "bg-[#0A58A8] text-white"
             }`}
           >
-            {vision === "analyzing" ? <Loader2 size={22} className="animate-spin" aria-hidden="true" /> : <Camera size={22} aria-hidden="true" />}
-            {vision === "analyzing" ? "Lecture en cours…" : preview ? "Reprendre la photo" : "Photographier l’afficheur"}
+            {vision === "analyzing" ? <Logo state="thinking" size={26} /> : <Camera size={22} aria-hidden="true" />}
+            {vision === "analyzing" ? "Lecture de l’afficheur…" : preview ? "Reprendre la photo" : "Photographier l’afficheur"}
             <input
               type="file"
               accept="image/*"

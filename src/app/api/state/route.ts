@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
       if (visit.isFgasViolation) {
         const assigned = (await readSharedState()).reassignedVisits[visit.planifId];
         const tech = visit.candidates?.find((candidate) => candidate.matricule === assigned);
-        if (!tech) return invalid("Réaffectation requise avant confirmation");
+        if (!tech) return invalid("Choisissez d’abord un autre technicien");
         name = tech.nom;
       }
       label = `Rendez-vous confirmé le ${visit.datePrevue.split("-").reverse().join("/")} de ${visit.creneauPrevu} avec ${name}`;
@@ -88,14 +88,14 @@ export async function POST(req: NextRequest) {
       body.invoiceNumber = inv.numero;
       cashUnlockedEur = amount; // CASH ONLY — NEVER added to recurring P&L!
       savCallsAvoided = 1;
-      label = `Facture ${inv.numero} · paiement simulé (${amount.toFixed(2)} € TTC)`;
+      label = `Facture réglée par le client : ${amount.toFixed(2).replace(".", ",")} € (simulation)`;
     } else if (body.type === "renew_contract") {
       const ct = client.contracts.find((c) => c.statut === "échu non renouvelé");
       if (!ct) return invalid("Aucun contrat échu à renouveler");
       const arr = ct.prixAnnuelHt;
       recurringResultEurYr = Math.round(arr * 0.65); // ~65% contribution margin on maintenance contract
       savCallsAvoided = 2;
-      label = `Contrat ${ct.formule} renouvelé (${arr.toFixed(0)} € HT/an · +${recurringResultEurYr} € marge/an)`;
+      label = `Contrat d’entretien ${ct.formule} renouvelé : ${arr.toFixed(0)} € par an`;
     } else if (body.type === "unlock_stock_part") {
       const visit = client.liveVisits.find((v) =>
         (body.planifId == null || v.planifId === body.planifId) &&
@@ -105,7 +105,7 @@ export async function POST(req: NextRequest) {
       body.planifId = visit.planifId;
       oneTimeSavingsEur = 95; // Direct revisit cost avoided
       savCallsAvoided = 2; // Eliminates follow-up calls
-      label = `Pièce ${visit.pieceAttendue} à retirer avant départ (${visit.planifId})`;
+      label = `Pièce réservée pour le technicien : ${visit.pieceAttendue}`;
       if (!techBrief) {
         const pickup = visit.stockSameBranch > 0
           ? `${visit.stockSameBranch} en stock à ${visit.agence}`
@@ -146,12 +146,12 @@ export async function POST(req: NextRequest) {
       techBrief = {
         technicienNom: tech.nom,
         smsText: `${visit.planifId} · ${visit.datePrevue} · ${visit.creneauPrevu} · ${client.name} · ${visit.equipementLabel}. Vérifier l’habilitation avant intervention.`,
-        voiceScriptFr: `Bonjour ${tech.nom}. Vous reprenez la visite chez ${client.name} sur ${visit.equipementLabel}. Vérifiez votre habilitation avant le départ.`,
+        voiceScriptFr: `Bonjour ${tech.nom}. Vous reprenez la visite chez ${client.name} sur ${visit.equipementLabel}. Vérifiez votre attestation gaz avant le départ.`,
         card: {
           quand: `${visit.datePrevue.slice(5).split("-").reverse().join("/")}, ${visit.creneauPrevu.replace("-", " – ")}`,
           ou: `${client.name} · ${client.address}, ${client.city}`,
           quoi: visit.equipementLabel,
-          prendre: "Habilitation F-Gas à vérifier avant le départ",
+          prendre: "Attestation gaz à vérifier avant le départ",
         },
       };
     } else if (body.type === "haccp_ok") {
@@ -160,7 +160,7 @@ export async function POST(req: NextRequest) {
         body.type = "haccp_signal_faible";
         body.symptomText = "Température hors plage";
         label = "À vérifier · " + machine.type + " · " + body.temperatureC + " °C";
-      } else label = `Relevé enregistré (${body.equipementId || ""})`;
+      } else label = `Relevé de température enregistré`;
     } else if (body.type === "haccp_signal_faible") {
       if (!machine || typeof body.symptomText !== "string" || !body.symptomText.trim()) {
         return invalid("Machine et symptôme requis");
@@ -168,20 +168,20 @@ export async function POST(req: NextRequest) {
       const { urgent, impactDelta } = assessReport(machine, body.symptomText, body.temperatureC);
       ({ recurringResultEurYr, savCallsAvoided, p1Prevented } = impactDelta);
       const reading = typeof body.temperatureC === "number" ? ` · ${body.temperatureC} °C` : "";
-      label = `${urgent ? "Urgence P1" : "Signal faible"} · ${machine.type}${reading} · ${body.symptomText}`;
+      label = `${urgent ? "Urgence" : "Premier signe de panne"} · ${machine.type}${reading} · ${body.symptomText}`;
     } else if (body.type === "submit_fgas_charge") {
       if (!machine || !Number.isFinite(body.chargeKg) || (body.chargeKg ?? 0) <= 0) {
         return invalid("Équipement et charge positive requis");
       }
       fgasFixed = 1;
       savCallsAvoided = 1;
-      label = `Plaque F-Gas complétée par le client (${body.equipementId || ""} : ${body.chargeKg ?? "?"} kg · Living Loop Lyon)`;
+      label = `Info gaz complétée par le client : ${body.chargeKg ?? "?"} kg`;
     } else if (body.type === "request_faas_switch") {
       const eq = machine ?? client.machines.find((m) => m.faasOffer?.eligible);
       const offer = eq?.faasOffer;
       if (!eq || !offer?.eligible) return invalid("Aucune offre éligible");
       body.equipementId = eq.equipementId;
-      label = `Rappel demandé · étude sans engagement (${eq.equipementId} → ${offer.monthlyLeaseEur} €/mois, 0 € capex Brévane)`;
+      label = `Le client veut étudier une machine neuve à ${offer.monthlyLeaseEur} € par mois`;
     } else {
       return invalid("Action inconnue");
     }

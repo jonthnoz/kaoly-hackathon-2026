@@ -44,7 +44,7 @@ export default function BriefCard({ brief, dark = false }: { brief: Brief; dark?
         <Volume2 size={18} aria-hidden="true" /> Écouter le message vocal
       </button>
       <details className={`text-xs ${muted}`}>
-        <summary className="cursor-pointer">Voir le SMS complet</summary>
+        <summary className="cursor-pointer">Voir le message complet</summary>
         <p className="mt-1 whitespace-pre-line leading-relaxed">{brief.smsText}</p>
       </details>
     </div>

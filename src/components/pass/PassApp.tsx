@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import { useCallback, useEffect, useState } from "react";
 import { CalendarDays, Snowflake, UserRound } from "lucide-react";
 import type { ClientPassDetail } from "@/lib/types";
@@ -100,7 +101,7 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
   return (
     <Shell>
       <header className="bg-[#142231] px-5 pb-4 pt-5 text-white">
-
+        <div className="flex items-center gap-2 text-[13px] font-medium text-[#B9C6D3]"><Logo size={20} /> Froid-Pass · Brévane</div>
         <h1 className="font-display mt-1.5 text-2xl font-bold leading-tight">{displayName(client.name)}</h1>
         {tab !== "machines" && <div className="text-sm text-[#D5DEE7]">{client.address}, {client.city}</div>}
       </header>

@@ -92,7 +92,7 @@ function VisitCard({
   const steps = [
     { label: v.interventionOrigine ? "Premier passage fait" : "Demande reçue", ok: true },
     waitingPart
-      ? { label: v.pickupRequested ? "Retrait demandé au technicien" : partInStock ? "Pièce disponible à l’agence" : "Pièce commandée", ok: !!v.pickupRequested }
+      ? { label: v.pickupRequested ? "Pièce réservée pour le technicien" : partInStock ? "Pièce disponible à l’agence" : "Pièce commandée", ok: !!v.pickupRequested }
       : { label: needsReassign ? "Recherche d’un technicien" : "Technicien planifié", ok: !needsReassign },
     { label: v.statut === "en_cours" ? "Technicien en route ou sur place" : "Passage du technicien", ok: v.statut === "en_cours" },
   ];

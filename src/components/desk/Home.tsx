@@ -100,7 +100,7 @@ export default function Home({ overview, pool }: { overview: OverviewData; pool:
             <div>
               <h2 className="mb-2 font-bold">Trésorerie du premier semestre</h2>
               <p className="mb-4">Encaisser 5 % des {eur0(overview.counts.overdueInvoicesTtc)} TTC échus d’ici juin avancerait {eur0(overview.counts.overdueInvoicesTtc * 0.05)} de trésorerie. Objectif à confirmer après examen des litiges.</p>
-              <h2 className="mb-2 font-bold">Offre pilote proposée · 490 € HT par mois pour une agence</h2>
+              <h2 className="mb-2 text-[15px] font-bold">Offre pilote proposée · 490 € HT par mois pour une agence</h2>
               <p>Accès client inclus, registre partagé, planning SAV et suivi technicien. Tester 30 jours sur 20 sites, puis comparer les appels et les revisites à des sites similaires.</p>
               <p className="mt-2">Lecture locale sans frais d’API. Avec Sonnet, 1 000 photos coûteraient environ 6 $ pour 2 000 jetons en entrée et 200 en sortie par photo. <a className="underline" href="https://platform.claude.com/docs/en/models/sonnet-5-5/overview">Tarif Anthropic</a></p>
             </div>
