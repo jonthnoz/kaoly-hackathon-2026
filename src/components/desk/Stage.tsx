@@ -12,8 +12,8 @@ export default function Stage({ overview }: { overview: OverviewData }) {
   const last = state?.recentActions[0];
 
   return (
-    <div className="min-h-dvh bg-[#142231] px-6 py-6 text-white lg:px-10">
-      <div className="mx-auto flex max-w-[1500px] flex-col gap-6">
+    <div className="min-h-dvh bg-[#142231] px-6 py-3 text-white 2xl:px-10 2xl:py-6">
+      <div className="mx-auto flex max-w-[1500px] flex-col gap-3 2xl:gap-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="text-sm font-medium text-[#B9C6D3]">Froid-Pass · Brévane 2.0</div>
@@ -22,14 +22,14 @@ export default function Stage({ overview }: { overview: OverviewData }) {
           <a href="/" className="text-sm font-semibold text-[#B9C6D3]">← Vue équipe</a>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:gap-5">
           {overview.heroes.map((h) => (
-            <div key={h.clientRef} className="flex flex-col items-center gap-3 rounded-3xl bg-white p-5 text-center text-[#142231]">
+            <div key={h.clientRef} className="flex flex-col items-center gap-2 rounded-3xl bg-white p-3 2xl:gap-3 2xl:p-5 text-center text-[#142231]">
               <div className="text-xs font-semibold uppercase tracking-wide text-[#08467F]">Cas {h.heroNumber} · {h.tag}</div>
               {origin ? (
-                <QRCodeSVG value={`${origin}/pass/${h.clientRef}`} size={220} level="M" className="h-auto w-full max-w-[220px]" />
+                <QRCodeSVG value={`${origin}/pass/${h.clientRef}?tab=${h.defaultTab}`} size={220} level="M" className="h-auto w-full max-w-[min(26dvh,220px)]" />
               ) : (
-                <div className="aspect-square w-full max-w-[220px]" />
+                <div className="aspect-square w-full max-w-[min(26dvh,220px)]" />
               )}
               <div className="text-lg font-bold leading-tight">{displayName(h.name)}</div>
               <div className="text-[13px] leading-snug text-[#4A5866]">{h.headline}</div>
