@@ -1,0 +1,133 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { CalendarDays, Snowflake, UserRound } from "lucide-react";
+import type { ClientPassDetail } from "@/lib/types";
+import { fetchPass, loadDone, loadRegister, saveDone, type HaccpEntry } from "./api";
+import { displayName } from "./ui";
+import TabVisite from "./TabVisite";
+import TabMachines from "./TabMachines";
+import TabCompte from "./TabCompte";
+
+export type TabKey = "visite" | "machines" | "compte";
+
+const TABS: { key: TabKey; label: string; Icon: typeof Snowflake }[] = [
+  { key: "visite", label: "Ma visite", Icon: CalendarDays },
+  { key: "machines", label: "Mes machines", Icon: Snowflake },
+  { key: "compte", label: "Mon compte", Icon: UserRound },
+];
+
+export default function PassApp({ clientRef, initialTab }: { clientRef: string; initialTab?: TabKey }) {
+  const [client, setClient] = useState<ClientPassDetail | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<TabKey | null>(initialTab ?? null);
+  const [done, setDone] = useState<Record<string, string>>({});
+  const [register, setRegister] = useState<HaccpEntry[]>([]);
+  const [tabNonce, setTabNonce] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    setDone(loadDone(clientRef));
+    setRegister(loadRegister(clientRef));
+    fetchPass(clientRef)
+      .then((c) => {
+        if (!alive) return;
+        setClient(c);
+        setTab((t) => t ?? (c.liveVisits.length > 0 ? "visite" : "machines"));
+      })
+      .catch((e: Error) => alive && setError(e.message));
+    return () => {
+      alive = false;
+    };
+  }, [clientRef]);
+
+  const markDone = useCallback(
+    (key: string, value = "1") => {
+      setDone((d) => {
+        const next = { ...d, [key]: value };
+        saveDone(clientRef, next);
+        return next;
+      });
+    },
+    [clientRef]
+  );
+
+  function selectTab(k: TabKey) {
+    setTab(k);
+    setTabNonce((n) => n + 1); // revenir à la liste si on re-clique sur l'onglet
+    window.scrollTo({ top: 0 });
+  }
+
+  if (error) {
+    return (
+      <Shell>
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+          <div className="text-lg font-bold">{error === "introuvable" ? "Ce client n'existe pas" : "Connexion impossible"}</div>
+          <p className="text-sm text-[#4A5866]">Vérifiez le code ({clientRef}) ou réessayez dans un instant.</p>
+          <a href="/" className="font-semibold">Retour à l'accueil</a>
+        </div>
+      </Shell>
+    );
+  }
+
+  if (!client || !tab) {
+    return (
+      <Shell>
+        <div className="flex flex-1 items-center justify-center p-8 text-sm text-[#4A5866]">Chargement de votre fiche…</div>
+      </Shell>
+    );
+  }
+
+  const badge: Partial<Record<TabKey, boolean>> = {
+    visite: client.liveVisits.some((v) => v.stockAvailableInternally && v.statut === "en_attente_piece"),
+    compte: client.openInvoices.length > 0 || client.contracts.some((c) => c.statut !== "actif"),
+  };
+
+  return (
+    <Shell>
+      <header className="bg-[#142231] px-5 pb-4 pt-5 text-white">
+        <div className="text-[13px] font-medium text-[#B9C6D3]">Froid-Pass · Brévane</div>
+        <h1 className="font-display mt-1.5 text-2xl font-bold leading-tight">{displayName(client.name)}</h1>
+        <div className="text-sm text-[#D5DEE7]">
+          {client.address}, {client.city}
+        </div>
+      </header>
+
+      <main className="flex-1 p-4 pb-28">
+        {tab === "visite" && <TabVisite client={client} done={done} markDone={markDone} goMachines={() => selectTab("machines")} />}
+        {tab === "machines" && (
+          <TabMachines key={tabNonce} client={client} done={done} markDone={markDone} register={register} setRegister={setRegister} />
+        )}
+        {tab === "compte" && <TabCompte client={client} done={done} markDone={markDone} />}
+      </main>
+
+      <nav className="fixed inset-x-0 bottom-0 z-10 mx-auto grid h-[76px] max-w-[480px] grid-cols-3 border-t border-[#D9DFE5] bg-white pb-[env(safe-area-inset-bottom)]">
+        {TABS.map(({ key, label, Icon }) => {
+          const on = tab === key;
+          return (
+            <button
+              key={key}
+              onClick={() => selectTab(key)}
+              aria-current={on ? "page" : undefined}
+              className={`relative flex flex-col items-center justify-center gap-1 text-xs ${on ? "font-bold text-[#0A58A8]" : "font-medium text-[#4A5866]"}`}
+            >
+              <span className="relative">
+                <Icon size={24} aria-hidden="true" />
+                {badge[key] && !on && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#B4470B]" aria-label="à voir" />}
+              </span>
+              {label}
+            </button>
+          );
+        })}
+      </nav>
+    </Shell>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-dvh bg-[#E4E8EC]">
+      <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-[#F3F5F7] text-[#142231] shadow-sm">{children}</div>
+    </div>
+  );
+}
