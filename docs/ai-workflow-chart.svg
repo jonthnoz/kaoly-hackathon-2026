@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+  <title id="title">Froid-Pass · Du signalement au départ du technicien</title>
+  <desc id="desc">Deux membres travaillent en parallèle sur les données et le mobile. Le diagnostic utilise les stocks de Brévane. Gemini peut reformuler la cause. Upstash partage les actions avec la vue équipe.</desc>
+  <style>
+    text {font-family:Arial,sans-serif;fill:#132e41}
+    .k {font-size:18px;font-weight:bold;letter-spacing:1.6px;fill:#006f66}
+    .h {font-size:26px;font-weight:bold}
+    .b {font-size:21px;fill:#385165}
+    .w {fill:white}
+    .link {fill:none;stroke:#08766e;stroke-width:3;marker-end:url(#arrow)}
+  </style>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8Z" fill="#08766e"/></marker></defs>
+  <rect width="1440" height="900" fill="#f3f6f7"/>
+  <rect width="1440" height="124" fill="#132e41"/>
+  <text x="54" y="46" class="k" style="fill:#83dfca">FROID-PASS   /   BRÉVANE 2.0</text>
+  <text x="52" y="96" class="w" font-size="41" font-weight="bold">Du signalement au départ du technicien</text>
+  <text x="1386" y="92" text-anchor="end" class="w" font-size="21">Kaoly · Paris 2026</text>
+  <text x="54" y="174" class="k">01   /   CONSTRUCTION EN BINÔME</text>
+  <path class="link" d="M394 328H432V258H473"/>
+  <path class="link" d="M432 328V403H473"/>
+  <path class="link" d="M955 258H998V328H1038"/>
+  <path class="link" d="M955 403H998V328H1038"/>
+  <path class="link" d="M343 654H391"/>
+  <path class="link" d="M692 654H740"/>
+  <path class="link" d="M1041 654H1089"/>
+  <path class="link" d="M542 742V785H893V742" stroke-dasharray="7 6"/>
+  <text x="54" y="541" class="k">02   /   PARCOURS EN DIRECT</text>
+  <g transform="translate(54 218)">
+    <rect width="340" height="220" rx="15" fill="white" stroke="#cfdee3"/>
+    <text class="h" x="20" y="37">Données Brévane</text>
+    <text class="b" x="20" y="70">Paris et Lyon</text>
+    <text class="b" x="20" y="97">CSV, JSONL et entretiens</text>
+
+    <text class="b" x="20" y="151">Codex · GPT-6</text>
+    <text class="b" x="20" y="178">Vérifie les hypothèses</text>
+    <text class="b" x="20" y="205">dans les exports français.</text>
+  </g>
+  <g transform="translate(480 197)">
+    <rect width="475" height="124" rx="15" fill="white" stroke="#cfdee3"/>
+    <text class="h" x="20" y="37">A   /   Données et API</text>
+    <text class="b" x="20" y="70">Codex + pstack · tests sur cas réels</text>
+    <text class="b" x="20" y="97">Python unifie les SIRET et les historiques.</text>
+  </g>
+  <g transform="translate(480 342)">
+    <rect width="475" height="124" rx="15" fill="white" stroke="#cfdee3"/>
+    <text class="h" x="20" y="37">B   /   Mobile et écran équipe</text>
+    <text class="b" x="20" y="70">Next.js · contrats TypeScript partagés</text>
+    <text class="b" x="20" y="97">QR codes, relevés et synthèse vocale.</text>
+  </g>
+  <g transform="translate(1045 218)">
+    <rect width="341" height="220" rx="15" fill="white" stroke="#cfdee3"/>
+    <text class="h" x="20" y="37">Intégration</text>
+    <text class="b" x="20" y="70">GitHub · revue des branches</text>
+    <text class="b" x="20" y="97">Vercel · prévisualisation</text>
+
+    <text class="b" x="20" y="151">Cas témoin du 5 janvier</text>
+    <text class="b" x="20" y="178">15 entrées retrouvées,</text>
+    <text class="b" x="20" y="205">dont la panne à 12 °C.</text>
+  </g>
+  <g transform="translate(54 570)">
+    <rect width="289" height="166" rx="15" fill="white" stroke="#cfdee3"/>
+    <text class="h" x="20" y="37">Client</text>
+    <text class="b" x="20" y="70">Scanne le QR code.</text>
+    <text class="b" x="20" y="97">Saisit la température</text>
+    <text class="b" x="20" y="124">et décrit le symptôme.</text>
+  </g>
+  <g transform="translate(398 570)">
+    <rect width="294" height="166" rx="15" fill="#dbf2ed" stroke="#cfdee3"/>
+    <text class="h" x="20" y="37">Diagnostic</text>
+    <text class="b" x="20" y="70">Les règles croisent</text>
+    <text class="b" x="20" y="97">la machine, le symptôme</text>
+    <text class="b" x="20" y="124">et le stock de pièces.</text>
+  </g>
+  <g transform="translate(1096 570)">
+    <rect width="290" height="166" rx="15" fill="white" stroke="#cfdee3"/>
+    <text class="h" x="20" y="37">Technicien</text>
+    <text class="b" x="20" y="70">Consulte la référence</text>
+    <text class="b" x="20" y="97">et écoute le brief.</text>
+    <text class="b" x="20" y="124">Il vérifie la pièce.</text>
+  </g>
+  <g transform="translate(747 570)">
+    <rect width="290" height="166" rx="15" fill="white" stroke="#cfdee3"/>
+    <text class="h" x="20" y="37">Équipe</text>
+    <text class="b" x="20" y="70">Upstash Redis partage</text>
+    <text class="b" x="20" y="97">le registre HACCP et</text>
+    <text class="b" x="20" y="124">les actions de la visite.</text>
+  </g>
+  <text x="720" y="825" class="h" text-anchor="middle" style="fill:#006f66">Gemini 2.0 Flash · facultatif</text>
+  <text x="720" y="859" text-anchor="middle" class="b">Le modèle reformule la cause probable. Sans réponse, le texte du diagnostic local reste disponible.</text>
+</svg>

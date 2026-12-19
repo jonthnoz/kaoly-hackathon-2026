@@ -1,3 +1,45 @@
+# Froid-Pass · Brévane 2.0
+
+[Ouvrir la vue équipe](https://kaoly-hackathon-2026.vercel.app/) · [Afficher les quatre QR codes](https://kaoly-hackathon-2026.vercel.app/stage) · [Télécharger le schéma IA](docs/ai-workflow-chart.svg)
+
+Sur les 43 visites bloquées en attente d’une pièce, 31 ont déjà du stock dans le réseau. Froid-Pass relie la fiche du restaurateur au planning et aux stocks pour préparer le départ du technicien.
+
+## Essayer en une minute
+
+1. Sur la vue équipe, ouvrir le cas de l’[Épicerie Express](https://kaoly-hackathon-2026.vercel.app/pass/CLI-15663). La visite du 4 décembre attend un ventilateur. Le dépôt de Gennevilliers en a 13.
+2. Choisir **Utiliser cette pièce**. Dans la vue équipe, cliquer sur **Écouter** pour entendre le message de départ.
+3. Ouvrir [la chambre froide du Marché Nord](https://kaoly-hackathon-2026.vercel.app/pass/CLI-14483?tab=machines). Son historique reprend les mots du client le 5 janvier 2026, « LA CF NEG EST À 12° DEPUIS CE MATIN !! ». Signaler du givre pour voir la pièce proposée et le stock disponible.
+
+Le jeu de données est synthétique. Les compteurs simulent l’impact des actions. Les messages sont lus par le navigateur et les paiements sont simulés.
+
+## Comment nous avons construit Froid-Pass
+
+![Schéma du travail en binôme et du diagnostic en direct](docs/ai-workflow-chart.svg)
+
+<details>
+<summary>Du CSV au message vocal · flux technique</summary>
+
+```mermaid
+flowchart LR
+  A[Exports Paris et Lyon] --> B[ETL Python par SIRET]
+  B --> C[Historique, catalogue et stocks]
+  D[Relevé HACCP] --> E[API de diagnostic Next.js]
+  C --> E
+  E --> F[Règles de priorité et choix de pièce]
+  F --> G[Brief technicien]
+  F -. Cause probable .-> H[Gemini facultatif]
+  H -. Reformulation .-> I[Fiche client]
+  F --> I
+  G --> J[Upstash Redis]
+  J --> K[Vue équipe et lecture vocale française]
+```
+
+Codex a servi à confronter le scénario aux exports, puis à corriger le traitement des données. Le [test de la panne à 12 °C](scripts/api.test.mjs) a révélé deux filtres qui masquaient le signalement. Le traitement conserve désormais tout l’historique, trié par date de demande.
+
+</details>
+
+---
+
 # Kaoly Hackathon — Paris 2026
 
 > **⭐ Star this repo & clone it right now to get started:**
