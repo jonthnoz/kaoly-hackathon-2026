@@ -238,3 +238,17 @@ test("Claude can only suggest an available candidate with a verbatim report exce
     delete process.env.ANTHROPIC_API_KEY;
   }
 });
+
+test("simultaneous invoice and stock actions both reach the three stage counters", async () => {
+  const before = (await (await state()).json()).counters;
+  const invoice = client.openInvoices[0];
+  await Promise.all([
+    post(act, { type: "pay_invoice", clientRef, invoiceNumber: invoice.numero }),
+    post(act, { type: "unlock_stock_part", clientRef: "CLI-15663", planifId: "PLAN-2026-0007" }),
+  ]);
+  const after = (await (await state()).json()).counters;
+  expect(after.actionsCount - before.actionsCount).toBe(2);
+  expect(after.cashUnlockedEur - before.cashUnlockedEur).toBeCloseTo(invoice.montantTtc);
+  expect(after.recurringResultEurYr - before.recurringResultEurYr).toBe(95);
+  expect(after.savCallsAvoided - before.savCallsAvoided).toBe(3);
+});
