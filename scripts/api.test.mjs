@@ -91,3 +91,14 @@ test("the four demo clients can complete their eligible actions", async () => {
     expect((await response.json()).recentActions[0]).toMatchObject(action);
   }
 });
+
+test("the complete cold room history includes the January 12°C emergency", () => {
+  const history = client.recentVisits.filter((v) => v.equipementId === equipementId);
+  expect(history.find((v) => v.id === "INT-IDF-2026-00216")).toMatchObject({
+    date: "2026-01-05",
+    priorite: "P1",
+    symptome: expect.stringContaining("12°"),
+    compteRendu: expect.stringContaining("condenseur"),
+  });
+  expect(history).toHaveLength(15);
+});

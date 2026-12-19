@@ -444,10 +444,11 @@ def main() -> None:
                 if prio == "P1":
                     hard_symp_p1 += 1
 
-        if dt and dt >= date(2026, 6, 1):
+        requested = parse_date(r["date_demande"]) or dt
+        if requested:
             recent_visits_by_client[cid].append({
                 "id": r["intervention_id"],
-                "date": dt.isoformat(),
+                "date": requested.isoformat(),
                 "type": t,
                 "priorite": prio,
                 "equipementId": eq_id,
@@ -494,10 +495,11 @@ def main() -> None:
                 lyon_dep_term += 1
                 if res == "resolu":
                     lyon_dep_resolu += 1
-        if dt and dt >= date(2026, 6, 1):
+        requested = parse_date(r["Date demande"]) or dt
+        if requested:
             recent_visits_by_client[cid].append({
                 "id": r["N° bon"].strip(),
-                "date": dt.isoformat(),
+                "date": requested.isoformat(),
                 "type": t,
                 "priorite": r["Prio"].strip(),
                 "equipementId": eq_id,
@@ -506,10 +508,9 @@ def main() -> None:
                 "compteRendu": r["Observations"].strip()[:180],
             })
 
-    # Keep only last 8 recent visits per client
+    # Sort the full history by report date before mobile filtering by machine.
     for cid in recent_visits_by_client:
         recent_visits_by_client[cid].sort(key=lambda x: x["date"], reverse=True)
-        recent_visits_by_client[cid] = recent_visits_by_client[cid][:8]
 
     # 7. Open & Overdue Invoices (Sage + EBP)
     open_invoices_by_client: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
