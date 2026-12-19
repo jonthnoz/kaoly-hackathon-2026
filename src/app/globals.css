@@ -78,3 +78,22 @@ a:hover > .fp-logo-idle .fp-logo-flake { animation: fp-spin 1.2s ease-in-out 1; 
 @keyframes fp-fade { from { opacity: 0; } to { opacity: 1; } }
 .fp-fade { animation: fp-fade 0.2s ease-out; }
 @media (prefers-reduced-motion: reduce) { .fp-incident, .fp-drawer, .fp-fade { animation: none !important; } }
+
+/* Mascotte « Glaçon » */
+@media (prefers-reduced-motion: no-preference) {
+  .fp-mascot-idle .fp-mascot-body, .fp-mascot-live .fp-mascot-body { animation: fp-m-float 3s ease-in-out infinite; }
+  .fp-mascot-eyes { animation: fp-m-blink 4s infinite; transform-origin: 60px 60px; }
+  .fp-mascot-dots circle { animation: fp-m-dot 1.2s ease-in-out infinite; }
+  .fp-mascot-dots circle:nth-child(2) { animation-delay: .2s; }
+  .fp-mascot-dots circle:nth-child(3) { animation-delay: .4s; }
+  .fp-mascot-waves { animation: fp-m-dot 1.2s ease-in-out infinite; }
+  .fp-mascot-done .fp-mascot-body { animation: fp-m-hop .9s ease-in-out infinite; }
+  .fp-mascot-star { animation: fp-spin 2.4s linear infinite; transform-box: fill-box; transform-origin: center; }
+  .fp-mascot-alert .fp-mascot-body { animation: fp-shake .5s ease-in-out infinite; }
+  .fp-mascot-antenna { animation: fp-spin 6s linear infinite; transform-box: fill-box; transform-origin: center; }
+}
+@keyframes fp-m-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+@keyframes fp-m-hop { 0%,100% { transform: translateY(0) } 40% { transform: translateY(-8px) } }
+@keyframes fp-m-blink { 0%,92%,100% { transform: scaleY(1) } 95% { transform: scaleY(.1) } }
+@keyframes fp-m-dot { 0%,100% { opacity: .35 } 50% { opacity: 1 } }
+.fp-mascot-body, .fp-mascot-eyes { transform-box: fill-box; transform-origin: center; }
