@@ -205,7 +205,7 @@ export default function Dashboard({ overview }: { overview: OverviewData }) {
       </header>
 
       {/* ===== Bandeau de compteurs ===== */}
-      <section aria-label="Compteurs en direct" className="grid flex-none grid-cols-2 gap-2 px-3 pt-3 md:grid-cols-5">
+      <section data-guide="kpis" aria-label="Compteurs en direct" className="grid flex-none grid-cols-2 gap-2 px-3 pt-3 md:grid-cols-5">
         <Stat label="Signalements ouverts" value={cases.length + live.length} />
         <Stat label="Urgences" value={urgentCount} tone={urgentCount ? "#C8372D" : undefined} />
         <Stat label="Techniciens en route" value={enRoute.length} tone={enRoute.length ? "#1F7A63" : undefined} />
@@ -215,7 +215,7 @@ export default function Dashboard({ overview }: { overview: OverviewData }) {
 
       <div className="grid min-h-0 flex-1 gap-3 p-3 xl:grid-cols-[minmax(0,1fr)_380px]">
         {/* ===== File des signalements (le cœur) ===== */}
-        <section className="flex min-h-0 flex-col overflow-hidden rounded-lg border bg-white shadow-[0_1px_2px_rgba(16,24,32,0.05)]" style={{ borderColor: D.line }}>
+        <section data-guide="queue" className="flex min-h-0 flex-col overflow-hidden rounded-lg border bg-white shadow-[0_1px_2px_rgba(16,24,32,0.05)]" style={{ borderColor: D.line }}>
           <header className="flex flex-none flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5" style={{ borderColor: D.line }}>
             <div>
               <h1 className="text-[15px] font-bold">{results ? `${results.totalMatched.toLocaleString("fr-FR")} client(s) trouvé(s)` : "File des signalements"}</h1>
@@ -238,6 +238,7 @@ export default function Dashboard({ overview }: { overview: OverviewData }) {
                 {queue.map((r, i) => (
                   <tr
                     key={r.key}
+                    data-guide={i === 0 ? "queue-row" : undefined}
                     onClick={() => setOpen(r.ref)}
                     className={`cursor-pointer align-top transition ${r.fresh ? "fp-new" : ""} ${open === r.ref ? "bg-[#E2F2EC]" : i % 2 ? "bg-[#FAFBFB] hover:bg-[#EEF5F2]" : "bg-white hover:bg-[#EEF5F2]"}`}
                   >
@@ -260,7 +261,7 @@ export default function Dashboard({ overview }: { overview: OverviewData }) {
         </section>
 
         {/* ===== Techniciens ===== */}
-        <section className="flex min-h-0 flex-col overflow-hidden rounded-lg border bg-white shadow-[0_1px_2px_rgba(16,24,32,0.05)]" style={{ borderColor: D.line }}>
+        <section data-guide="techs" className="flex min-h-0 flex-col overflow-hidden rounded-lg border bg-white shadow-[0_1px_2px_rgba(16,24,32,0.05)]" style={{ borderColor: D.line }}>
           <header className="flex flex-none items-center justify-between border-b px-4 py-2.5" style={{ borderColor: D.line }}>
             <h2 className="text-[15px] font-bold">Techniciens</h2>
             <span className="text-xs" style={{ color: D.muted }}>{enRoute.length} en route</span>

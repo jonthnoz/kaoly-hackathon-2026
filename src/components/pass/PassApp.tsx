@@ -101,7 +101,7 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
 
   return (
     <Shell>
-      <header className="bg-[#1F3A3D] px-5 pb-4 pt-5 text-white">
+      <header data-guide="pass-header" className="bg-[#1F3A3D] px-5 pb-4 pt-5 text-white">
         <div className="flex items-center gap-2 text-[13px] font-medium text-[#A9C7C0]"><Logo size={20} /> Froid-Pass · Brévane</div>
         <h1 className="font-display mt-1.5 text-2xl font-bold leading-tight">{displayName(client.name)}</h1>
         {tab !== "machines" && <div className="text-sm text-[#D5DEE7]">{client.address}, {client.city}</div>}
@@ -121,6 +121,7 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
           return (
             <button
               key={key}
+              data-guide={`tab-${key}`}
               onClick={() => selectTab(key)}
               aria-current={on ? "page" : undefined}
               className={`relative flex flex-col items-center justify-center gap-1 text-xs ${on ? "font-bold text-[#1F3A3D] before:absolute before:inset-x-6 before:top-0 before:h-[3px] before:rounded-b before:bg-[#62B39B]" : "font-medium text-[#5B6B78]"}`}

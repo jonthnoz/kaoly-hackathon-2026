@@ -58,7 +58,7 @@ export default function TripTracker({ clientRef, visit, onProblem, onStarted }: 
   }
 
   return (
-    <Card className="flex flex-col gap-3">
+    <Card data-guide="trip" className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <Kicker>Suivi en direct</Kicker>
         {enRoute && <span className="flex items-center gap-1.5 text-xs font-semibold text-[#146C3A]"><span className="h-2 w-2 animate-pulse rounded-full bg-[#146C3A]" />en direct</span>}
