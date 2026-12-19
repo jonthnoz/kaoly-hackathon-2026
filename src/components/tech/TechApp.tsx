@@ -173,8 +173,8 @@ export default function TechApp({ clientRef, planifId }: { clientRef: string; pl
         </ol>
 
         {step === "en_route" && (
-          <div className="flex flex-col gap-2.5 rounded-2xl bg-[#142231] p-4 text-white">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#B9C6D3]">
+          <div className="flex flex-col gap-2.5 rounded-2xl bg-[#1F3A3D] p-4 text-white">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#A9C7C0]">
               <Car size={16} aria-hidden="true" /> Mode conduite · ne touchez pas le téléphone
             </div>
             <div className="font-display text-4xl font-bold">{route.eta ? `${route.eta.minutes} min` : "En route"}</div>
@@ -182,8 +182,8 @@ export default function TechApp({ clientRef, planifId }: { clientRef: string; pl
               {displayName(client.name)}, {client.city}
               {route.eta ? ` · ${route.eta.distanceKm} km` : ""}
             </div>
-            <div className="text-[13px] text-[#B9C6D3]">L'arrivée est détectée toute seule à moins de 150 m.</div>
-            <div className={`flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] ${gps.state === "denied" ? "bg-[#5A2A10] text-[#FFD9C2]" : "bg-[#1E3245] text-[#D5DEE7]"}`}>
+            <div className="text-[13px] text-[#A9C7C0]">L'arrivée est détectée toute seule à moins de 150 m.</div>
+            <div className={`flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] ${gps.state === "denied" ? "bg-[#5A2A10] text-[#FFD9C2]" : "bg-[#2B4C4F] text-[#D5DEE7]"}`}>
               <LocateFixed size={16} aria-hidden="true" />
               {gps.state === "on" && `Position partagée avec le client (précision ${gps.accuracy} m)`}
               {gps.state === "waiting" && "Recherche du GPS… autorisez la localisation"}
@@ -232,17 +232,17 @@ export default function TechApp({ clientRef, planifId }: { clientRef: string; pl
 
 function Shell({ name, children }: { name?: string; children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-[#E4E8EC] md:flex md:flex-col md:items-center md:justify-center md:bg-[#DCE3EA] md:px-4 md:py-5">
+    <div className="min-h-dvh bg-[#F0F2F3] md:flex md:flex-col md:items-center md:justify-center md:bg-[#E3E8EA] md:px-4 md:py-5">
       <div className="mb-3 hidden w-full max-w-[640px] flex-col items-center gap-2 md:flex">
         <DemoTabs dark={false} />
         <span className="text-xs font-medium text-[#3E4C59]">Vue téléphone · Technicien</span>
       </div>
-      <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-[#F3F5F7] text-[#142231] shadow-sm md:h-[min(830px,calc(100dvh-72px))] md:min-h-0 md:w-[410px] md:max-w-[410px] md:overflow-hidden md:rounded-[40px] md:border-[10px] md:border-[#142231] md:shadow-2xl">
-        <div className="hidden h-5 flex-none items-center justify-center bg-[#142231] md:flex" aria-hidden="true">
-          <span className="h-1.5 w-20 rounded-full bg-[#2A3B4D]" />
+      <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-[#F3F5F7] text-[#142231] shadow-sm md:h-[min(830px,calc(100dvh-72px))] md:min-h-0 md:w-[410px] md:max-w-[410px] md:overflow-hidden md:rounded-[40px] md:border-[10px] md:border-[#16191C] md:shadow-2xl">
+        <div className="hidden h-5 flex-none items-center justify-center bg-[#16191C] md:flex" aria-hidden="true">
+          <span className="h-1.5 w-20 rounded-full bg-[#33383D]" />
         </div>
-        <header className="flex-none bg-[#142231] px-5 py-4 text-white">
-          <div className="flex items-center gap-2 text-xs text-[#B9C6D3]"><Logo size={18} /> Froid-Pass · Technicien</div>
+        <header className="flex-none bg-[#1F3A3D] px-5 py-4 text-white">
+          <div className="flex items-center gap-2 text-xs text-[#A9C7C0]"><Logo size={18} /> Froid-Pass · Technicien</div>
           <div className="font-display text-xl font-bold">{name ? `Bonjour ${name.split(" ")[0]}` : "Mission"}</div>
         </header>
         <main className="flex flex-1 flex-col gap-3.5 overflow-y-auto p-4">{children}</main>

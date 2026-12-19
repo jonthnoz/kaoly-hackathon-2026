@@ -51,8 +51,8 @@ export default function Fleet({ compact = false }: { compact?: boolean } = {}) {
   const live = items.filter((i) => stepOf(i) !== "done").length;
 
   return (
-    <section className="rounded-2xl border border-[#D9DFE5] bg-white p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+    <section className={compact ? "" : "rounded-2xl border border-[#D9DFE5] bg-white p-5"}>
+      <div className={`flex flex-wrap items-baseline justify-between gap-2 ${compact ? "hidden" : ""}`}>
         <h2 className="text-[17px] font-bold">Suivi des techniciens</h2>
         <span className="text-[13px] text-[#4A5866]">
           {live} mission{live > 1 ? "s" : ""} en cours · positions GPS partagées par les téléphones des techniciens

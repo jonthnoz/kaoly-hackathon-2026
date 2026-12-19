@@ -61,12 +61,12 @@ export function Pill({ tone, children }: { tone: Tone; children: ReactNode }) {
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   // Fond et bordure par défaut seulement si l'appelant n'en fournit pas (sinon conflit de classes Tailwind).
   const bg = /(^|\s)bg-/.test(className) ? "" : "bg-white";
-  const border = /(^|\s)border-(0|\[)/.test(className) ? "" : "border-[#D9DFE5]";
-  return <div className={`rounded-2xl border p-4 ${bg} ${border} ${className}`}>{children}</div>;
+  const border = /(^|\s)border-(0|\[)/.test(className) ? "" : "border-[#D6DBDE]";
+  return <div className={`rounded-xl border p-4 shadow-[0_1px_2px_rgba(16,24,32,0.05)] ${bg} ${border} ${className}`}>{children}</div>;
 }
 
 export function Kicker({ children }: { children: ReactNode }) {
-  return <div className="text-[13px] font-semibold uppercase tracking-wide text-[#4A5866]">{children}</div>;
+  return <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#5B6B78]">{children}</div>;
 }
 
 type BtnKind = "primary" | "success" | "warn" | "outline" | "ghost" | "light";

@@ -65,7 +65,7 @@ export default function TabMachines(props: Props) {
             </div>
             <div>
               <h2 className="font-display text-xl font-bold">{next.type}</h2>
-              <p className="text-sm text-[#4A5866]">{[next.localisation, next.marque, next.equipementId].filter(Boolean).join(" · ")}</p>
+              <p className="text-sm text-[#4A5866]">{[next.localisation, next.marque].filter(Boolean).join(" · ")}</p>
             </div>
             <Btn big onClick={() => open(next.equipementId)}>
               {rhythm === "weekly" ? "Faire mon relevé de la semaine" : "Faire mon relevé du jour"}
@@ -239,13 +239,13 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
   }
 
   const header = (
-    <div className="-mx-4 -mt-4 mb-1 flex flex-col gap-1 bg-[#142231] px-5 pb-4 pt-3 text-white">
-      <button onClick={back} className="flex min-h-11 items-center gap-1 self-start text-sm font-medium text-[#B9C6D3]">
+    <div className="-mx-4 -mt-4 mb-1 flex flex-col gap-1 bg-[#1F3A3D] px-5 pb-4 pt-3 text-white">
+      <button onClick={back} className="flex min-h-11 items-center gap-1 self-start text-sm font-medium text-[#A9C7C0]">
         <ChevronLeft size={18} aria-hidden="true" /> Mes machines
       </button>
       <h2 className="font-display text-2xl font-bold leading-tight">{m.type}</h2>
       <div className="text-sm text-[#D5DEE7]">
-        {[m.localisation, m.marque, m.equipementId].filter(Boolean).join(" · ")}
+        {[m.localisation, m.marque].filter(Boolean).join(" · ")}
       </div>
     </div>
   );
