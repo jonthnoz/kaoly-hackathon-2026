@@ -112,11 +112,11 @@ export default function Dispatch({ clientRef, refresh }: { clientRef: string; re
               {busy === "analyze" ? "Analyse en cours…" : "Analyser les rapports avec Claude"}
             </Btn>
           )}
-          <p>Habilitation individuelle à vérifier avant intervention.</p>
+          <p>Vérifier que le technicien a son attestation gaz avant le départ.</p>
           <Btn disabled={!!busy} onClick={() => run("assign")}>Confier à {tech.nom}</Btn>
           {error && <p role="alert">{error}</p>}
         </>
-      ) : <p>Aucun frigoriste libre. Replanifiez le rendez-vous avec le client.</p>}
+      ) : <p>Aucun technicien libre. Replanifiez le rendez-vous avec le client.</p>}
     </Card>
   );
 }

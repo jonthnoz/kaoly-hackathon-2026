@@ -8,7 +8,7 @@ const LINKS = [
   { href: "/equipe/techniciens", label: "Suivi techniciens" },
   { href: "/client", label: "Espace client" },
   { href: "/technicien", label: "Espace technicien" },
-  { href: "/stage", label: "Mode scène" },
+  { href: "/stage", label: "Présentation" },
 ];
 
 /** En-tête commun aux pages de l'équipe et aux points d'entrée. */
