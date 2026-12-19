@@ -7,10 +7,10 @@ import Counters from "./Counters";
 import { useSharedState } from "./useShared";
 
 const SPACES = [
-  { href: "/client", Icon: Smartphone, who: "Le restaurateur", title: "Espace client", text: "Relevé en 10 secondes avec photo analysée, suivi du technicien en direct, contrat et factures." },
+  { href: "/client", Icon: Smartphone, who: "Le restaurateur", title: "Espace client", text: "Photographiez l’afficheur, signalez du givre ou suivez votre dépannage." },
   { href: "/technicien", Icon: Truck, who: "Le technicien", title: "Espace technicien", text: "Fiche de départ en 4 lignes, message vocal, mode conduite, arrivée détectée toute seule." },
-  { href: "/equipe", Icon: Users, who: "L'agence", title: "Clients & signalements", text: "Les signalements arrivent, la bonne pièce et le bon frigoriste sont proposés, l'impact est chiffré." },
-  { href: "/equipe/techniciens", Icon: Map, who: "L'agence", title: "Suivi des techniciens", text: "Toutes les missions sur une carte : en route, sur place, terminé, et ce qu'en dit le client." },
+  { href: "/equipe", Icon: Users, who: "Le planificateur SAV", title: "Planning SAV", text: "Repérez une pièce en stock ou réaffectez une visite en conflit." },
+  { href: "/equipe/techniciens", Icon: Map, who: "Le responsable d’agence", title: "Suivi des techniciens", text: "Toutes les missions sur une carte : en route, sur place, terminé, et ce qu'en dit le client." },
 ];
 
 export default function Home({ overview }: { overview: OverviewData }) {
@@ -21,16 +21,14 @@ export default function Home({ overview }: { overview: OverviewData }) {
       <main className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-8 lg:px-8">
         <section className="flex flex-col gap-3">
           <h1 className="font-display max-w-[900px] text-3xl font-bold leading-tight lg:text-[40px]">
-            Le client devient le capteur : 10 secondes de relevé, et Brévane voit les pannes arriver.
+            Du relevé de température au départ du technicien.
           </h1>
           <p className="max-w-[760px] text-[15px] leading-relaxed text-[#3E4C59]">
-            Une panne s'annonce en moyenne 76 jours avant l'urgence, et personne ne capte le signal. Chaque restaurant doit déjà relever ses températures :
-            Froid-Pass transforme cette obligation en alerte, prépare le bon technicien avec la bonne pièce, et laisse le client suivre son arrivée.
+            Une chambre froide est montée à +12 °C en janvier. Aujourd’hui, elle affiche −18 °C mais du givre apparaît. Que peut faire Brévane dès maintenant ?
           </p>
-          <div className="flex flex-wrap gap-2 text-[13px]">
-            {["Sauvegarde judiciaire depuis le 14/10/2026", "+1 M€/an avant le 30/06/2027", "0 embauche, 0 licenciement", "Investissement < 10 k€"].map((t) => (
-              <span key={t} className="rounded-full bg-[#E6F0FA] px-3 py-1 font-medium text-[#08467F]">{t}</span>
-            ))}
+          <div className="flex flex-wrap items-center gap-4">
+            <a className="rounded-xl bg-[#0A58A8] px-5 py-3 font-semibold !text-white" href="/pass/CLI-14483?tab=machines&machine=EQ-156841">Essayer le relevé →</a>
+            <a href="/stage" className="font-semibold">Démo à plusieurs</a>
           </div>
         </section>
 

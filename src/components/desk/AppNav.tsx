@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useWeather } from "./useShared";
 
 const LINKS = [
-  { href: "/equipe", label: "Clients & signalements" },
+  { href: "/equipe", label: "Planning SAV" },
   { href: "/equipe/techniciens", label: "Suivi techniciens" },
   { href: "/client", label: "Espace client" },
   { href: "/technicien", label: "Espace technicien" },

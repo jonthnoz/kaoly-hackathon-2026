@@ -23,7 +23,7 @@ export default function ClientPicker({ heroes, total }: { heroes: OverviewData["
 
   const rows = res
     ? res.items.map((c) => ({ ref: c.clientRef, name: c.name, sub: `${c.city} · ${c.clientRef}`, href: `/pass/${encodeURIComponent(c.clientRef)}` }))
-    : heroes.map((h) => ({ ref: h.clientRef, name: h.name, sub: h.headline, href: `/pass/${encodeURIComponent(h.clientRef)}?tab=${h.defaultTab}` }));
+    : heroes.map((h) => ({ ref: h.clientRef, name: h.name, sub: h.headline, href: `/pass/${encodeURIComponent(h.clientRef)}?tab=${h.defaultTab}${h.heroNumber === 1 ? "&machine=EQ-156841" : ""}` }));
 
   return (
     <div className="min-h-dvh bg-[#F3F5F7] text-[#142231]">
