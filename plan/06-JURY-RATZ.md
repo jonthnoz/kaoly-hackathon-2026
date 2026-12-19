@@ -1,17 +1,6 @@
 # Ratz · conduite de démo et contre-interrogatoire
 
-## Trois minutes sur scène
-
-| Temps | Écran et geste | À dire |
-|---|---|---|
-| 0–20 s · A | Afficher /stage. Inviter à scanner le cas 1, puis ouvrir le thermomètre test. | « La dernière fois que cette chambre froide est montée à douze degrés, le restaurateur a appelé en urgence. Que pouvait faire Brévane plus tôt ? » |
-| 20–65 s · B | Photographier les chiffres. Montrer le champ et le signe, puis essayer une photo blanche. Saisir −18, ajouter Givre et signaler. Ouvrir l’historique au 05/01/2026. | « La température est normale, mais le restaurateur a vu du givre. Il peut prévenir son agence pendant son relevé. Une photo illisible laisse le champ vide. » |
-| 65–105 s · A | Dans /equipe sélectionner le cas 1 et montrer la fiche. Passer explicitement à l’épicerie du cas 2. Montrer les 13 pièces, préparer le retrait et écouter la fiche. | « Ici, une autre réparation attend déjà un ventilateur. Sur 43 visites bloquées, 31 ont une pièce disponible dans le réseau. C’est le planificateur qui organise le retrait. » |
-| 105–130 s · B | Sur /technicien accepter la mission de Maxime et indiquer la pièce récupérée. Montrer l’étape sur le téléphone de l’épicerie. | « Le client voit où en est sa visite. Il n’a pas à rappeler pour chaque étape. » |
-| 130–155 s · A | Cas 4, montrer les trois conflits, le rapport et Yasmine. | « Le planning filtre les disponibilités. L’historique départage les profils. Yasmine a traité cette micro-fuite. L’agence vérifie son habilitation avant le départ. » |
-| 155–180 s · B | Accueil, ouvrir Direction, faire varier le taux. | « Nous proposons un pilote à 490 € par mois. On mesure les revisites, les appels et les renouvellements. Le million est la cible de Brévane. Voici la part que nous pouvons chiffrer. » |
-
-Si le retrait est déjà demandé, montrer la fiche et avancer la mission. Ne jamais effacer les essais du jury. Pour une démonstration sans GPS, rester à l’étape de retrait.
+[Conducteur de trois minutes](07-PLAN-DEMO-ET-MODELE-ECONOMIQUE.md)
 
 ## Deux minutes de questions · 24 secondes chacune
 
@@ -19,9 +8,11 @@ Si le retrait est déjà demandé, montrer la fiche et avancer la mission. Ne ja
 
 **Quel est votre coût si le volume double ?** La lecture locale ne génère aucun appel payant. Sur l’hypothèse du README, 1 000 photos et 100 avis Sonnet valent environ 7 $, puis 14 $ à volume double. Ce sont des budgets, hors infrastructure. Relever les jetons facturés et le taux de reprise manuelle pendant le pilote. Sans clé, montrer le classement local et son rapport.
 
-**Pourquoi payer 286 € par mois ?** C’est une option de remplacement, distincte du prix logiciel. Le surcoût estimé est de 812 € par an. Comparer ce montant aux pertes réelles liées aux arrêts. Si elles ne le justifient pas, conserver la machine. Le partenaire financier reste à contractualiser.
+**Quand recommander la location ?** Sur la vitrine, le gain potentiel est de 253 €/an. L’agence vérifie énergie, contrat, impayés et financement. Pour la chambre du restaurant, elle privilégie l’entretien.
 
-**Combien du million avez-vous démontré ?** Aucun gain annuel réalisé. À 20 % du chiffre d’affaires échu reconquis, le modèle donne 39 814 € de marge annuelle avant abonnement. Les 76 jours sont une médiane conditionnelle sur 472 séquences suivies d’une urgence. Ni les signaux sans panne ni la causalité ne sont mesurés par ce chiffre.
+**Combien du million ?** Environ 150 k€/an projetés dans le scénario central. La majorité vient de la maintenance. Le paiement simulé de 180,73 € illustre séparément la trésorerie.
+
+**Qui pourra assurer les visites ?** Les créneaux potentiellement libérés ne suffisent pas à eux seuls. Le chef d’agence commence sur 20 sites et vérifie la charge des tournées avant d’étendre l’offre.
 
 **Qui fera le relevé pendant le service ?** La personne qui relève déjà les températures. Tester sur 20 sites d’une agence pendant 30 jours. Comparer à des sites similaires conservant le processus actuel, puis suivre les pannes à 180 jours. Mesurer temps médian, taux de relevés terminés, reprises manuelles, appels et revisites par 100 interventions.
 

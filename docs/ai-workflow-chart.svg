@@ -38,14 +38,14 @@
   <g transform="translate(480 197)">
     <rect width="475" height="124" rx="15" fill="white" stroke="#cfdee3"/>
     <text class="h" x="20" y="37">A   /   Données et API</text>
-    <text class="b" x="20" y="70">Codex + pstack · tests sur cas réels</text>
-    <text class="b" x="20" y="97">Python unifie les SIRET et les historiques.</text>
+    <text class="b" x="20" y="70">Codex + pstack · tests sur les exports</text>
+    <text class="b" x="20" y="97">Python relie machines, visites et factures.</text>
   </g>
   <g transform="translate(480 342)">
     <rect width="475" height="124" rx="15" fill="white" stroke="#cfdee3"/>
     <text class="h" x="20" y="37">B   /   Mobile et écran équipe</text>
     <text class="b" x="20" y="70">Next.js · contrats TypeScript partagés</text>
-    <text class="b" x="20" y="97">Photo → OCR → validation du relevé.</text>
+    <text class="b" x="20" y="97">Photo → chiffres → confirmation client.</text>
   </g>
   <g transform="translate(1045 218)">
     <rect width="341" height="220" rx="15" fill="white" stroke="#cfdee3"/>
