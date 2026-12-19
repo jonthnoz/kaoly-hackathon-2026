@@ -19,6 +19,7 @@ function emptyState(storage: "upstash-redis" | "memory-fallback"): SharedStateRe
     counters: emptyCounters(),
     recentActions: [],
     confirmedVisits: {},
+    reassignedVisits: {},
     haccpLog: [],
     latestTechBrief: null,
     fgasChargePatches: {},
@@ -88,6 +89,12 @@ export async function appendSharedAction(
     confirmedVisits[action.planifId] = action.timestamp;
   }
 
+  const reassignedVisits = { ...current.reassignedVisits };
+  if (action.type === "fix_fgas_violation" && action.planifId && action.replacementId) {
+    if (reassignedVisits[action.planifId]) return current;
+    reassignedVisits[action.planifId] = action.replacementId;
+  }
+
   let haccpLog = current.haccpLog;
   if (action.type === "haccp_ok" || action.type === "haccp_signal_faible") {
     const { id, timestamp, clientRef, type, equipementId, temperatureC, symptomText } = action;
@@ -112,6 +119,7 @@ export async function appendSharedAction(
   const nextState: SharedStateResponse = {
     storage: current.storage,
     confirmedVisits,
+    reassignedVisits,
     haccpLog,
     counters: nextCounters,
     recentActions: [action, ...current.recentActions].slice(0, 40),

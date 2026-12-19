@@ -16,6 +16,17 @@ Le jeu de données est synthétique. Les compteurs simulent l’impact des actio
 
 ![Schéma du travail en binôme et du diagnostic en direct](docs/ai-workflow-chart.svg)
 
+### Pourquoi proposer Yasmine pour la visite de 10 h ?
+
+Dans le [cas de l’hôtel](https://kaoly-hackathon-2026.vercel.app/pass/CLI-20232?tab=visite), le technicien cuisine E072 est attendu sur trois sites le 1ᵉʳ décembre au même créneau. La chambre froide a déjà fait l’objet d’un signalement de micro-fuite. Le client peut consulter les comptes rendus avant de confirmer la réaffectation.
+
+1. **Disponibilité.** Le traitement Python croise les salariés, le planning RH et les visites. Il exclut les absences, les créneaux occupés et les autres métiers ou agences. Le métier sert de filtre. L’habilitation individuelle reste à vérifier.
+2. **Historique.** Parmi les 21 profils disponibles, le traitement retient trois personnes en comparant leurs interventions résolues sur la même machine, puis sur des équipements similaires. Il départage les cas équivalents par la date de passage. La proposition locale est Yasmine Julien, qui a traité une micro-fuite sur ce raccord le 20 août 2026 (rapport INT-IDF-2026-12498).
+3. **Lecture assistée, sur demande.** Avec `ANTHROPIC_API_KEY` côté serveur, Claude Sonnet 5.5 reçoit jusqu’à trois profils numérotés sans leurs noms, leur charge du jour et les trois derniers comptes rendus de la machine. Il compare les candidats et relève un indice à vérifier. Le serveur vérifie que le profil figure dans la liste et que la citation existe mot pour mot dans le rapport. Cette vérification ne garantit pas l’interprétation du modèle.
+4. **Décision humaine.** Le client valide la proposition. Redis partage le changement avec les autres appareils. Si personne n’est disponible, comme [à Lyon le 5 décembre](https://kaoly-hackathon-2026.vercel.app/pass/411LY1842?tab=visite), la fiche invite à replanifier.
+
+Nous avons comparé Haiku et Sonnet avec Claude Code sur un cas fictif indépendant. Sonnet a respecté la priorité donnée à une intervention récente et retrouvé la citation exacte. Ce test ponctuel a guidé le choix du modèle. Les tests du dépôt simulent la réponse de l’API et vérifient le fonctionnement sans clé.
+
 <details>
 <summary>Du CSV au message vocal · flux technique</summary>
 
@@ -32,6 +43,15 @@ flowchart LR
   F --> I
   G --> J[Upstash Redis]
   J --> K[Vue équipe et lecture vocale française]
+  L[Présences et visites] --> M[Frigoristes disponibles]
+  C --> N[Cas similaires]
+  M --> N
+  N --> O[Proposition locale]
+  N -. Sur demande .-> P[Sonnet et citation du rapport]
+  P --> Q[Contrôle du profil et de la citation]
+  Q --> R[Confirmation humaine]
+  O --> R
+  R --> J
 ```
 
 Codex a servi à confronter le scénario aux exports, puis à corriger le traitement des données. Le [test de la panne à 12 °C](scripts/api.test.mjs) a révélé deux filtres qui masquaient le signalement. Le traitement conserve désormais tout l’historique, trié par date de demande.

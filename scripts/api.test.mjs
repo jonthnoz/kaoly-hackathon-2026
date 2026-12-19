@@ -5,7 +5,7 @@ import { GET as state, POST as act } from "../src/app/api/state/route";
 import { getClientDetail, getClientsIndex, getOverview } from "../src/lib/data";
 
 // Keep test actions in memory and exercise the offline diagnosis.
-for (const key of ["GEMINI_API_KEY", "UPSTASH_REDIS_REST_URL", "KV_REST_API_URL"]) {
+for (const key of ["ANTHROPIC_API_KEY", "GEMINI_API_KEY", "UPSTASH_REDIS_REST_URL", "KV_REST_API_URL"]) {
   delete process.env[key];
 }
 
@@ -182,5 +182,59 @@ test("an urgent HACCP report does not count as a prevented breakdown on stage", 
     expect(result.recentActions[0].p1Prevented).toBe(0);
     expect(result.recentActions[0].label).toContain("Urgence");
     expect(result.recentActions[0].recurringResultEurYr).toBe(0);
+  }
+});
+
+test("the replacement is on duty, free and shared across phones", async () => {
+  const { GET: pass } = await import("../src/app/api/pass/[clientRef]/route");
+  const clientRef = "CLI-20232";
+  const planifId = "PLAN-2026-0030";
+  const visit = getClientDetail(clientRef).liveVisits.find((v) => v.planifId === planifId);
+  const tech = visit.candidates[0];
+  expect(tech).toMatchObject({ matricule: "E051", caseId: "INT-IDF-2026-12498" });
+  expect(tech.reason).toContain("20/08/2026");
+  const rota = await Bun.file("data/rh/planning_techniciens.csv").text();
+  expect(rota).toContain(`${visit.datePrevue},${tech.matricule},travail,`);
+  const jobs = await Bun.file("data/interventions/interventions_planifiees.csv").text();
+  expect(jobs.split("\n").some((line) => line.includes(`,${visit.datePrevue},${visit.creneauPrevu},`) &&
+    line.includes(`,${tech.matricule},`))).toBe(false);
+  const action = { type: "fix_fgas_violation", clientRef, planifId };
+  const confirmation = await (await post(act, action)).json();
+  const result = await (await pass(null, { params: Promise.resolve({ clientRef }) })).json();
+  expect(result.liveVisits[0].technicienNom).toBe(tech.nom);
+  expect(result.liveVisits[0].isDoubleBooked).toBe(false);
+  expect((await (await post(act, action)).json()).counters).toEqual(confirmation.counters);
+});
+
+test("no reassignment is offered when the only on-duty specialist is booked", async () => {
+  const response = await post(act, {
+    type: "fix_fgas_violation", clientRef: "411LY1842", planifId: "PLAN-2026-0177",
+  });
+  expect(response.status).toBe(409);
+});
+
+test("Claude can only suggest an available candidate with a verbatim report excerpt", async () => {
+  const { POST: dispatch } = await import("../src/app/api/dispatch/route");
+  const input = { clientRef: "CLI-20232", planifId: "PLAN-2026-0030" };
+  expect((await post(dispatch, input)).status).toBe(503);
+  const originalFetch = globalThis.fetch;
+  try {
+    process.env.ANTHROPIC_API_KEY = "test";
+    const answer = { choix: 2, motif: "Connaît cette machine.", source: 2, extrait: "micro-fuite sur raccord flare" };
+    globalThis.fetch = async (_, options) => {
+      expect(options.body).not.toContain("Yasmine");
+      return Response.json({ content: [{ type: "text", text: JSON.stringify(answer) }] });
+    };
+    const result = await (await post(dispatch, input)).json();
+    expect(result.candidate.matricule).toBe("E070");
+    expect(result.source).toBe("INT-IDF-2026-12498");
+    answer.choix = 99;
+    expect((await post(dispatch, input)).status).toBe(503);
+    answer.choix = 1;
+    answer.extrait = "pièce inventée";
+    expect((await post(dispatch, input)).status).toBe(503);
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete process.env.ANTHROPIC_API_KEY;
   }
 });
