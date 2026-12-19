@@ -131,7 +131,7 @@ function VisitCard({
           <p className="text-sm leading-relaxed">
             {v.replacement
               ? "Votre agence vérifie la disponibilité d’un spécialiste. Vous pourrez confirmer le créneau ici."
-              : "Aucun technicien disponible sur ce créneau. L’agence vous rappelle pour une autre date."}
+              : "Aucun technicien disponible sur ce créneau. Contactez l’agence pour choisir une autre date."}
           </p>
         </Card>
       )}

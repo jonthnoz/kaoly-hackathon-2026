@@ -43,7 +43,7 @@ export default function Counters({
         <div className="mt-1.5 text-[13px] text-[#4A5866]">Contrats renouvelés · objectif global +{fmt(targets.recurringResultTargetEurYr)} € / an avant le 30/06/2027</div>
       </div>
       <div className="rounded-2xl border border-[#D9DFE5] bg-white p-5">
-        <div className="text-[13px] font-semibold text-[#4A5866]">3 · Économies (estimées)</div>
+        <div className="text-[13px] font-semibold text-[#4A5866]">3 · Économies ponctuelles (estimées)</div>
         <div className={`font-display mt-1 font-bold tabular-nums ${num}`}>
           <Num n={c.oneTimeSavingsEur} />
         </div>

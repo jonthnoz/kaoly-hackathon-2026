@@ -239,7 +239,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
       </button>
       <h2 className="font-display text-2xl font-bold leading-tight">{m.type}</h2>
       <div className="text-sm text-[#D5DEE7]">
-        {[m.marque, m.dateMiseEnService && `installée en ${m.dateMiseEnService.slice(0, 4)}`, m.localisation].filter(Boolean).join(" · ")}
+        {[m.marque, m.dateMiseEnService && `installée en ${m.dateMiseEnService.slice(0, 4)}`, m.localisation, m.equipementId].filter(Boolean).join(" · ")}
       </div>
     </div>
   );
@@ -443,7 +443,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
             {m.prochainControleDue && (<><span className="text-[#4A5866]">Prochain contrôle</span><span>{shortDate(m.prochainControleDue)}</span></>)}
           </div>
           {m.r404aVirginRechargeBanned && (
-            <div className="text-[13px] font-semibold text-[#9A3A08]">Ce gaz ne peut plus être rechargé : à terme, il faudra remplacer la machine.</div>
+            <div className="text-[13px] font-semibold text-[#9A3A08]">Avant une recharge, demandez au technicien de vérifier les options pour ce gaz.</div>
           )}
           {!m.chargeKg && !done[`charge:${m.equipementId}`] && (
             <form

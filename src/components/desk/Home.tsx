@@ -38,8 +38,8 @@ export default function Home({ overview }: { overview: OverviewData }) {
 
         <section aria-label="Comment ça marche" className="grid gap-3 rounded-2xl bg-[#142231] p-5 text-white sm:grid-cols-4">
           {[
-            ["1", "Le restaurant", "photographie l’afficheur de son frigo : 10 secondes."],
-            ["2", "L’agence", "voit le souci tout de suite, avec la bonne pièce et le bon technicien."],
+            ["1", "Le restaurant", "photographie l’afficheur et confirme la température."],
+            ["2", "L’agence", "reçoit le signalement et prépare le départ."],
             ["3", "Le technicien", "reçoit une fiche courte et un message vocal, puis part."],
             ["4", "Le client", "suit son arrivée en direct et confirme que tout marche."],
           ].map(([n, who, what]) => (
