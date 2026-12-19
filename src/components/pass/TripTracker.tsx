@@ -58,7 +58,7 @@ export default function TripTracker({ clientRef, visit, onProblem, onStarted }: 
   }
 
   return (
-    <Card className="flex flex-col gap-3">
+    <Card data-guide="trip" className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <Kicker>Suivi en direct</Kicker>
         {enRoute && <span className="flex items-center gap-1.5 text-xs font-semibold text-[#146C3A]"><span className="h-2 w-2 animate-pulse rounded-full bg-[#146C3A]" />en direct</span>}
@@ -102,7 +102,7 @@ export default function TripTracker({ clientRef, visit, onProblem, onStarted }: 
       )}
 
       {steps.done && (
-        <div className="flex flex-col gap-2.5 border-t border-[#E7EBEF] pt-3">
+        <div data-guide="trip-confirm" className="flex flex-col gap-2.5 border-t border-[#E7EBEF] pt-3">
           {trip?.report && <p className="rounded-xl bg-[#F3F5F7] p-3 text-sm leading-relaxed">« {trip.report} » — {name}</p>}
           {clientOk === null ? (
             <>

@@ -170,7 +170,7 @@ export default function TechApp({ clientRef, planifId }: { clientRef: string; pl
   return (
     <Shell name={techName} footer={footer}>
       {/* Où en est la mission */}
-      <Card className="flex flex-col gap-2.5">
+      <Card data-guide="tech-progress" className="flex flex-col gap-2.5">
         <div className="flex items-baseline justify-between gap-2">
           <div className="font-display text-xl font-bold">{headline}</div>
           <div className="text-xs font-semibold text-[#5B6B78]">{doneCount}/{flow.length}</div>
@@ -193,7 +193,7 @@ export default function TechApp({ clientRef, planifId }: { clientRef: string; pl
       </Card>
 
       {step === "en_route" ? (
-        <div className="flex flex-col gap-2.5 rounded-xl bg-[#1F3A3D] p-4 text-white">
+        <div data-guide="tech-drive" className="flex flex-col gap-2.5 rounded-xl bg-[#1F3A3D] p-4 text-white">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#A9C7C0]">
             <Car size={16} aria-hidden="true" /> Mode conduite · ne touchez pas le téléphone
           </div>
@@ -215,7 +215,7 @@ export default function TechApp({ clientRef, planifId }: { clientRef: string; pl
           </a>
         </div>
       ) : (
-        <Card className="flex flex-col gap-3">
+        <Card data-guide="tech-brief" className="flex flex-col gap-3">
           <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#5B6B78]">Votre fiche de départ</div>
           <BriefCard brief={brief} />
         </Card>
@@ -254,12 +254,12 @@ function Shell({ name, children, footer }: { name?: string; children: React.Reac
         <div className="hidden h-5 flex-none items-center justify-center bg-[#16191C] md:flex" aria-hidden="true">
           <span className="h-1.5 w-20 rounded-full bg-[#33383D]" />
         </div>
-        <header className="flex-none bg-[#1F3A3D] px-5 py-4 text-white">
+        <header data-guide="tech-header" className="flex-none bg-[#1F3A3D] px-5 py-4 text-white">
           <div className="flex items-center gap-2 text-xs text-[#A9C7C0]"><Logo size={18} /> Froid-Pass · Technicien</div>
           <div className="font-display text-xl font-bold">{name ? `Bonjour ${name.split(" ")[0]}` : "Mission"}</div>
         </header>
         <main className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">{children}</main>
-        {footer && <div className="sticky bottom-0 flex-none border-t border-[#D6DBDE] bg-white p-3 pb-[max(12px,env(safe-area-inset-bottom))]">{footer}</div>}
+        {footer && <div data-guide="tech-action" className="sticky bottom-0 flex-none border-t border-[#D6DBDE] bg-white p-3 pb-[max(12px,env(safe-area-inset-bottom))]">{footer}</div>}
       </div>
     </div>
   );

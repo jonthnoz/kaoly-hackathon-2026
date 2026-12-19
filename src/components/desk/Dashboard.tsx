@@ -2,12 +2,13 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bell, ChevronRight, Landmark, RotateCcw, Search, Smartphone, Truck, X } from "lucide-react";
+import { Bell, ChevronRight, CirclePlay, Landmark, RotateCcw, Search, Smartphone, Truck, X } from "lucide-react";
 import type { ClientPassDetail, ClientsSearchResponse, FleetItem, MachineItem, OverviewData, TripResponse } from "@/lib/types";
 import { dayLabel, displayName, eur0, plainHeadline, slotLabel } from "@/components/pass/ui";
 import BriefCard from "@/components/pass/BriefCard";
 import Logo from "@/components/Logo";
 import DemoTabs from "@/components/nav/DemoTabs";
+import { START_EVENT } from "@/components/guide/Guide";
 import { useCountUp } from "@/components/pass/useCountUp";
 import Dispatch from "./Dispatch";
 import DirectionPanel from "./DirectionPanel";
@@ -206,7 +207,13 @@ export default function Dashboard({ overview, pool }: { overview: OverviewData; 
           />
         </label>
         <DemoTabs dark={false} />
-        <button onClick={() => setDirection(true)} className="flex h-9 items-center gap-1.5 rounded-md border bg-white px-3 text-[13px] font-semibold text-[#1D2B36] hover:border-[#1F7A63]" style={{ borderColor: D.line }}>
+        <button
+          onClick={() => window.dispatchEvent(new CustomEvent(START_EVENT, { detail: 0 }))}
+          className="flex h-9 items-center gap-1.5 rounded-md bg-[#1F7A63] px-3 text-[13px] font-semibold text-white hover:bg-[#165A49]"
+        >
+          <CirclePlay size={15} aria-hidden="true" /> Visite guidée
+        </button>
+        <button data-guide="direction" onClick={() => setDirection(true)} className="flex h-9 items-center gap-1.5 rounded-md border bg-white px-3 text-[13px] font-semibold text-[#1D2B36] hover:border-[#1F7A63]" style={{ borderColor: D.line }}>
           <Landmark size={15} aria-hidden="true" /> Direction
         </button>
         <div className="ml-auto flex items-center gap-3" style={{ color: D.muted }}>
@@ -220,7 +227,7 @@ export default function Dashboard({ overview, pool }: { overview: OverviewData; 
       </header>
 
       {/* ===== Bandeau de compteurs ===== */}
-      <section aria-label="Compteurs en direct" className="grid flex-none grid-cols-2 gap-2 px-3 pt-3 md:grid-cols-5">
+      <section data-guide="kpis" aria-label="Compteurs en direct" className="grid flex-none grid-cols-2 gap-2 px-3 pt-3 md:grid-cols-5">
         <Stat label="Signalements ouverts" value={cases.length + live.filter((l) => l.state === "nouveau").length} />
         <Stat label="Urgences" value={urgentCount} tone={urgentCount ? "#C8372D" : undefined} />
         <Stat label="Techniciens en route" value={enRoute.length} tone={enRoute.length ? "#1F7A63" : undefined} />
@@ -230,7 +237,7 @@ export default function Dashboard({ overview, pool }: { overview: OverviewData; 
 
       <div className="grid min-h-0 flex-1 gap-3 p-3 xl:grid-cols-[minmax(0,1fr)_380px]">
         {/* ===== File des signalements (le cœur) ===== */}
-        <section className="flex min-h-0 flex-col overflow-hidden rounded-lg border bg-white shadow-[0_1px_2px_rgba(16,24,32,0.05)]" style={{ borderColor: D.line }}>
+        <section data-guide="queue" className="flex min-h-0 flex-col overflow-hidden rounded-lg border bg-white shadow-[0_1px_2px_rgba(16,24,32,0.05)]" style={{ borderColor: D.line }}>
           <header className="flex flex-none flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5" style={{ borderColor: D.line }}>
             <div>
               <h1 className="text-[15px] font-bold">{results ? `${results.totalMatched.toLocaleString("fr-FR")} client(s) trouvé(s)` : "File des signalements"}</h1>
@@ -253,6 +260,8 @@ export default function Dashboard({ overview, pool }: { overview: OverviewData; 
                 {queue.map((r, i) => (
                   <tr
                     key={r.key}
+                    data-guide={i === 0 ? "queue-row" : undefined}
+                    data-ref={r.ref}
                     onClick={() => setOpen(r.ref)}
                     className={`cursor-pointer align-top transition ${r.fresh ? "fp-new" : ""} ${open === r.ref ? "bg-[#E2F2EC]" : i % 2 ? "bg-[#FAFBFB] hover:bg-[#EEF5F2]" : "bg-white hover:bg-[#EEF5F2]"}`}
                   >
@@ -275,7 +284,7 @@ export default function Dashboard({ overview, pool }: { overview: OverviewData; 
         </section>
 
         {/* ===== Techniciens ===== */}
-        <section className="flex min-h-0 flex-col overflow-hidden rounded-lg border bg-white shadow-[0_1px_2px_rgba(16,24,32,0.05)]" style={{ borderColor: D.line }}>
+        <section data-guide="techs" className="flex min-h-0 flex-col overflow-hidden rounded-lg border bg-white shadow-[0_1px_2px_rgba(16,24,32,0.05)]" style={{ borderColor: D.line }}>
           <header className="flex flex-none items-center justify-between border-b px-4 py-2.5" style={{ borderColor: D.line }}>
             <h2 className="text-[15px] font-bold">Techniciens</h2>
             <span className="text-xs" style={{ color: D.muted }}>{enRoute.length} en route</span>
@@ -363,7 +372,7 @@ function Drawer({ clientRef, onClose, actionsCount, actions, refresh }: { client
   return (
     <div className="fixed inset-0 z-[1000] flex justify-end">
       <button aria-label="Fermer le dossier" onClick={onClose} className="fp-fade absolute inset-0 bg-[rgba(5,12,13,.55)]" />
-      <aside role="dialog" aria-modal="true" aria-label="Dossier client" className="fp-drawer relative flex h-full w-full max-w-[620px] flex-col bg-white shadow-2xl" style={{ color: L.text }}>
+      <aside data-guide="drawer" role="dialog" aria-modal="true" aria-label="Dossier client" className="fp-drawer relative flex h-full w-full max-w-[620px] flex-col bg-white shadow-2xl" style={{ color: L.text }}>
         {!detail ? (
           <p className="p-6" style={{ color: L.muted }}>Chargement du dossier…</p>
         ) : (
@@ -393,7 +402,7 @@ function Drawer({ clientRef, onClose, actionsCount, actions, refresh }: { client
             </header>
 
             <div className="min-h-0 flex-1 overflow-y-auto">
-              <div className="border-b px-5 py-4" style={{ borderColor: L.line }}>
+              <div data-guide="action" className="border-b px-5 py-4" style={{ borderColor: L.line }}>
                 <div className="mb-2 text-[11px] font-bold uppercase tracking-wide" style={{ color: L.muted }}>Action recommandée</div>
                 <Dispatch key={clientRef} clientRef={clientRef} refresh={refresh} />
               </div>

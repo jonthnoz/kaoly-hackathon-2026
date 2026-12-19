@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PassApp, { type TabKey } from "@/components/pass/PassApp";
+import Guide from "@/components/guide/Guide";
 
 export const metadata: Metadata = {
   title: "Froid-Pass — ma fiche",
@@ -17,5 +18,10 @@ export default async function PassPage({
   const { clientRef } = await params;
   const { tab } = await searchParams;
   const initialTab = TABS.includes(tab as TabKey) ? (tab as TabKey) : undefined;
-  return <PassApp clientRef={decodeURIComponent(clientRef)} initialTab={initialTab} />;
+  return (
+    <>
+      <PassApp clientRef={decodeURIComponent(clientRef)} initialTab={initialTab} />
+      <Guide />
+    </>
+  );
 }

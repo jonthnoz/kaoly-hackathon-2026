@@ -16,7 +16,7 @@ const TABS = [
 export default function DemoTabs({ dark = true }: { dark?: boolean }) {
   const path = usePathname() || "/";
   return (
-    <nav aria-label="Écrans de la démo" className={`flex gap-1 rounded-xl p-1 ${dark ? "bg-white/10" : "bg-[#E7EBEF]"}`}>
+    <nav data-guide="tabs" aria-label="Écrans de la démo" className={`flex gap-1 rounded-xl p-1 ${dark ? "bg-white/10" : "bg-[#E7EBEF]"}`}>
       {TABS.map(({ href, match, label, Icon }) => {
         const active = match.some((m) => (m === "/" ? path === "/" : path.startsWith(m)));
         return (
