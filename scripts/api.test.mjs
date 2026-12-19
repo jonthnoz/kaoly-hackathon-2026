@@ -1,4 +1,4 @@
-import { parseReading } from "../src/components/pass/reading";
+import { displayTemperature, parseReading } from "../src/components/pass/reading";
 import { beforeEach, expect, test } from "bun:test";
 import { NextRequest } from "next/server";
 import { POST as diagnose } from "../src/app/api/diagnose/route";
@@ -271,4 +271,12 @@ test("requests are not sales and repeat pickups are counted once", async () => {
   const next = await (await post(act, pickup)).json();
   expect(next.counters.oneTimeSavingsEur).toBe(95);
   expect(next.processed["unlock_stock_part:" + pickup.planifId]).toBe(true);
+});
+
+test("a cropped display can be read independently of machine visibility", () => {
+  const crop = { available: true, usable: false, temperatureC: -18.5, confidence: "moyenne" };
+  expect(displayTemperature(crop)).toBe(-18.5);
+  expect(displayTemperature({ ...crop, temperatureC: null, confidence: "haute" })).toBeNull();
+  expect(displayTemperature({ ...crop, confidence: "faible" })).toBeNull();
+  expect(displayTemperature({ ...crop, available: false })).toBeNull();
 });

@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
     additionalProperties: false,
     required: ["usable", "symptoms", "temperatureC", "summary", "confidence"],
     properties: {
-      usable: { type: "boolean", description: "false si la photo est floue, trop sombre ou ne montre pas la machine" },
+      usable: { type: "boolean", description: "Vrai si la température est lisible ou si un symptôme est visible. Un gros plan des chiffres suffit." },
       symptoms: { type: "array", items: { type: "string", enum: allowed } },
       temperatureC: { type: ["number", "null"], description: "Température lue sur l'afficheur ou le thermomètre, sinon null" },
       summary: { type: "string", description: "Une phrase courte en français, adressée au restaurateur" },
@@ -76,7 +76,8 @@ export async function POST(req: NextRequest) {
     `Tu aides un restaurateur à faire le relevé de sa machine : ${machine.type} ${machine.marque} ${machine.ageYears ? `, ${Math.floor(machine.ageYears)} ans` : ""}.`,
     `Regarde la photo et coche uniquement les symptômes réellement visibles parmi : ${allowed.map((s) => `« ${s} »`).join(", ")}.`,
     "Si rien d'anormal n'est visible, renvoie une liste vide. N'invente pas de symptôme invisible sur une photo (un bruit, par exemple).",
-    "Si un afficheur ou un thermomètre est lisible, recopie la température exacte (nombre, négatif si signe moins) ; sinon null.",
+    "Lis en priorité la température. Un nombre isolé en gros plan sur un écran de démonstration suffit, même sans unité ni machine visible. Préserve signe et décimales. Si plusieurs valeurs, unité Fahrenheit, texte non pertinent, image vide ou chiffres ambigus, renvoie null. Ne déduis jamais la valeur attendue.",
+    "La confiance concerne la lecture des chiffres quand ils sont présents. Ne demande pas de montrer le reste de la machine.",
     "summary : une phrase simple, sans jargon, qui dit ce que tu vois (ex. « Je vois une couche de givre sur l'évaporateur. »).",
   ].join("\n");
 
