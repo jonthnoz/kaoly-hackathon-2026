@@ -6,10 +6,13 @@
   --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
 }
 
-body {
-  -webkit-tap-highlight-color: transparent;
-}
+@layer base {
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
 
-a {
-  color: #0a58a8;
+  /* En couche « base » pour que les classes text-* des composants restent prioritaires. */
+  a {
+    color: #0a58a8;
+  }
 }
