@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { Car, CheckCircle2, MapPin, Wrench } from "lucide-react";
 import type { LiveVisitItem, TripResponse, TripStep } from "@/lib/types";
 import { getTrip, postTrip } from "@/components/tech/trip";
-import { Btn, Card, DoneNote, Kicker, firstName } from "./ui";
+import { Btn, Card, DoneNote, Kicker, dayLabel, firstName, slotLabel } from "./ui";
 import TripMap from "./TripMap";
 
 const LABELS: Record<TripStep, string> = {
   accepted: "Mission acceptée",
+  part_ready: "Pièce récupérée",
   en_route: "En route vers chez vous",
   on_site: "Sur place",
   done: "Réparé",
@@ -38,12 +39,14 @@ export default function TripTracker({ clientRef, visit, onProblem }: { clientRef
   const enRoute = !!steps.en_route && !steps.on_site;
   const clientOk = answer ?? trip?.clientOk ?? null;
 
-  let headline = `${name} n'est pas encore parti`;
+  const hasPart = !!(visit.pieceLibelle || visit.pieceAttendue);
+  let headline = `Prévu ${dayLabel(visit.datePrevue)}, ${slotLabel(visit.creneauPrevu)}`;
   let Icon = Car;
   if (steps.done) [headline, Icon] = [`${name} a terminé la réparation`, CheckCircle2];
   else if (steps.on_site) [headline, Icon] = [`${name} est chez vous`, Wrench];
   else if (enRoute) [headline, Icon] = [data?.eta ? `${name} arrive dans ${data.eta.minutes} min` : `${name} est en route`, Car];
-  else if (steps.accepted) headline = `${name} a accepté, il part bientôt`;
+  else if (steps.part_ready) headline = `${name} a récupéré la pièce, il part bientôt`;
+  else if (steps.accepted) headline = hasPart ? `${name} a accepté et récupère la pièce` : `${name} a accepté, il part bientôt`;
 
   async function reply(ok: boolean) {
     setAnswer(ok);
@@ -71,7 +74,7 @@ export default function TripTracker({ clientRef, visit, onProblem }: { clientRef
       {enRoute && trip?.position && data?.destination && <TripMap tech={trip.position} home={data.destination} />}
 
       <ol className="flex flex-col gap-2">
-        {(Object.keys(LABELS) as TripStep[]).map((s) => (
+        {(Object.keys(LABELS) as TripStep[]).filter((s) => s !== "part_ready" || hasPart).map((s) => (
           <li key={s} className="flex items-center gap-3 text-sm">
             <span className={`h-3 w-3 flex-none rounded-full ${steps[s] ? "bg-[#146C3A]" : "border-2 border-[#D9DFE5]"}`} />
             <span className={steps[s] ? "font-medium" : "text-[#4A5866]"}>{LABELS[s]}</span>

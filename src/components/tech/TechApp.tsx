@@ -8,13 +8,16 @@ import { fetchPass, speakFr } from "@/components/pass/api";
 import { Btn, Card, dayLabel, displayName, slotLabel } from "@/components/pass/ui";
 import { getTrip, postTrip } from "./trip";
 
-const NEXT: Record<"none" | TripStep, { step: TripStep; label: string } | null> = {
-  none: { step: "accepted", label: "J'accepte la mission" },
-  accepted: { step: "en_route", label: "Je pars" },
-  en_route: { step: "on_site", label: "Je suis arrivé" },
-  on_site: { step: "done", label: "C'est réparé" },
-  done: null,
-};
+function nextAction(step: "none" | TripStep, hasPart: boolean): { step: TripStep; label: string } | null {
+  switch (step) {
+    case "none": return { step: "accepted", label: "J'accepte la mission" };
+    case "accepted": return hasPart ? { step: "part_ready", label: "J'ai la pièce" } : { step: "en_route", label: "Je pars" };
+    case "part_ready": return { step: "en_route", label: "Je pars" };
+    case "en_route": return { step: "on_site", label: "Je suis arrivé" };
+    case "on_site": return { step: "done", label: "C'est réparé" };
+    default: return null;
+  }
+}
 
 function distanceM(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const r = (d: number) => (d * Math.PI) / 180;
@@ -24,7 +27,7 @@ function distanceM(a: { lat: number; lng: number }, b: { lat: number; lng: numbe
 
 function currentStep(trip: TripState | null): "none" | TripStep {
   if (!trip) return "none";
-  return (["done", "on_site", "en_route", "accepted"] as TripStep[]).find((s) => trip.steps[s]) ?? "none";
+  return (["done", "on_site", "en_route", "part_ready", "accepted"] as TripStep[]).find((s) => trip.steps[s]) ?? "none";
 }
 
 export default function TechApp({ clientRef, planifId }: { clientRef: string; planifId: string }) {
@@ -140,7 +143,7 @@ export default function TechApp({ clientRef, planifId }: { clientRef: string; pl
       prendre: part ? part : "Rien de précis : diagnostic sur place",
     },
   };
-  const next = NEXT[step];
+  const next = nextAction(step, !!part);
   const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${client.address}, ${client.city}`)}`;
 
   return (
@@ -152,9 +155,9 @@ export default function TechApp({ clientRef, planifId }: { clientRef: string; pl
 
       <Card className="flex flex-col gap-3">
         <ol className="flex flex-col gap-2">
-          {(["accepted", "en_route", "on_site", "done"] as TripStep[]).map((s, i) => {
+          {(["accepted", "part_ready", "en_route", "on_site", "done"] as TripStep[]).filter((s) => s !== "part_ready" || part).map((s, i) => {
             const at = trip?.steps[s];
-            const label = { accepted: "Mission acceptée", en_route: "En route", on_site: "Sur place", done: "Réparé" }[s];
+            const label = { accepted: "Mission acceptée", part_ready: "Pièce récupérée", en_route: "En route", on_site: "Sur place", done: "Réparé" }[s];
             return (
               <li key={s} className="flex items-center gap-3 text-sm">
                 <span className={`flex h-7 w-7 flex-none items-center justify-center rounded-full text-sm font-bold ${at ? "bg-[#146C3A] text-white" : "border-2 border-[#D9DFE5] text-[#4A5866]"}`}>

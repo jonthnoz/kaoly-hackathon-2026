@@ -10,7 +10,7 @@ import type { FleetItem, TripResponse, TripState, TripStep } from "@/lib/types";
  *   et l'heure d'arrivée (itinéraire routier OSRM). Aucune position n'est inventée.
  */
 
-const STEPS: TripStep[] = ["accepted", "en_route", "on_site", "done"];
+const STEPS: TripStep[] = ["accepted", "part_ready", "en_route", "on_site", "done"];
 const geoCache = new Map<string, { lat: number; lng: number; label: string } | null>();
 
 async function geoSearch(params: string) {

@@ -443,7 +443,7 @@ export interface ClientsSearchResponse {
 
 /* ---------- Suivi du technicien (façon livraison) ---------- */
 
-export type TripStep = "accepted" | "en_route" | "on_site" | "done";
+export type TripStep = "accepted" | "part_ready" | "en_route" | "on_site" | "done";
 
 export interface TripPosition {
   lat: number;
