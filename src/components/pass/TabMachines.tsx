@@ -1,8 +1,9 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import { displayTemperature, parseReading, readDisplay } from "./reading";
 import { useState } from "react";
-import { Camera, ChevronLeft, ChevronRight, Droplets, FileText, Flame, Loader2, Mic, Snowflake } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Droplets, FileText, Flame, Mic, Snowflake } from "lucide-react";
 import type { ClientPassDetail, DiagnosisResponse, MachineItem } from "@/lib/types";
 import { postAction, postDiagnose, postVision, shrinkPhoto, type HaccpEntry } from "./api";
 import { Btn, Card, DoneNote, Kicker, Pill, eur0, shortDate } from "./ui";
@@ -251,7 +252,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
       </div>
       <p className="text-[13px] leading-relaxed text-[#D5DEE7]">
         {[
-          m.breakdowns24m > 0 && `${m.breakdowns24m} panne${m.breakdowns24m > 1 ? "s" : ""} en 24 mois`,
+          m.breakdowns24m > 0 && `${m.breakdowns24m} panne${m.breakdowns24m > 1 ? "s" : ""} en 2 ans`,
           m.fluide === "R404A" && "son gaz bientôt interdit ne peut plus être rechargé",
         ]
           .filter(Boolean)
@@ -269,8 +270,8 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
           <div className="text-lg font-bold">{eur0(faas.annualRepairAvoidedEur + faas.annualEnergySavingEur)}/an</div>
         </div>
       </div>
-      <p className="text-[13px]">Loyer annuel de {eur0(faas.monthlyLeaseEur * 12)}. Écart après économies estimées de {eur0(faas.monthlyLeaseEur * 12 - faas.annualRepairAvoidedEur - faas.annualEnergySavingEur)}/an. Apport prévu de 0 € sous réserve de financement partenaire.</p>
-      <div className="text-xs text-[#B9C6D3]">Estimations indicatives. {faas.ceeNote}</div>
+      <p className="text-[13px]">Soit {eur0(faas.monthlyLeaseEur * 12)} par an, et une fois les économies déduites, {eur0(faas.monthlyLeaseEur * 12 - faas.annualRepairAvoidedEur - faas.annualEnergySavingEur)} par an. Rien à payer au départ (sous réserve d’accord du financeur).</p>
+      <div className="text-xs text-[#B9C6D3]">Estimations indicatives. Une aide de l’État aux économies d’énergie peut encore baisser le loyer.</div>
       {done[`faas:${m.equipementId}`] ? (
         <DoneNote>Demande envoyée, un conseiller vous rappelle</DoneNote>
       ) : (
@@ -305,8 +306,11 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
           <button onClick={back} className="flex min-h-11 items-center gap-1 self-start text-sm font-medium text-white/80">
             <ChevronLeft size={18} aria-hidden="true" /> Mes machines
           </button>
-          <span className="fp-pop my-1 flex h-14 w-14 items-center justify-center rounded-full bg-white/20" aria-hidden="true">
-            <svg className="fp-check" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          <span className="my-1 flex items-center gap-3">
+            <span className="rounded-[14px] ring-2 ring-white/70"><Logo state={urgent ? "alert" : "done"} size={48} /></span>
+            <span className="fp-pop flex h-9 w-9 items-center justify-center rounded-full bg-white/20" aria-hidden="true">
+              <svg className="fp-check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            </span>
           </span>
           <h2 className="font-display text-2xl font-bold leading-tight">
             {urgent ? "Urgence prise en compte" : "C'est noté, on s'en occupe."}
@@ -337,8 +341,8 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
               vision === "analyzing" ? "bg-[#E7EBEF] text-[#4A5866]" : "bg-[#0A58A8] text-white"
             }`}
           >
-            {vision === "analyzing" ? <Loader2 size={22} className="animate-spin" aria-hidden="true" /> : <Camera size={22} aria-hidden="true" />}
-            {vision === "analyzing" ? "Lecture en cours…" : preview ? "Reprendre la photo" : "Photographier l’afficheur"}
+            {vision === "analyzing" ? <Logo state="thinking" size={26} /> : <Camera size={22} aria-hidden="true" />}
+            {vision === "analyzing" ? "L’IA lit l’afficheur…" : preview ? "Reprendre la photo" : "Photographier l’afficheur"}
             <input
               type="file"
               accept="image/*"

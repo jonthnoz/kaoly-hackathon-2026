@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import { useEffect, useState } from "react";
 import { Car, CheckCircle2, MapPin, Wrench } from "lucide-react";
 import type { LiveVisitItem, TripResponse, TripStep } from "@/lib/types";
@@ -63,7 +64,7 @@ export default function TripTracker({ clientRef, visit, onProblem, onStarted }: 
         {enRoute && <span className="flex items-center gap-1.5 text-xs font-semibold text-[#146C3A]"><span className="h-2 w-2 animate-pulse rounded-full bg-[#146C3A]" />en direct</span>}
       </div>
       <div className="flex items-center gap-2.5">
-        <Icon size={22} className="flex-none text-[#0A58A8]" aria-hidden="true" />
+        {enRoute ? <Logo state="live" size={26} /> : steps.done ? <Logo state="done" size={26} /> : <Icon size={22} className="flex-none text-[#0A58A8]" aria-hidden="true" />}
         <div className="text-[17px] font-bold leading-snug">{headline}</div>
       </div>
       {started && (

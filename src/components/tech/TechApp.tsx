@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Car, CheckCircle2, LocateFixed, Navigation, RotateCcw } from "lucide-react";
 import type { ClientPassDetail, LiveVisitItem, TripResponse, TripState, TripStep } from "@/lib/types";
@@ -212,7 +213,7 @@ export default function TechApp({ clientRef, planifId }: { clientRef: string; pl
             {next.label}
           </Btn>
         ) : (
-          <div className="flex flex-col gap-1.5 rounded-xl bg-[#E9F5EE] p-3 text-[#11592F]">
+          <div className="flex flex-col gap-1.5 rounded-xl bg-[#E7F5EC] p-3 text-[#11592F]">
             <div className="flex items-center gap-2 font-semibold"><CheckCircle2 size={18} aria-hidden="true" /> Mission terminée</div>
             <div className="text-[13px]">
               {trip?.clientOk === true ? "Le client confirme : tout fonctionne." : trip?.clientOk === false ? "Le client signale que ça ne marche pas encore." : "En attente de la confirmation du client."}
@@ -232,7 +233,7 @@ function Shell({ name, children }: { name?: string; children: React.ReactNode })
   return (
     <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-[#F3F5F7] text-[#142231]">
       <header className="bg-[#142231] px-5 py-4 text-white">
-        <div className="text-xs text-[#B9C6D3]">Froid-Pass · Technicien</div>
+        <div className="flex items-center gap-2 text-xs text-[#B9C6D3]"><Logo size={18} /> Froid-Pass · Technicien</div>
         <div className="font-display text-xl font-bold">{name ? `Bonjour ${name.split(" ")[0]}` : "Mission"}</div>
       </header>
       <main className="flex flex-col gap-3.5 p-4">{children}</main>
