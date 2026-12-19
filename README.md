@@ -1,8 +1,41 @@
 # Froid-Pass · Brévane 2.0
 
-[Ouvrir la vue équipe](https://kaoly-hackathon-2026.vercel.app/) · [Afficher les quatre QR codes](https://kaoly-hackathon-2026.vercel.app/stage) · [Télécharger le schéma IA](docs/ai-workflow-chart.svg)
+> **Le client devient le capteur.** Un relevé de température de 10 secondes, via un QR code collé sur chaque frigo, remplace la feuille HACCP papier que le restaurateur doit déjà remplir — et donne à Brévane les signaux faibles pour réparer avant la panne, sans embaucher.
 
-Sur les 43 visites bloquées en attente d’une pièce, 31 ont déjà du stock dans le réseau. Froid-Pass relie la fiche du restaurateur au planning et aux stocks pour préparer le départ du technicien.
+| | |
+|---|---|
+| **Équipe** | Froid-Pass |
+| **Membres** | [jonthnoz](https://github.com/jonthnoz) (données, API, déploiement) · [aymane28](https://github.com/aymane28) (application mobile, vue équipe, scène) |
+| **Application en ligne** | **https://kaoly-hackathon-2026.vercel.app/** · [mode scène : 4 QR codes](https://kaoly-hackathon-2026.vercel.app/stage) |
+| **Vidéo de démo** | **TODO — lien vidéo** |
+| **Schéma IA** | [section ci-dessous](#comment-nous-avons-construit-froid-pass) · [docs/ai-workflow-chart.svg](docs/ai-workflow-chart.svg) |
+
+> **Accès jury : aucun compte, aucune installation.** Chaque client a sa fiche, par exemple [/pass/CLI-14483](https://kaoly-hackathon-2026.vercel.app/pass/CLI-14483). Elle fonctionne pour les 5 291 clients du jeu de données.
+
+## Le problème
+
+Brévane (150 salariés, Paris et Lyon) est en sauvegarde judiciaire depuis le 14/10/2026. Elle doit dégager **+1 M€ de résultat récurrent par an avant le 30/06/2027**, sans embauche, sans licenciement et avec moins de 10 k€ d'investissement. L'intérimaire SAV qui a traité 5 490 appels part le 31/12/2026 (mail M037461).
+
+Ce que disent les équipes, et ce que montrent les données (définitions affichées dans l'application, recalculées depuis les exports bruts) :
+
+| Ce qu'on dit chez Brévane | Ce que montrent les données |
+|---|---|
+| « Au premier passage on règle 9 pannes sur 10 » (planificateur IDF, entretien 06) | **68,9 %** à Paris, **68,0 %** à Lyon : une revisite pour trois dépannages |
+| « Lyon a deux fois moins de revisites que Paris » (directeur Lyon, entretien 15) | **35,7 %** contre **35,1 %** : identique, et 421 litiges de facturation, tous à Lyon |
+| « La moitié des appels, c'est : il arrive quand, le technicien ? » (responsable SAV, entretien 04) | **18,8 %** des appels (17 527 sur 93 113) |
+| — | Un symptôme faible (porte qui ferme mal, givre) précède l'urgence P1 de **76 jours** en médiane (472 séquences en Île-de-France). Le signal arrive, personne ne le capte. |
+| — | **31 des 43** visites bloquées « en attente de pièce » ont la pièce en stock dans le réseau |
+| — | **1 854** machines lyonnaises (37,6 %) sans charge de gaz renseignée : les contrôles F-Gas ne peuvent être ni planifiés ni facturés |
+| — | **223** contrats express échus non renouvelés : **306 k€ par an** |
+
+L'information qui annonce la panne est dans la cuisine, pas dans l'ERP. Personne n'installera une application, mais chaque restaurant doit déjà relever ses températures chaque jour. Froid-Pass s'appuie sur cette obligation.
+
+## Ce que fait Froid-Pass
+
+- **Mes machines** : relevé en 10 secondes (température, photo, symptôme). « Tout va bien » tient le registre HACCP ; « Signaler » lance un diagnostic sur l'historique réel de la machine et le catalogue de pièces, puis prépare le message du technicien, lu à voix haute en français.
+- **Ma visite** : avancement de la réparation, pièce débloquée quand elle est déjà en stock, confirmation du rendez-vous sans appeler.
+- **Mon compte** : ce que couvre le contrat, renouvellement, machines sans contrat, factures à régler, et pour les vieilles machines au R404A qui tombent en panne, une offre de remplacement payée au mois (montants indiqués comme estimations).
+- **Vue équipe** : recherche parmi tous les clients, affectation du bon frigoriste validée par l'agence, et trois compteurs séparés en direct : cash débloqué, résultat récurrent vers l'objectif de 1 M€, charge évitée.
 
 ## Essayer en une minute
 
