@@ -44,6 +44,11 @@ export async function GET(
 
   return NextResponse.json({
     ...detail,
+    liveVisits: detail.liveVisits.map((visit) => ({
+      ...visit,
+      confirmedAt: shared.confirmedVisits[visit.planifId],
+    })),
+    haccpLog: shared.haccpLog.filter((entry) => entry.clientRef === detail.clientRef),
     machines,
   });
 }

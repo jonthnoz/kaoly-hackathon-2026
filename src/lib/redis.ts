@@ -18,6 +18,8 @@ function emptyState(storage: "upstash-redis" | "memory-fallback"): SharedStateRe
     storage,
     counters: emptyCounters(),
     recentActions: [],
+    confirmedVisits: {},
+    haccpLog: [],
     latestTechBrief: null,
     fgasChargePatches: {},
   };
@@ -80,6 +82,18 @@ export async function appendSharedAction(
 ): Promise<SharedStateResponse> {
   const current = await readSharedState();
 
+  const confirmedVisits = { ...current.confirmedVisits };
+  if (action.type === "confirm_visit" && action.planifId) {
+    if (confirmedVisits[action.planifId]) return current;
+    confirmedVisits[action.planifId] = action.timestamp;
+  }
+
+  let haccpLog = current.haccpLog;
+  if (action.type === "haccp_ok" || action.type === "haccp_signal_faible") {
+    const { id, timestamp, clientRef, type, equipementId, temperatureC, symptomText } = action;
+    haccpLog = [{ id, timestamp, clientRef, type, equipementId, temperatureC, symptomText }, ...haccpLog];
+  }
+
   const nextCounters: TribunalCounters = {
     cashUnlockedEur: Math.round((current.counters.cashUnlockedEur + action.cashUnlockedEur) * 100) / 100,
     recurringResultEurYr:
@@ -97,6 +111,8 @@ export async function appendSharedAction(
 
   const nextState: SharedStateResponse = {
     storage: current.storage,
+    confirmedVisits,
+    haccpLog,
     counters: nextCounters,
     recentActions: [action, ...current.recentActions].slice(0, 40),
     latestTechBrief: action.techBrief ?? current.latestTechBrief,

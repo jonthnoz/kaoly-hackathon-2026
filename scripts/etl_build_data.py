@@ -444,10 +444,11 @@ def main() -> None:
                 if prio == "P1":
                     hard_symp_p1 += 1
 
-        if dt and dt >= date(2026, 6, 1):
+        requested = parse_date(r["date_demande"]) or dt
+        if requested:
             recent_visits_by_client[cid].append({
                 "id": r["intervention_id"],
-                "date": dt.isoformat(),
+                "date": requested.isoformat(),
                 "type": t,
                 "priorite": prio,
                 "equipementId": eq_id,
@@ -494,10 +495,11 @@ def main() -> None:
                 lyon_dep_term += 1
                 if res == "resolu":
                     lyon_dep_resolu += 1
-        if dt and dt >= date(2026, 6, 1):
+        requested = parse_date(r["Date demande"]) or dt
+        if requested:
             recent_visits_by_client[cid].append({
                 "id": r["N° bon"].strip(),
-                "date": dt.isoformat(),
+                "date": requested.isoformat(),
                 "type": t,
                 "priorite": r["Prio"].strip(),
                 "equipementId": eq_id,
@@ -506,10 +508,9 @@ def main() -> None:
                 "compteRendu": r["Observations"].strip()[:180],
             })
 
-    # Keep only last 8 recent visits per client
+    # Sort the full history by report date before mobile filtering by machine.
     for cid in recent_visits_by_client:
         recent_visits_by_client[cid].sort(key=lambda x: x["date"], reverse=True)
-        recent_visits_by_client[cid] = recent_visits_by_client[cid][:8]
 
     # 7. Open & Overdue Invoices (Sage + EBP)
     open_invoices_by_client: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
@@ -944,7 +945,7 @@ def main() -> None:
     weak_p1_pct = round(100.0 * weak_symp_p1 / max(1, weak_symp_tot), 1)
     hard_p1_pct = round(100.0 * hard_symp_p1 / max(1, hard_symp_tot), 1)
     weak_median_days = int(round(statistics.median(weak_gaps))) if weak_gaps else 76
-    unique_active_sirets = sum(1 for c in canonical_clients.values() if c["active"])
+    unique_active_sirets = sum(1 for c in canonical_clients.values() if c["active"] and c["siret"])
     lyon_missing_pct = round(100.0 * lyon_missing_charge / max(1, lyon_cold_total), 1)
 
     overview = {
@@ -954,7 +955,8 @@ def main() -> None:
             "rawClientsTotal": len(c_idf_raw) + len(c_lyon_raw),
             "rawClientsIdf": len(c_idf_raw),
             "rawClientsLyon": len(c_lyon_raw),
-            "uniqueSiretsTotal": len(canonical_clients),
+            "clientsTotal": len(canonical_clients),
+            "uniqueSiretsTotal": len(idf_sirets.keys() | lyon_sirets.keys()),
             "uniqueSiretsActive": unique_active_sirets,
             "duplicateIdfRows": duplicate_idf_rows,
             "duplicateCrossBranch": duplicate_cross_branch,
@@ -1020,6 +1022,7 @@ def main() -> None:
                 "label": "Prévention : Signal faible vs Panne franche",
                 "value": f"{weak_p1_pct} % P1 vs {hard_p1_pct} % P1 ({weak_median_days} j d'avance)",
                 "numericValue": weak_p1_pct,
+                "hardP1Pct": hard_p1_pct,
                 "definition": f"Part d'urgences P1 sur symptômes faibles ({weak_symp_p1}/{weak_symp_tot}) vs pannes franches ({hard_symp_p1}/{hard_symp_tot}) ; médiane de {weak_median_days} j entre signal faible non-P1 et P1 ultérieure ({len(weak_gaps)} séquences IDF).",
                 "source": "interventions/interventions_idf.csv",
             },
@@ -1139,7 +1142,9 @@ def main() -> None:
     assert overview["counts"]["rawClientsTotal"] == 5381, overview["counts"]["rawClientsTotal"]
     # 5381 raw rows - 53 IDF dup SIRETs - 37 cross-branch dup SIRETs = 5291 unique deduplicated clients
     # (5167 with non-empty SIRET + 124 with blank SIRET)
-    assert overview["counts"]["uniqueSiretsTotal"] == 5291, overview["counts"]["uniqueSiretsTotal"]
+    assert overview["counts"]["clientsTotal"] == 5291
+    assert overview["counts"]["uniqueSiretsTotal"] == 5167
+    assert overview["counts"]["uniqueSiretsActive"] == 4857
     assert overview["counts"]["duplicateIdfRows"] == 53, overview["counts"]["duplicateIdfRows"]
     assert overview["counts"]["duplicateCrossBranch"] == 37, overview["counts"]["duplicateCrossBranch"]
 

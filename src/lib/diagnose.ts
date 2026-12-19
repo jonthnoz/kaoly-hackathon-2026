@@ -1,4 +1,4 @@
-import { getCatalogueStock } from "./data";
+import { getCatalogueStock, getOverview } from "./data";
 import type {
   CataloguePartItem,
   ClientPassDetail,
@@ -6,26 +6,6 @@ import type {
   DiagnosisResponse,
   MachineItem,
 } from "./types";
-
-const WEAK_KEYWORDS = [
-  "givre",
-  "bruit",
-  "vibre",
-  "porte",
-  "joint",
-  "flaque",
-  "creux",
-  "petits",
-  "lent",
-  "dérive",
-  "derive",
-  "tiède",
-  "tiede",
-  "condensation",
-  "odeur",
-  "fuite",
-  "eau",
-];
 
 const HARD_KEYWORDS = [
   "panne",
@@ -156,9 +136,9 @@ async function tryLlmRefinement(
 
 export async function runDiagnosis(
   client: ClientPassDetail,
+  machine: MachineItem,
   req: DiagnosisRequest
 ): Promise<DiagnosisResponse> {
-  const machine = client.machines.find((m) => m.equipementId === req.equipementId) || client.machines[0];
   const symptomLower = (req.symptomText || "").toLowerCase();
 
   // Determine severity: weak signal (HACCP drift / early sign) vs hard breakdown
@@ -169,11 +149,12 @@ export async function runDiagnosis(
       (!machine.type.toLowerCase().includes("négative") && req.temperatureC > 7));
 
   const hasHard = HARD_KEYWORDS.some((kw) => symptomLower.includes(kw.toLowerCase()));
-  const hasWeak = WEAK_KEYWORDS.some((kw) => symptomLower.includes(kw.toLowerCase()));
 
   const severity: "signal_faible" | "panne_franche" =
-    hasHard && !hasWeak ? "panne_franche" : "signal_faible";
+    hasHard ? "panne_franche" : "signal_faible";
 
+  const urgent = hasHard || isTempAlert;
+  const priority = urgent ? "P1 (Urgence jour même)" : "P2 (Préventif planifié)";
   const { part, cause: deterministicCause } = pickBestPart(machine, symptomLower);
   const llmCause = await tryLlmRefinement(machine, req.symptomText, part);
   const mode = llmCause ? "llm" : "deterministic-catalog";
@@ -187,7 +168,7 @@ export async function runDiagnosis(
     if (localStock > 0) {
       stockStatusLabel = `${localStock} en stock à ${client.agence} (prête à embarquer)`;
     } else if (part.stockVansTotal > 0) {
-      stockStatusLabel = `Disponible dans ${part.stockVansTotal} camion(s) du réseau`;
+      stockStatusLabel = `${part.stockVansTotal} unité(s) en stock dans les véhicules du réseau`;
     } else if (otherStock > 0) {
       stockStatusLabel = `${otherStock} en stock à l'autre agence (transfert J+1)`;
     } else {
@@ -208,7 +189,7 @@ export async function runDiagnosis(
     typeof req.temperatureC === "number" ? ` Relevé HACCP : ${req.temperatureC}°C.` : "";
   const photoInfo = req.hasPhoto ? " Photo client jointe." : "";
 
-  const smsText = `[BRÉVANE 2.0 · BRIEF AUTO] ${client.name} (${client.city}) — ${
+  const smsText = `[BRÉVANE 2.0 · BRIEF AUTO · ${priority}] ${client.name} (${client.city}) — ${
     machine ? `${machine.type} ${machine.marque} (${machine.equipementId})` : "Machine"
   }.${tempInfo} Symptôme : "${req.symptomText}".${photoInfo} → Pièce probable : ${partShort} [${stockStatusLabel}].${
     machine && machine.breakdowns24m >= 4
@@ -216,26 +197,17 @@ export async function runDiagnosis(
       : ""
   }${machine?.inManufacturerWarranty ? " SOUS GARANTIE CONSTRUCTEUR." : ""}`;
 
-  const voiceScriptFr = `Bonjour ${techNom}. Nouveau signal faible détecté via le relevé HACCP chez ${
-    client.name
-  } à ${client.city}, sur ${
-    machine ? `${machine.type} ${machine.marque}` : "leur équipement froid"
-  }.${tempInfo} Le client signale : ${req.symptomText}. Avant de partir, prends la pièce ${
-    part ? `${part.libelle}, référence ${part.ref}` : "de diagnostic standard"
-  } : ${stockStatusLabel}. ${
-    machine && machine.breakdowns24m >= 4
-      ? `Attention, cette machine a déjà subi ${machine.breakdowns24m} pannes en deux ans, propose au gérant la bascule en Froid as a Service.`
-      : "Intervention planifiable en tournée normale pour éviter une urgence P1."
-  }`;
+  const timing = urgent ? "Intervention en urgence aujourd’hui" : "À prévoir en tournée";
+  const reading = typeof req.temperatureC === "number" ? `, ${req.temperatureC} degrés` : "";
+  const check = part ? `Vérifie la disponibilité de la pièce ${part.ref}.` : "Prévois un diagnostic sur place.";
+  const voiceScriptFr = `${timing} chez ${client.name}. ${machine.type} ${machine.marque}${reading}. ${req.symptomText}. ${check}`;
 
+  const rates = getOverview().metrics.weakSignalVsHardP1;
   return {
     mode,
     severity,
-    p1RiskPct: severity === "signal_faible" ? 2 : 63,
-    suggestedPriority:
-      severity === "signal_faible" && !isTempAlert
-        ? "P2 (Préventif planifié)"
-        : "P1 (Urgence jour même)",
+    p1RiskPct: hasHard ? rates.hardP1Pct : rates.numericValue,
+    suggestedPriority: priority,
     probableCause,
     recommendedPart: part
       ? {
@@ -258,7 +230,7 @@ export async function runDiagnosis(
     impactDelta: {
       recurringResultEurYr: severity === "signal_faible" ? 95 : 45,
       savCallsAvoided: 1,
-      p1Prevented: severity === "signal_faible" ? 1 : 0,
+      p1Prevented: urgent ? 0 : 1,
     },
   };
 }

@@ -15,14 +15,16 @@ interface ActionPayload {
   planifId?: string;
   invoiceNumber?: string;
   chargeKg?: number;
+  temperatureC?: number | null;
+  symptomText?: string;
   customLabel?: string;
   techBrief?: LiveActionRecord["techBrief"];
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json()) as ActionPayload;
-    if (!body?.type || !body?.clientRef) {
+    const body = (await req.json().catch(() => null)) as ActionPayload;
+    if (!body?.type || typeof body.clientRef !== "string" || !body.clientRef.trim()) {
       return NextResponse.json(
         { error: "type et clientRef sont requis" },
         { status: 400 }
@@ -37,6 +39,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const invalid = (error: string) => NextResponse.json({ error }, { status: 400 });
+    const machine = client.machines.find((m) => m.equipementId === body.equipementId);
+    if (body.equipementId != null && !machine) return invalid("Équipement introuvable");
+
     // Strict financial separation:
     // - cashUnlockedEur: S1 2027 cash (overdue invoices paid, lessor day-5 equipment buyout)
     // - recurringResultEurYr: annual P&L improvement toward the Court's +1M€/yr target
@@ -49,45 +55,64 @@ export async function POST(req: NextRequest) {
     let label = body.customLabel || body.type;
     let techBrief = body.techBrief;
 
-    if (body.type === "pay_invoice") {
-      const inv = body.invoiceNumber
+    if (body.type === "confirm_visit") {
+      const visit = client.liveVisits.find((v) => v.planifId === body.planifId);
+      if (!visit) return invalid("Rendez-vous introuvable");
+      label = `Rendez-vous confirmé le ${visit.datePrevue.split("-").reverse().join("/")} de ${visit.creneauPrevu} avec ${visit.technicienNom}`;
+    } else if (body.type === "pay_invoice") {
+      const inv = body.invoiceNumber != null
         ? client.openInvoices.find((i) => i.numero === body.invoiceNumber)
         : client.openInvoices[0];
-      const amount = inv ? inv.montantTtc : client.overdueTotalTtc || 180;
+      if (!inv) return invalid("Facture ouverte introuvable");
+      const amount = inv.montantTtc;
+      body.invoiceNumber = inv.numero;
       cashUnlockedEur = amount; // CASH ONLY — NEVER added to recurring P&L!
       savCallsAvoided = 1;
-      label = `Facture ${inv?.numero || ""} réglée en 1 tap (${amount.toFixed(2)} € TTC · Cash S1)`;
+      label = `Facture ${inv.numero} réglée en 1 tap (${amount.toFixed(2)} € TTC · Cash S1)`;
     } else if (body.type === "renew_contract") {
-      const ct =
-        client.contracts.find((c) => c.statut === "échu non renouvelé") ||
-        client.contracts[0];
-      const arr = ct ? ct.prixAnnuelHt : 890 + 110 * Math.max(1, client.machines.length);
+      const ct = client.contracts.find((c) => c.statut === "échu non renouvelé");
+      if (!ct) return invalid("Aucun contrat échu à renouveler");
+      const arr = ct.prixAnnuelHt;
       recurringResultEurYr = Math.round(arr * 0.65); // ~65% contribution margin on maintenance contract
       savCallsAvoided = 2;
-      label = `Contrat ${ct?.formule || "Confort"} renouvelé (${arr.toFixed(0)} € HT/an · +${recurringResultEurYr} € marge/an)`;
+      label = `Contrat ${ct.formule} renouvelé (${arr.toFixed(0)} € HT/an · +${recurringResultEurYr} € marge/an)`;
     } else if (body.type === "unlock_stock_part") {
-      const visit =
-        client.liveVisits.find((v) => v.planifId === body.planifId) ||
-        client.liveVisits[0];
+      const visit = client.liveVisits.find((v) =>
+        (body.planifId == null || v.planifId === body.planifId) &&
+        v.statut === "en_attente_piece" && v.pieceAttendue && v.stockAvailableInternally
+      );
+      if (!visit) return invalid("Aucune pièce en attente disponible en interne");
+      body.planifId = visit.planifId;
       recurringResultEurYr = 95; // Direct revisit cost avoided
       savCallsAvoided = 2; // Eliminates follow-up calls
-      label = `Pièce ${visit?.pieceAttendue || ""} débloquée du stock interne (${visit?.planifId || ""})`;
-      if (!techBrief && visit) {
+      label = `Pièce ${visit.pieceAttendue} débloquée du stock interne (${visit.planifId})`;
+      if (!techBrief) {
+        const pickup = visit.stockSameBranch > 0
+          ? `${visit.stockSameBranch} en stock à ${visit.agence}`
+          : visit.stockVansSameBranch > 0
+          ? `${visit.stockVansSameBranch} en véhicule à ${visit.agence}`
+          : `${visit.stockOtherBranch} à l’autre agence, transfert à organiser`;
+        const part = visit.pieceLibelle?.toLowerCase() || visit.pieceAttendue;
+        const [hour, minute] = visit.creneauPrevu.split("-")[0].split(":").map(Number);
+        const start = minute ? `${hour} heures ${minute}` : `${hour} heures`;
+        const day = visit.datePrevue.slice(5).split("-").reverse().join("/");
         techBrief = {
           technicienNom: visit.technicienNom,
-          smsText: `[BRÉVANE 2.0 · STOCK DÉBLOQUÉ] ${client.name} (${visit.planifId}) : pièce ${visit.pieceAttendue} (${visit.pieceLibelle || ""}) DISPONIBLE en stock magasin (${visit.stockSameBranch} à ${visit.agence}). Récupération comptoir validée avant passage !`,
-          voiceScriptFr: `Bonjour ${visit.technicienNom}. Bonne nouvelle pour ${client.name} : la pièce ${visit.pieceLibelle || visit.pieceAttendue} est bien en stock au magasin de ${visit.agence}, avec ${visit.stockSameBranch} unités disponibles. Elle est mise de côté pour votre passage.`,
+          smsText: `${visit.priorite} · ${day} ${visit.creneauPrevu} · ${client.name} · ${visit.planifId}\n${visit.pieceAttendue} — ${pickup}. Confirmer le retrait avant départ.`,
+          voiceScriptFr: `Pour ${client.name}, pièce à récupérer avant ${start}. ${part}, ${pickup}.`,
         };
       }
     } else if (body.type === "fix_fgas_violation") {
-      const visit =
-        client.liveVisits.find((v) => v.planifId === body.planifId) ||
-        client.liveVisits[0];
+      const visit = client.liveVisits.find((v) =>
+        (body.planifId == null || v.planifId === body.planifId) && v.isFgasViolation
+      );
+      if (!visit) return invalid("Aucune intervention en infraction F-Gas");
+      body.planifId = visit.planifId;
       recurringResultEurYr = 180; // Avoids aborted trip + penalty risk
       savCallsAvoided = 1;
       fgasFixed = 1;
-      label = `Infraction F-Gas / triple-booking ${visit?.planifId || ""} bloqué → réaffecté à ${client.recommendedTech.nom}`;
-      if (!techBrief && visit) {
+      label = `Infraction F-Gas / triple-booking ${visit.planifId} bloqué → réaffecté à ${client.recommendedTech.nom}`;
+      if (!techBrief) {
         techBrief = {
           technicienNom: client.recommendedTech.nom,
           smsText: `[BRÉVANE 2.0 · RÉAFFECTATION F-GAS] ${visit.planifId} retiré à ${visit.technicienNom} (Tech cuisine, triple-booké) et réaffecté à ${client.recommendedTech.nom} (Frigoriste habilité). Client : ${client.name} (${visit.equipementLabel}).`,
@@ -103,19 +128,24 @@ export async function POST(req: NextRequest) {
       p1Prevented = 1;
       label = `Signal faible HACCP remonté (${body.equipementId || ""}) → Brief technicien généré`;
     } else if (body.type === "submit_fgas_charge") {
+      if (!machine || !Number.isFinite(body.chargeKg) || (body.chargeKg ?? 0) <= 0) {
+        return invalid("Équipement et charge positive requis");
+      }
       fgasFixed = 1;
       recurringResultEurYr = client.agence === "Vénissieux" ? 135 : 145; // Billable regulatory check enabled
       savCallsAvoided = 1;
       label = `Plaque F-Gas complétée par le client (${body.equipementId || ""} : ${body.chargeKg ?? "?"} kg · Living Loop Lyon)`;
     } else if (body.type === "request_faas_switch") {
-      const eq =
-        client.machines.find((m) => m.equipementId === body.equipementId) ||
-        client.machines.find((m) => m.faasOffer !== null);
+      const eq = machine ?? client.machines.find((m) => m.faasOffer?.eligible);
       const offer = eq?.faasOffer;
-      cashUnlockedEur = offer ? offer.brevaneCashAtDay5Eur : 9500; // Paid by 3rd-party lessor at day 5
-      recurringResultEurYr = offer ? offer.brevaneRecurringMarginEurYr : 1200; // 5y maintenance margin + avoided repairs
+      if (!eq || !offer?.eligible) return invalid("Aucune offre éligible");
+      body.equipementId = eq.equipementId;
+      cashUnlockedEur = offer.brevaneCashAtDay5Eur;
+      recurringResultEurYr = offer.brevaneRecurringMarginEurYr;
       p1Prevented = 3;
-      label = `Switch Froid-as-a-Service demandé (${eq?.equipementId || ""} → ${offer?.monthlyLeaseEur || 280} €/mois, 0 € capex Brévane)`;
+      label = `Switch Froid-as-a-Service demandé (${eq.equipementId} → ${offer.monthlyLeaseEur} €/mois, 0 € capex Brévane)`;
+    } else {
+      return invalid("Action inconnue");
     }
 
     const record: LiveActionRecord = {
@@ -129,6 +159,8 @@ export async function POST(req: NextRequest) {
       planifId: body.planifId,
       invoiceNumber: body.invoiceNumber,
       chargeKg: body.chargeKg,
+      temperatureC: body.temperatureC,
+      symptomText: body.symptomText,
       cashUnlockedEur,
       recurringResultEurYr,
       savCallsAvoided,
