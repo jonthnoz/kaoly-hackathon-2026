@@ -4,6 +4,7 @@ const STATE_KEY = "froidpass:brevane2:shared_state:v1";
 
 function emptyCounters(): TribunalCounters {
   return {
+    oneTimeSavingsEur: 0,
     cashUnlockedEur: 0,
     recurringResultEurYr: 0,
     savCallsAvoided: 0,
@@ -18,6 +19,7 @@ function emptyState(storage: "upstash-redis" | "memory-fallback"): SharedStateRe
     storage,
     counters: emptyCounters(),
     recentActions: [],
+    processed: {},
     confirmedVisits: {},
     reassignedVisits: {},
     haccpLog: [],
@@ -59,9 +61,26 @@ async function upstashCommand(args: (string | number)[]): Promise<unknown> {
 }
 
 function parseState(raw: unknown): SharedStateResponse {
+  const stored = typeof raw === "string" ? JSON.parse(raw) : {};
+  // Keep the register and planning when migrating the demo's old mixed financial totals.
+  if (stored.counters && stored.counters.oneTimeSavingsEur === undefined) {
+    stored.counters = emptyCounters();
+    stored.processed = {};
+    for (const action of [...stored.recentActions].reverse() as LiveActionRecord[]) {
+      const key = action.type + ":" + (action.planifId ?? action.invoiceNumber ?? action.equipementId ?? action.clientRef);
+      if (stored.processed[key]) continue;
+      stored.processed[key] = true;
+      if (action.type === "renew_contract") stored.counters.recurringResultEurYr += action.recurringResultEurYr;
+      if (action.type === "pay_invoice") stored.counters.cashUnlockedEur += action.cashUnlockedEur;
+      if (action.type === "unlock_stock_part" || action.type === "fix_fgas_violation") {
+        stored.counters.oneTimeSavingsEur += action.recurringResultEurYr;
+      }
+    }
+    stored.counters.actionsCount = stored.recentActions.length;
+  }
   return {
     ...emptyState("upstash-redis"),
-    ...(typeof raw === "string" ? JSON.parse(raw) : {}),
+    ...stored,
     storage: "upstash-redis",
   };
 }
@@ -79,6 +98,13 @@ export async function readSharedState(): Promise<SharedStateResponse> {
 }
 
 function applyAction(current: SharedStateResponse, action: LiveActionRecord): SharedStateResponse {
+  const processed = { ...current.processed };
+  if (["unlock_stock_part", "pay_invoice", "renew_contract", "request_faas_switch"].includes(action.type)) {
+    const id = action.planifId ?? action.invoiceNumber ?? action.equipementId ?? action.clientRef;
+    const key = action.type + ":" + id;
+    if (processed[key]) return current;
+    processed[key] = true;
+  }
   const confirmedVisits = { ...current.confirmedVisits };
   if (action.type === "confirm_visit" && action.planifId) {
     if (confirmedVisits[action.planifId]) return current;
@@ -98,6 +124,7 @@ function applyAction(current: SharedStateResponse, action: LiveActionRecord): Sh
   }
 
   const nextCounters: TribunalCounters = {
+    oneTimeSavingsEur: current.counters.oneTimeSavingsEur + action.oneTimeSavingsEur,
     cashUnlockedEur: Math.round((current.counters.cashUnlockedEur + action.cashUnlockedEur) * 100) / 100,
     recurringResultEurYr:
       Math.round((current.counters.recurringResultEurYr + action.recurringResultEurYr) * 100) / 100,
@@ -114,6 +141,7 @@ function applyAction(current: SharedStateResponse, action: LiveActionRecord): Sh
 
   return {
     storage: current.storage,
+    processed,
     confirmedVisits,
     reassignedVisits,
     haccpLog,

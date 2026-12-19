@@ -133,6 +133,7 @@ export interface DispatchCandidate {
 
 export interface LiveVisitItem {
   planifId: string;
+  pickupRequested?: boolean;
   confirmedAt?: string;
   datePrevue: string;
   creneauPrevu: string;
@@ -339,7 +340,7 @@ export interface DiagnosisResponse {
     card?: TechBriefCard;
   };
   impactDelta: {
-    recurringResultEurYr: number; // Coût direct revisite/P1 évitée (~95 €)
+    recurringResultEurYr: number;
     savCallsAvoided: number;
     p1Prevented: number;
   };
@@ -361,7 +362,8 @@ export interface WeatherResponse {
 }
 
 export interface TribunalCounters {
-  cashUnlockedEur: number; // Compteur 1 : Cash S1 2027 (impayés encaissés, ventes leaseur comptant, garanties)
+  oneTimeSavingsEur: number;
+  cashUnlockedEur: number; // Compteur 1 : Cash S1 2027
   recurringResultEurYr: number; // Compteur 2 : Résultat annuel récurrent (vers +1 M€/an Tribunal)
   savCallsAvoided: number; // Compteur 3 : Appels SAV suivi évités (absorbe départ E035)
   p1Prevented: number; // Visites P1 évitées grâce aux relevés HACCP 10s
@@ -402,6 +404,7 @@ export interface LiveActionRecord {
   chargeKg?: number;
   temperatureC?: number | null;
   symptomText?: string;
+  oneTimeSavingsEur: number;
   cashUnlockedEur: number;
   recurringResultEurYr: number;
   savCallsAvoided: number;
@@ -421,6 +424,7 @@ export type HaccpEntry = Pick<
 >;
 
 export interface SharedStateResponse {
+  processed: Record<string, boolean>;
   confirmedVisits: Record<string, string>;
   reassignedVisits: Record<string, string>;
   haccpLog: HaccpEntry[];

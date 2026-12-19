@@ -145,9 +145,9 @@ export function assessReport(machine: MachineItem, symptomText: string, temperat
     hasHard,
     urgent,
     impactDelta: {
-      recurringResultEurYr: urgent ? 0 : 95,
+      recurringResultEurYr: 0,
       savCallsAvoided: urgent ? 1 : 2,
-      p1Prevented: urgent ? 0 : 1,
+      p1Prevented: 0,
     },
   };
 }

@@ -1,14 +1,16 @@
 import { parseReading } from "../src/components/pass/reading";
-import { expect, test } from "bun:test";
+import { beforeEach, expect, test } from "bun:test";
 import { NextRequest } from "next/server";
 import { POST as diagnose } from "../src/app/api/diagnose/route";
-import { GET as state, POST as act } from "../src/app/api/state/route";
+import { DELETE as reset, GET as state, POST as act } from "../src/app/api/state/route";
 import { getClientDetail, getClientsIndex, getOverview } from "../src/lib/data";
 
 // Keep test actions in memory and exercise the offline diagnosis.
 for (const key of ["ANTHROPIC_API_KEY", "GEMINI_API_KEY", "UPSTASH_REDIS_REST_URL", "KV_REST_API_URL"]) {
   delete process.env[key];
 }
+
+beforeEach(async () => { await reset(); });
 
 const client = getClientDetail("CLI-14483");
 const clientRef = client.clientRef;
@@ -42,7 +44,7 @@ test("noise alone stays preventive unless the temperature triggers an alert", as
     const result = await response.json();
     expect(result.mode).toBe("deterministic-catalog");
     expect(result.suggestedPriority).toStartWith(priority);
-    expect(result.impactDelta.p1Prevented).toBe(priority === "P1" ? 0 : 1);
+    expect(result.impactDelta.p1Prevented).toBe(0);
   }
 });
 
@@ -250,7 +252,8 @@ test("simultaneous invoice and stock actions both reach the three stage counters
   const after = (await (await state()).json()).counters;
   expect(after.actionsCount - before.actionsCount).toBe(2);
   expect(after.cashUnlockedEur - before.cashUnlockedEur).toBeCloseTo(invoice.montantTtc);
-  expect(after.recurringResultEurYr - before.recurringResultEurYr).toBe(95);
+  expect(after.recurringResultEurYr).toBe(0);
+  expect(after.oneTimeSavingsEur).toBe(95);
   expect(after.savCallsAvoided - before.savCallsAvoided).toBe(3);
 });
 
@@ -258,4 +261,14 @@ test("display reading keeps decimals and rejects missing or ambiguous values", (
   expect(parseReading("−18,5 °C")).toBe(-18.5);
   expect(parseReading("0")).toBe(0);
   for (const text of ["", "12 18", "18°F", "E4", "−", "118"]) expect(parseReading(text)).toBeNull();
+});
+
+test("requests are not sales and repeat pickups are counted once", async () => {
+  const request = await (await post(act, { type: "request_faas_switch", clientRef, equipementId })).json();
+  expect(request.counters).toMatchObject({ cashUnlockedEur: 0, recurringResultEurYr: 0, p1Prevented: 0 });
+  const pickup = { type: "unlock_stock_part", clientRef: "CLI-15663", planifId: "PLAN-2026-0007" };
+  await post(act, pickup);
+  const next = await (await post(act, pickup)).json();
+  expect(next.counters.oneTimeSavingsEur).toBe(95);
+  expect(next.processed["unlock_stock_part:" + pickup.planifId]).toBe(true);
 });
