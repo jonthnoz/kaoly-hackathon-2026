@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { ExternalLink, RotateCcw, Search, Volume2 } from "lucide-react";
+import { ExternalLink, RotateCcw, Search } from "lucide-react";
 import type { ClientSummary, ClientsSearchResponse, OverviewData } from "@/lib/types";
-import { speakFr } from "@/components/pass/api";
 import { displayName } from "@/components/pass/ui";
 import Dispatch from "./Dispatch";
+import BriefCard from "@/components/pass/BriefCard";
 import Counters from "./Counters";
 import { useOrigin, useSharedState, useWeather } from "./useShared";
 
@@ -176,11 +176,8 @@ export default function Desk({ overview }: { overview: OverviewData }) {
               <h2 className="text-[15px] font-bold">Côté technicien</h2>
               {brief ? (
                 <>
-                  <div className="text-[13px] text-[#B9C6D3]">Pour {brief.technicienNom} · SMS + message vocal</div>
-                  <p className="rounded-xl bg-[#1E3245] p-3 text-sm leading-relaxed">{brief.voiceScriptFr}</p>
-                  <button onClick={() => speakFr(brief.voiceScriptFr)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white font-semibold text-[#142231]">
-                    <Volume2 size={18} aria-hidden="true" /> Écouter
-                  </button>
+                  <div className="text-[13px] text-[#B9C6D3]">Fiche de départ de {brief.technicienNom}, sur son téléphone</div>
+                  <BriefCard brief={brief} dark />
                 </>
               ) : (
                 <p className="text-sm leading-relaxed text-[#D5DEE7]">

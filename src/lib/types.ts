@@ -335,6 +335,7 @@ export interface DiagnosisResponse {
     technicienNom: string;
     smsText: string;
     voiceScriptFr: string;
+    card?: TechBriefCard;
   };
   impactDelta: {
     recurringResultEurYr: number; // Coût direct revisite/P1 évitée (~95 €)
@@ -365,6 +366,14 @@ export interface TribunalCounters {
   p1Prevented: number; // Visites P1 évitées grâce aux relevés HACCP 10s
   fgasFixed: number; // Plaques F-Gas Lyon complétées / infractions bloquées
   actionsCount: number;
+}
+
+/** Fiche de départ du technicien : 4 lignes, rien de plus. */
+export interface TechBriefCard {
+  quand: string;
+  ou: string;
+  quoi: string;
+  prendre: string;
 }
 
 export type LiveActionType =
@@ -401,6 +410,7 @@ export interface LiveActionRecord {
     technicienNom: string;
     smsText: string;
     voiceScriptFr: string;
+    card?: TechBriefCard;
   };
 }
 

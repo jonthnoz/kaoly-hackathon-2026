@@ -101,14 +101,21 @@ export async function POST(req: NextRequest) {
           : visit.stockVansSameBranch > 0
           ? `${visit.stockVansSameBranch} en véhicule à ${visit.agence}`
           : `${visit.stockOtherBranch} à l’autre agence, transfert à organiser`;
-        const part = visit.pieceLibelle?.toLowerCase() || visit.pieceAttendue;
+        const part = visit.pieceLibelle?.toLowerCase() || visit.pieceAttendue || "pièce";
+        const partCap = part.charAt(0).toUpperCase() + part.slice(1);
         const [hour, minute] = visit.creneauPrevu.split("-")[0].split(":").map(Number);
         const start = minute ? `${hour} heures ${minute}` : `${hour} heures`;
         const day = visit.datePrevue.slice(5).split("-").reverse().join("/");
         techBrief = {
           technicienNom: visit.technicienNom,
           smsText: `${visit.priorite} · ${day} ${visit.creneauPrevu} · ${client.name} · ${visit.planifId}\n${visit.pieceAttendue} — ${pickup}. Confirmer le retrait avant départ.`,
-          voiceScriptFr: `Pour ${client.name}, pièce à récupérer avant ${start}. ${part}, ${pickup}.`,
+          voiceScriptFr: `Pour ${client.name}, pièce à récupérer avant ${start} : ${part}, ${pickup}.`,
+          card: {
+            quand: `${day}, ${visit.creneauPrevu.replace("-", " – ")}`,
+            ou: `${client.name} · ${client.address}, ${client.city}`,
+            quoi: visit.equipementLabel,
+            prendre: `${partCap} · ${pickup}`,
+          },
         };
       }
     } else if (body.type === "fix_fgas_violation") {
@@ -130,6 +137,12 @@ export async function POST(req: NextRequest) {
         technicienNom: tech.nom,
         smsText: `${visit.planifId} · ${visit.datePrevue} · ${visit.creneauPrevu} · ${client.name} · ${visit.equipementLabel}. Vérifier l’habilitation avant intervention.`,
         voiceScriptFr: `Bonjour ${tech.nom}. Vous reprenez la visite chez ${client.name} sur ${visit.equipementLabel}. Vérifiez votre habilitation avant le départ.`,
+        card: {
+          quand: `${visit.datePrevue.slice(5).split("-").reverse().join("/")}, ${visit.creneauPrevu.replace("-", " – ")}`,
+          ou: `${client.name} · ${client.address}, ${client.city}`,
+          quoi: visit.equipementLabel,
+          prendre: "Habilitation F-Gas à vérifier avant le départ",
+        },
       };
     } else if (body.type === "haccp_ok") {
       savCallsAvoided = 1;
