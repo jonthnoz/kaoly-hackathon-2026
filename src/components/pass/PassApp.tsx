@@ -107,7 +107,7 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
         {tab !== "machines" && <div className="text-sm text-[#D5DEE7]">{client.address}, {client.city}</div>}
       </header>
 
-      <main className="flex-1 overflow-y-auto p-4 pb-6 md:pb-6">
+      <main data-guide="pass-main" className="flex-1 overflow-y-auto p-4 pb-6 md:pb-6">
         {tab === "visite" && <TabVisite client={client} done={done} markDone={markDone} goMachines={() => selectTab("machines")} />}
         {tab === "machines" && (
           <TabMachines fromLink={tabNonce === 0} key={tabNonce} client={client} done={done} markDone={markDone} register={register} setRegister={setRegister} />

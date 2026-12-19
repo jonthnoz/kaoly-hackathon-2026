@@ -21,7 +21,7 @@ export default async function PassPage({
   return (
     <>
       <PassApp clientRef={decodeURIComponent(clientRef)} initialTab={initialTab} />
-      <Guide tour="client" />
+      <Guide />
     </>
   );
 }

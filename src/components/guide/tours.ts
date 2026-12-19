@@ -1,116 +1,131 @@
-import { DEMO_CLIENT, DEMO_TECH } from "@/components/nav/DemoTabs";
+import type { LogoState } from "@/components/Logo";
 
-/** Une étape du guide : un élément à montrer (sélecteur CSS, facultatif), un titre et une ou deux phrases. */
-export type GuideStep = { target?: string; title: string; text: string };
+/**
+ * La visite guidée de la démo : une seule histoire, de bout en bout, sur les 3 écrans.
+ * Chaque étape dit sur quel écran elle se joue ; « Suivant » y emmène si besoin.
+ */
+export const SCREENS = {
+  agence: { href: "/equipe", label: "Tableau de bord" },
+  releves: { href: "/pass/CLI-15663?tab=machines", label: "Client" },
+  visite: { href: "/pass/CLI-15663?tab=visite", label: "Client" },
+  tech: { href: "/tech/CLI-15663/PLAN-2026-0007", label: "Technicien" },
+} as const;
+export type Screen = keyof typeof SCREENS;
 
-export type Tour = {
-  /** Élément attendu avant de lancer le guide automatiquement (la page a fini de charger). */
-  readyOn: string;
-  steps: GuideStep[];
-  /** Dernière étape : bouton pour passer à l'écran suivant de la démo. */
-  next?: { href: string; label: string };
+export const PHASES = [
+  "Le problème",
+  "Le client signale",
+  "L'agence voit et agit",
+  "Le technicien part",
+  "Le client suit en direct",
+  "Réparé et confirmé",
+  "Les résultats",
+] as const;
+
+export type StoryStep = {
+  screen: Screen;
+  /** Numéro de phase (1 à 7). */
+  phase: number;
+  /** Élément(s) à montrer : le premier trouvé et visible est utilisé ; sinon la carte est centrée. */
+  target?: string[];
+  title: string;
+  text: string;
+  /** Avatar : état du logo animé. */
+  mood: LogoState;
+  /** Le présentateur doit cliquer l'élément montré (il reste cliquable). */
+  act?: boolean;
+  /** Passe tout seul à l'étape suivante quand cet élément apparaît. */
+  advanceWhen?: string;
 };
 
-const g = (name: string) => `[data-guide="${name}"]`;
+const g = (...names: string[]) => names.map((n) => `[data-guide="${n}"]`);
 
-export const TOURS = {
-  dashboard: {
-    readyOn: g("queue"),
-    steps: [
-      {
-        title: "Bienvenue sur Froid-Pass",
-        text: "Voici le poste de l'agence Brévane. Tout ce qui se passe chez les restaurants et sur la route arrive ici, en direct.",
-      },
-      {
-        target: g("queue"),
-        title: "La file des signalements",
-        text: "Chaque signalement des restaurants arrive ici dès qu'il est envoyé. Le plus urgent est toujours en haut.",
-      },
-      {
-        target: g("queue-row"),
-        title: "Ouvrez un dossier",
-        text: "Cliquez une ligne : le dossier s'ouvre avec l'action à faire, par exemple « Réserver la pièce pour le technicien ».",
-      },
-      {
-        target: g("techs"),
-        title: "Les techniciens",
-        text: "Qui est en route, son heure d'arrivée et sa position sur la carte. Plus bas, les interventions prévues.",
-      },
-      {
-        target: g("kpis"),
-        title: "Les résultats",
-        text: "Ces chiffres bougent à chaque action : urgences, techniciens en route, argent gagné et récupéré.",
-      },
-      {
-        target: g("tabs"),
-        title: "La suite : le restaurateur",
-        text: "Passez à l'onglet Client pour voir le téléphone du restaurant. Tout est relié : une action ici s'affiche là-bas en quelques secondes.",
-      },
-    ],
-    next: { href: DEMO_CLIENT, label: "Voir l'écran Client" },
+export const STORY: StoryStep[] = [
+  // 1 · Le problème
+  {
+    screen: "agence", phase: 1, mood: "alert",
+    title: "Brévane doit trouver 1 M€",
+    text: "Brévane, 150 salariés, est sous la protection du tribunal. Elle doit gagner 1 million d'euros de plus par an.",
   },
-  client: {
-    readyOn: g("pass-header"),
-    steps: [
-      {
-        target: g("pass-header"),
-        title: "Le téléphone du restaurateur",
-        text: "Rien à installer : il scanne le QR code collé sur sa machine et sa fiche s'ouvre.",
-      },
-      {
-        target: g("trip"),
-        title: "Le technicien, comme une livraison",
-        text: "Mission acceptée, pièce chargée, en route avec la carte et l'heure d'arrivée, puis réparé. Tout se met à jour tout seul.",
-      },
-      {
-        target: g("tab-machines"),
-        title: "Un relevé en 10 secondes",
-        text: "Il prend en photo l'écran de température de son frigo. L'IA lit le chiffre et prévient l'agence si ça chauffe.",
-      },
-      {
-        target: g("tab-compte"),
-        title: "Mon compte",
-        text: "Ses factures, son contrat et l'historique de ses machines, au même endroit.",
-      },
-      {
-        target: g("tabs"),
-        title: "La suite : le technicien",
-        text: "Passez à l'onglet Technicien et appuyez sur « J'accepte la mission » : vous verrez ce suivi avancer ici.",
-      },
-    ],
-    next: { href: DEMO_TECH, label: "Voir l'écran Technicien" },
+  {
+    screen: "agence", phase: 1, mood: "idle", target: g("kpis"),
+    title: "L'objectif, suivi en direct",
+    text: "Ces compteurs montrent ce que l'outil rapporte. Suivons un dépannage pour les voir monter.",
   },
-  tech: {
-    readyOn: g("tech-header"),
-    steps: [
-      {
-        target: g("tech-header"),
-        title: "Le téléphone du technicien",
-        text: "Une seule mission à l'écran, rien d'autre à chercher.",
-      },
-      {
-        target: g("tech-progress"),
-        title: "Où en est la mission",
-        text: "Les étapes, de l'acceptation à la réparation. Chacune s'affiche aussitôt chez le client et à l'agence.",
-      },
-      {
-        target: g("tech-brief"),
-        title: "La fiche de départ",
-        text: "Quand, où, quelle machine, quelle pièce prendre : 4 lignes, à lire ou à écouter. Sur la route, elle devient un mode conduite.",
-      },
-      {
-        target: g("tech-action"),
-        title: "Un seul gros bouton",
-        text: "J'accepte, la pièce est dans le camion, je pars, je suis arrivé, c'est réparé. L'arrivée se détecte toute seule à moins de 150 m.",
-      },
-      {
-        target: g("tabs"),
-        title: "Retour à l'agence",
-        text: "Revenez au Tableau de bord : la file et les chiffres ont bougé. « Recommencer la mission » remet cette démo à zéro.",
-      },
-    ],
-    next: { href: "/equipe", label: "Voir le Tableau de bord" },
+  // 2 · Le client signale
+  {
+    screen: "releves", phase: 2, mood: "idle", target: g("pass-header"),
+    title: "Le téléphone du restaurateur",
+    text: "Rien à installer : il scanne le QR code collé sur son frigo, et sa fiche s'ouvre.",
   },
-} satisfies Record<string, Tour>;
-
-export type TourName = keyof typeof TOURS;
+  {
+    screen: "releves", phase: 2, mood: "thinking", target: g("reading", "pass-main"), act: true,
+    title: "Un relevé en 10 secondes",
+    text: "Il tape la température ou photographie l'écran du frigo : l'IA lit le chiffre. Cliquez ici pour essayer.",
+  },
+  // 3 · L'agence voit et agit
+  {
+    screen: "agence", phase: 3, mood: "live", target: g("queue"),
+    title: "Le signalement arrive ici",
+    text: "Chaque alerte des restaurants arrive en direct dans cette file. La plus urgente est en haut.",
+  },
+  {
+    screen: "agence", phase: 3, mood: "idle", target: ['tr[data-ref="CLI-15663"]', ...g("queue-row")], act: true, advanceWhen: '[data-guide="drawer"]',
+    title: "Ouvrez le dossier",
+    text: "Cliquez sur la ligne Épicerie Express : son dossier s'ouvre à droite.",
+  },
+  {
+    screen: "agence", phase: 3, mood: "idle", target: g("action", "drawer"), act: true,
+    title: "L'action recommandée",
+    text: "Froid-Pass propose quoi faire : ici, réserver la pièce pour le technicien. Cliquez sur le bouton vert.",
+  },
+  // 4 · Le technicien part
+  {
+    screen: "tech", phase: 4, mood: "idle", target: g("tech-brief", "tech-drive"),
+    title: "Sa fiche de départ",
+    text: "Quand, où, quelle machine, quelle pièce : 4 lignes, à lire ou à écouter.",
+  },
+  {
+    screen: "tech", phase: 4, mood: "idle", target: g("tech-action"), act: true, advanceWhen: '[data-guide="tech-drive"]',
+    title: "Un seul gros bouton",
+    text: "Cliquez « J'accepte la mission », puis « La pièce est dans le camion », puis « Je pars ».",
+  },
+  {
+    screen: "tech", phase: 4, mood: "live", target: g("tech-drive", "tech-progress"),
+    title: "Le mode conduite",
+    text: "L'heure d'arrivée s'affiche et la position est partagée. L'arrivée se détecte toute seule à moins de 150 m.",
+  },
+  // 5 · Le client suit en direct
+  {
+    screen: "visite", phase: 5, mood: "live", target: g("trip"),
+    title: "Il suit son technicien",
+    text: "Comme une livraison : la carte, l'heure d'arrivée et chaque étape. Plus besoin d'appeler l'agence.",
+  },
+  // 6 · Réparé et confirmé
+  {
+    screen: "tech", phase: 6, mood: "idle", target: g("tech-action"), act: true,
+    title: "Terminer l'intervention",
+    text: "Cliquez « Je suis arrivé », puis « C'est réparé ».",
+  },
+  {
+    screen: "visite", phase: 6, mood: "done", target: g("trip-confirm", "trip"), act: true,
+    title: "« Tout fonctionne ? »",
+    text: "Le restaurateur confirme d'un geste. C'est ajouté à l'historique de la machine.",
+  },
+  // 7 · Les résultats
+  {
+    screen: "agence", phase: 7, mood: "live", target: g("kpis"),
+    title: "Les chiffres ont bougé",
+    text: "Chaque action fait monter le gain par an et l'argent récupéré, en direct.",
+  },
+  {
+    screen: "agence", phase: 7, mood: "idle", target: g("direction"), act: true,
+    title: "Le volet Direction",
+    text: "Cliquez ici : finances, coût de l'IA et simulateur pour atteindre 1 M€ par an.",
+  },
+  {
+    screen: "agence", phase: 7, mood: "done",
+    title: "Tout est relié",
+    text: "Client, agence et technicien voient la même chose au même moment. Fin de la visite, merci !",
+  },
+];

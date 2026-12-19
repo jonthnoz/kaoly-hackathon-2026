@@ -193,7 +193,7 @@ export default function TechApp({ clientRef, planifId }: { clientRef: string; pl
       </Card>
 
       {step === "en_route" ? (
-        <div data-guide="tech-brief" className="flex flex-col gap-2.5 rounded-xl bg-[#1F3A3D] p-4 text-white">
+        <div data-guide="tech-drive" className="flex flex-col gap-2.5 rounded-xl bg-[#1F3A3D] p-4 text-white">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#A9C7C0]">
             <Car size={16} aria-hidden="true" /> Mode conduite · ne touchez pas le téléphone
           </div>

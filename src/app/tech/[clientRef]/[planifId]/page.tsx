@@ -9,7 +9,7 @@ export default async function TechPage({ params }: { params: Promise<{ clientRef
   return (
     <>
       <TechApp clientRef={decodeURIComponent(clientRef)} planifId={decodeURIComponent(planifId)} />
-      <Guide tour="tech" />
+      <Guide />
     </>
   );
 }

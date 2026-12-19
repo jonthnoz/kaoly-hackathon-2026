@@ -102,7 +102,7 @@ export default function TripTracker({ clientRef, visit, onProblem, onStarted }: 
       )}
 
       {steps.done && (
-        <div className="flex flex-col gap-2.5 border-t border-[#E7EBEF] pt-3">
+        <div data-guide="trip-confirm" className="flex flex-col gap-2.5 border-t border-[#E7EBEF] pt-3">
           {trip?.report && <p className="rounded-xl bg-[#F3F5F7] p-3 text-sm leading-relaxed">« {trip.report} » — {name}</p>}
           {clientOk === null ? (
             <>

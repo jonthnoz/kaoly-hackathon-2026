@@ -57,7 +57,7 @@ export default function TabMachines(props: Props) {
   return (
     <div className="flex flex-col gap-3.5">
       {client.machines.some(needsReading) && (
-        <Card className="flex flex-col gap-3">
+        <Card data-guide="reading" className="flex flex-col gap-3">
           {next ? <>
             <div className="flex items-center justify-between text-sm font-medium text-[#4A5866]">
               <span>{rhythm === "weekly" ? "Cette semaine" : "Aujourd’hui"}</span>
