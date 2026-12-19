@@ -99,6 +99,7 @@ function VisitCard({
 
   return (
     <>
+      {(!needsReassign || confirmed) && <TripTracker clientRef={client.clientRef} visit={v} onProblem={goMachines} onStarted={setTripStarted} />}
       <Card className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
           <Kicker>{v.type === "revisite" ? "Votre réparation" : v.type === "preventive" ? "Visite d'entretien" : "Votre dépannage"}</Kicker>
@@ -110,7 +111,7 @@ function VisitCard({
             <li key={s.label} className="flex items-center gap-3 text-sm">
               <span
                 className={`flex h-7 w-7 flex-none items-center justify-center rounded-full text-sm font-bold ${
-                  s.ok ? "bg-[#146C3A] text-white" : "border-2 border-[#0A58A8] text-[#0A58A8]"
+                  s.ok ? "bg-[#146C3A] text-white" : "border-2 border-[#1F7A63] text-[#1F7A63]"
                 }`}
               >
                 {s.ok ? "✓" : i + 1}
@@ -121,7 +122,6 @@ function VisitCard({
         </ol>}
       </Card>
 
-      {(!needsReassign || confirmed) && <TripTracker clientRef={client.clientRef} visit={v} onProblem={goMachines} onStarted={setTripStarted} />}
 
       {needsReassign && (
         <Card className="flex flex-col gap-2 border-[#F2C9AE] bg-[#FFF8F2]">

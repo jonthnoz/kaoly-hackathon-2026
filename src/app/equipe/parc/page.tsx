@@ -63,7 +63,7 @@ export default function Parc() {
               <div>
                 <div
                   className={
-                    r.priority === 0 ? "font-bold text-[#9A3A08]" : "font-bold text-[#08467F]"
+                    r.priority === 0 ? "font-bold text-[#9A3A08]" : "font-bold text-[#165A49]"
                   }
                 >
                   {r.title}
@@ -108,7 +108,7 @@ export default function Parc() {
             )}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
               <a
-                className="font-semibold text-[#08467F]"
+                className="font-semibold text-[#165A49]"
                 href={
                   "/pass/" +
                   r.clientRef +
@@ -119,7 +119,7 @@ export default function Parc() {
               </a>
               {!r.reviewed && (
                 <button
-                  className="rounded-lg bg-[#E6F0FA] px-3 py-2 font-semibold text-[#08467F]"
+                  className="rounded-lg bg-[#E2F2EC] px-3 py-2 font-semibold text-[#165A49]"
                   onClick={async () => {
                     try {
                       await postAction({

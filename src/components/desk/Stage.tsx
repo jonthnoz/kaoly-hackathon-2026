@@ -22,7 +22,7 @@ export default function Stage({ overview }: { overview: OverviewData }) {
             <h1 className="font-display text-3xl font-bold lg:text-4xl">Scannez un cas ou ouvrez sa fiche.</h1>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <button className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#142231] transition hover:bg-[#E6F0FA]" onClick={() => display.current?.showModal()}>
+            <button className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#142231] transition hover:bg-[#E2F2EC]" onClick={() => display.current?.showModal()}>
               Thermomètre test (−18 °C)
             </button>
             <a href="/pass/CLI-12939?tab=compte" className="rounded-full border border-[#3A4D60] px-4 py-2 text-sm font-semibold text-white transition hover:border-white">
@@ -48,7 +48,7 @@ export default function Stage({ overview }: { overview: OverviewData }) {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:gap-5">
           {overview.heroes.map((h) => (
             <a href={"/pass/" + h.clientRef + "?tab=" + h.defaultTab + (h.heroNumber === 1 ? "&machine=EQ-156841" : "")} key={h.clientRef} className="flex flex-col items-center gap-2 rounded-3xl bg-white p-3 2xl:gap-3 2xl:p-5 text-center text-[#142231]">
-              <div className="text-xs font-semibold uppercase tracking-wide text-[#08467F]">Cas {h.heroNumber} · {plainTag(h.tag)}</div>
+              <div className="text-xs font-semibold uppercase tracking-wide text-[#165A49]">Cas {h.heroNumber} · {plainTag(h.tag)}</div>
               {origin ? (
                 <QRCodeSVG value={`${origin}/pass/${h.clientRef}?tab=${h.defaultTab}${h.heroNumber === 1 ? "&machine=EQ-156841" : ""}`} size={220} level="M" className="h-auto w-full max-w-[min(26dvh,220px)]" />
               ) : (

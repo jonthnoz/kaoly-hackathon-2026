@@ -10,8 +10,8 @@
   --color-muted: #4a5866;      /* texte secondaire */
   --color-line: #d9dfe5;       /* bordures */
   --color-canvas: #f3f5f7;     /* fond de page */
-  --color-brand: #0a58a8;      /* action principale, liens, logo */
-  --color-brand-soft: #e6f0fa;
+  --color-brand: #1f7a63;      /* action principale, liens, logo */
+  --color-brand-soft: #e2f2ec;
   --color-ok: #146c3a;         /* tout va bien, validé */
   --color-ok-soft: #e7f5ec;
   --color-warn: #b4470b;       /* à faire, urgence */
@@ -25,7 +25,7 @@
 
   /* En couche « base » pour que les classes text-* des composants restent prioritaires. */
   a {
-    color: #0a58a8;
+    color: #1f7a63;
   }
 }
 
@@ -34,7 +34,7 @@
 @keyframes fp-flash { 0% { background: #fff3c4; } 100% { background: transparent; } }
 @keyframes fp-pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes fp-draw { to { stroke-dashoffset: 0; } }
-@keyframes fp-pulse { 0% { box-shadow: 0 0 0 0 rgba(10, 88, 168, 0.55); } 100% { box-shadow: 0 0 0 16px rgba(10, 88, 168, 0); } }
+@keyframes fp-pulse { 0% { box-shadow: 0 0 0 0 rgba(31, 122, 99, 0.55); } 100% { box-shadow: 0 0 0 16px rgba(31, 122, 99, 0); } }
 @keyframes fp-bump { 0% { color: inherit; } 30% { color: #146c3a; transform: scale(1.06); } 100% { transform: none; } }
 @keyframes fp-step { 0% { transform: scale(0.3); } 70% { transform: scale(1.35); } 100% { transform: scale(1); } }
 .fp-new { animation: fp-slide-in 0.45s ease-out, fp-flash 2.2s ease-out; border-radius: 8px; }
@@ -66,3 +66,34 @@ a:hover > .fp-logo-idle .fp-logo-flake { animation: fp-spin 1.2s ease-in-out 1; 
 @media (prefers-reduced-motion: reduce) {
   .fp-logo *, .fp-logo { animation: none !important; }
 }
+
+/* ===== Salle de contrôle ===== */
+@keyframes fp-ring { 0% { box-shadow: 0 0 0 0 var(--c); } 100% { box-shadow: 0 0 0 14px transparent; } }
+.fp-incident { animation: fp-ring 1.8s ease-out infinite; }
+.leaflet-tooltip.fp-tip { background: #fff; color: #1d2b36; border: 1px solid #d6dbde; border-radius: 6px; font: 600 12px/1.3 Inter, sans-serif; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+.leaflet-tooltip.fp-tip::before { display: none; }
+.leaflet-tooltip.fp-tip-tech { color: #1f7a63; }
+@keyframes fp-drawer { from { transform: translateX(100%); } to { transform: none; } }
+.fp-drawer { animation: fp-drawer 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes fp-fade { from { opacity: 0; } to { opacity: 1; } }
+.fp-fade { animation: fp-fade 0.2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .fp-incident, .fp-drawer, .fp-fade { animation: none !important; } }
+
+/* Mascotte « Glaçon » */
+@media (prefers-reduced-motion: no-preference) {
+  .fp-mascot-idle .fp-mascot-body, .fp-mascot-live .fp-mascot-body { animation: fp-m-float 3s ease-in-out infinite; }
+  .fp-mascot-eyes { animation: fp-m-blink 4s infinite; transform-origin: 60px 60px; }
+  .fp-mascot-dots circle { animation: fp-m-dot 1.2s ease-in-out infinite; }
+  .fp-mascot-dots circle:nth-child(2) { animation-delay: .2s; }
+  .fp-mascot-dots circle:nth-child(3) { animation-delay: .4s; }
+  .fp-mascot-waves { animation: fp-m-dot 1.2s ease-in-out infinite; }
+  .fp-mascot-done .fp-mascot-body { animation: fp-m-hop .9s ease-in-out infinite; }
+  .fp-mascot-star { animation: fp-spin 2.4s linear infinite; transform-box: fill-box; transform-origin: center; }
+  .fp-mascot-alert .fp-mascot-body { animation: fp-shake .5s ease-in-out infinite; }
+  .fp-mascot-antenna { animation: fp-spin 6s linear infinite; transform-box: fill-box; transform-origin: center; }
+}
+@keyframes fp-m-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+@keyframes fp-m-hop { 0%,100% { transform: translateY(0) } 40% { transform: translateY(-8px) } }
+@keyframes fp-m-blink { 0%,92%,100% { transform: scaleY(1) } 95% { transform: scaleY(.1) } }
+@keyframes fp-m-dot { 0%,100% { opacity: .35 } 50% { opacity: 1 } }
+.fp-mascot-body, .fp-mascot-eyes { transform-box: fill-box; transform-origin: center; }

@@ -1,8 +1,6 @@
-import { pool } from "@/lib/portfolio";
-import { getOverview } from "@/lib/data";
-import Home from "@/components/desk/Home";
+import { redirect } from "next/navigation";
 
-/** Accueil : l'idée en une phrase et les 4 espaces (équipe, techniciens, client, technicien). */
+/** La démo tient en 3 écrans : on arrive directement sur le tableau de bord interne. */
 export default function HomePage() {
-  return <Home pool={pool} overview={getOverview()} />;
+  redirect("/equipe");
 }
