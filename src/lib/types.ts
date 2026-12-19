@@ -259,7 +259,21 @@ export interface RecentVisitItem {
   compteRendu: string;
 }
 
+export interface Study {
+  id: string;
+  machine: string;
+  failures: number;
+  repairs: number;
+  energy: number;
+  rent: number;
+  gain: number;
+  study: boolean;
+}
+
 export interface ClientPassDetail {
+  study?: Study;
+  maintenanceFee?: number;
+  callbackRequested?: boolean;
   rhythm?: Rhythm;
   canReadPhoto?: boolean;
   clientRef: string;
@@ -384,6 +398,7 @@ export type LiveActionType =
   | "confirm_visit"
   | "set_rhythm"
   | "review_machine"
+  | "request_maintenance"
   | "haccp_ok"
   | "haccp_signal_faible"
   | "unlock_stock_part"
@@ -430,6 +445,7 @@ export type HaccpEntry = Pick<
 export interface SharedStateResponse {
   rhythms: Record<string, Rhythm>;
   reviewed: Record<string, string>;
+  callbacks: Record<string, { clientRef: string; timestamp: string; equipment?: string }>;
   processed: Record<string, boolean>;
   confirmedVisits: Record<string, string>;
   reassignedVisits: Record<string, string>;

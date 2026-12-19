@@ -1,3 +1,4 @@
+import { studyFor, maintenanceFee } from "@/lib/portfolio";
 import { NextRequest, NextResponse } from "next/server";
 import { getClientDetail, withReportedCharge } from "@/lib/data";
 import { planVisit } from "@/lib/dispatch";
@@ -23,8 +24,16 @@ export async function GET(
     withReportedCharge(m, shared.fgasChargePatches[m.equipementId])
   );
 
+  const openInvoices = detail.openInvoices.filter(inv => !shared.processed["pay_invoice:" + inv.numero]);
+  const study = studyFor(detail.clientRef);
+  const callbackKey = study?.study ? study.id : detail.clientRef;
   return NextResponse.json({
     ...detail,
+    study: study?.study ? study : undefined,
+    maintenanceFee: maintenanceFee(detail.clientRef),
+    callbackRequested: !!shared.callbacks[callbackKey],
+    openInvoices,
+    overdueTotalTtc: openInvoices.reduce((total, inv) => total + (inv.daysOverdue > 0 ? inv.montantTtc : 0), 0),
     rhythm: shared.rhythms[detail.clientRef] ?? "daily",
     canReadPhoto: !!process.env.ANTHROPIC_API_KEY,
     liveVisits: detail.liveVisits.map((visit) => ({

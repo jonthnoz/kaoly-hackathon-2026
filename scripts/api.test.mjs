@@ -301,3 +301,34 @@ test("the bakery routine uses local days and weeks and syncs across phones", asy
   expect(result.latestTechBrief).toBeNull();
   expect(result.counters.recurringResultEurYr).toBe(0);
 });
+
+test("a study opens an agency callback, payment clears only the invoice", async () => {
+  const { GET: pass } = await import("../src/app/api/pass/[clientRef]/route");
+  const { GET: parc } = await import("../src/app/api/portfolio/route");
+  const clientRef = "CLI-12939";
+  const get = async () => (await pass(null, {params:Promise.resolve({clientRef})})).json();
+  const account = await get();
+  expect(account.study).toMatchObject({id:"EQ-138778", repairs:1389, gain:253});
+  const equipementId = account.study.id;
+  const action = {clientRef,equipementId,type:"request_faas_switch"};
+  expect((await post(act,action)).status).toBe(200);
+  expect((await get()).callbackRequested).toBe(true);
+  expect((await (await parc()).json())[0]).toMatchObject({equipment:equipementId,callback:true,reviewed:false});
+  expect((await (await state()).json()).counters.recurringResultEurYr).toBe(0);
+  await post(act,{...action,type:"review_machine"});
+  expect((await (await parc()).json()).find(r=>r.key===equipementId).reviewed).toBe(true);
+  const invoiceNumber=account.openInvoices[0].numero;
+  await post(act,{clientRef,type:"pay_invoice",invoiceNumber});
+  expect((await get()).openInvoices.some(i=>i.numero===invoiceNumber)).toBe(false);
+});
+
+test("agency triage puts temperature before maintenance and keeps reviewed readings", async () => {
+  const {GET:parc}=await import("../src/app/api/portfolio/route");
+  const rows=async()=> (await parc()).json();
+  await post(act,{clientRef:"CLI-10016",type:"request_maintenance"});
+  expect((await rows())[0].clientRef).toBe("CLI-10016");
+  await post(act,{clientRef,equipementId,type:"haccp_signal_faible",temperatureC:-5,symptomText:"Écart"});
+  expect((await rows())[0]).toMatchObject({equipment:equipementId,priority:0});
+  await post(act,{clientRef,equipementId,type:"review_machine"});
+  expect((await rows()).find(r=>r.key===equipementId).reviewed).toBe(true);
+});

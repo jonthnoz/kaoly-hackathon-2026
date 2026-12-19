@@ -67,6 +67,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
               Repérez les visites bloquées et préparez le départ du technicien.
             </p>
           </div>
+          <a href="/equipe/parc" className="text-sm font-semibold">Suivi du parc →</a>
           <a href="/equipe/techniciens" className="text-sm font-semibold">Voir le suivi des techniciens →</a>
         </section>
 

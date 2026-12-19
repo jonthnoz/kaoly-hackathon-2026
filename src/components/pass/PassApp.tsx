@@ -5,7 +5,7 @@ import { CalendarDays, Snowflake, UserRound } from "lucide-react";
 import type { ClientPassDetail } from "@/lib/types";
 import { needsReading } from "@/lib/routine";
 import { fetchPass, loadDone, registerFromServer, saveDone, type HaccpEntry } from "./api";
-import { displayName } from "./ui";
+import { displayName, eur } from "./ui";
 import TabVisite from "./TabVisite";
 import TabMachines from "./TabMachines";
 import TabCompte from "./TabCompte";
@@ -44,15 +44,15 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
 
   const awaitingAssignment = client?.liveVisits.some((v) => (v.isFgasViolation && v.replacement) || (v.statut === "en_attente_piece" && v.stockAvailableInternally && !v.pickupRequested));
   useEffect(() => {
-    if (!awaitingAssignment) return;
+    if (!tab) return;
     let active = true;
     const interval = setInterval(() => {
       fetchPass(clientRef).then((next) => {
-        if (active) setClient(next);
+        if (active) { setClient(next); setRegister(registerFromServer(next)); }
       }).catch(() => { /* Le prochain rafraîchissement retentera la lecture. */ });
-    }, 2500);
+    }, awaitingAssignment ? 2500 : 5000);
     return () => { active = false; clearInterval(interval); };
-  }, [awaitingAssignment, clientRef]);
+  }, [awaitingAssignment, clientRef, tab]);
 
   const markDone = useCallback(
     (key: string, value = "1") => {
@@ -91,6 +91,7 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
     );
   }
 
+  const due = client.openInvoices.filter(inv => inv.daysOverdue > 0).sort((a,b) => b.daysOverdue-a.daysOverdue)[0];
   const badge: Partial<Record<TabKey, boolean>> = {
     visite: client.liveVisits.some((v) => v.stockAvailableInternally && v.statut === "en_attente_piece"),
     compte: client.openInvoices.length > 0 || client.contracts.some((c) => c.statut !== "actif"),
@@ -109,7 +110,7 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
         {tab === "machines" && (
           <TabMachines fromLink={tabNonce === 0} key={tabNonce} client={client} done={done} markDone={markDone} register={register} setRegister={setRegister} />
         )}
-        {tab === "compte" && <TabCompte onRhythm={rhythm => setClient({ ...client, rhythm })} client={client} done={done} markDone={markDone} />}
+        {tab === "compte" && <TabCompte onUpdate={patch=>setClient(c=>c && ({...c,...patch}))} onRhythm={rhythm => setClient({ ...client, rhythm })} client={client} done={done} markDone={markDone} />}
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 mx-auto grid h-[76px] max-w-[480px] grid-cols-3 border-t border-[#D9DFE5] bg-white pb-[env(safe-area-inset-bottom)]">
@@ -126,7 +127,7 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
                 <Icon size={24} aria-hidden="true" />
                 {badge[key] && !on && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#B4470B]" aria-label="à voir" />}
               </span>
-              {label}
+              {key === "compte" && due && !on ? "Facture " + eur(due.montantTtc) : label}
             </button>
           );
         })}

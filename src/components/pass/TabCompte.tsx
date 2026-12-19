@@ -6,20 +6,26 @@ import { postAction } from "./api";
 import { Btn, Card, DoneNote, Kicker, Pill, displayName, eur, eur0, shortDate } from "./ui";
 
 interface Props {
+  onUpdate: (patch: Partial<ClientPassDetail>) => void;
   onRhythm: (value: "daily" | "weekly") => void;
   client: ClientPassDetail;
   done: Record<string, string>;
   markDone: (key: string, value?: string) => void;
 }
 
-export default function TabCompte({ client, done, markDone, onRhythm }: Props) {
+export default function TabCompte({ onUpdate, client, done, markDone, onRhythm }: Props) {
   const [busy, setBusy] = useState<string | null>(null);
 
+  const [paid,setPaid] = useState("");
   async function run(key: string, payload: Parameters<typeof postAction>[0]) {
     setBusy(key);
     try {
       await postAction(payload);
-      markDone(key);
+      if (payload.type === "pay_invoice") {
+        setPaid("Facture " + payload.invoiceNumber + " réglée · simulation");
+        onUpdate({openInvoices:client.openInvoices.filter(inv=>inv.numero!==payload.invoiceNumber)});
+      } else if (key === "callback") onUpdate({callbackRequested:true});
+      else markDone(key);
     } catch {
       alert("Connexion impossible, réessayez.");
     } finally {
@@ -33,16 +39,54 @@ export default function TabCompte({ client, done, markDone, onRhythm }: Props) {
     : [];
   const pendingQuotes = client.quotes.filter((q) => q.statut === "sans_reponse" || q.statut === "en_attente");
 
+  const invoices = [...client.openInvoices].sort((a,b)=>b.daysOverdue-a.daysOverdue).map((inv) => {
+        const key = `pay:${inv.numero}`;
+        const overdue = inv.daysOverdue > 0;
+        return (
+          <Card key={inv.numero} className="flex flex-col gap-2">
+            <div className="flex items-baseline justify-between gap-2">
+              <div className="text-[15px] font-semibold">Facture {inv.numero}</div>
+              <div className="font-display text-xl font-bold">{eur(inv.montantTtc)}</div>
+            </div>
+            <div className="text-[13px] text-[#4A5866]">
+              {overdue ? `À régler depuis le ${shortDate(inv.dateEcheance)}` : `À régler avant le ${shortDate(inv.dateEcheance)}`} · {inv.nature}
+            </div>
+            <Btn
+                kind="success"
+                disabled={!!busy}
+                onClick={() => run(key, { type: "pay_invoice", clientRef: client.clientRef, invoiceNumber: inv.numero })}
+              >
+                Payer {eur(inv.montantTtc)} · simulation
+              </Btn>
+          </Card>
+        );
+      });
+  const {study,maintenanceFee,clientRef} = client;
   return (
     <div className="flex flex-col gap-3.5">
-      {client.contracts.length === 0 ? (
+      {paid && <DoneNote>{paid}</DoneNote>}
+      {invoices[0]}
+      {invoices.length>1 && <details><summary className="cursor-pointer font-semibold">Autres factures ({invoices.length-1})</summary>{invoices.slice(1)}</details>}
+      {(study || maintenanceFee) && <Card className="flex flex-col gap-2">
+        {study ? <>
+          <strong>{study.machine} · {study.failures} pannes en deux ans</strong>
+          <p>Gain estimé de {eur0(study.gain)}/an avec une location à {eur0(study.rent)} HT/mois, entretien compris.</p>
+          <details className="text-sm"><summary className="cursor-pointer font-semibold">Voir le calcul</summary>
+            Si le remplacement évite {eur0(study.repairs)} de réparations annuelles et économise {eur0(study.energy)} d’énergie, déduction faite de {eur0(study.rent*12)} de loyer annuel. Apport de 0 € sous réserve d’accord du financeur.
+          </details>
+        </> : <><strong>Entretien Essentiel · {eur0(maintenanceFee!)} HT/an</strong><p>Une visite préventive par an. Tarif indicatif à confirmer avec votre agence.</p></>}
+        {client.callbackRequested ? <DoneNote>Demande reçue par votre agence</DoneNote> :
+          <Btn disabled={!!busy} onClick={()=>run("callback",study ? {type:"request_faas_switch",clientRef,equipementId:study.id} : {type:"request_maintenance",clientRef})}>{study ? "Être rappelé pour le remplacement" : "Être rappelé pour l’entretien"}</Btn>}
+      </Card>}
+      {!invoices.length && !paid && <p className="text-sm">Aucune facture à régler</p>}
+      {client.contracts.length === 0 ? (!maintenanceFee && !study && (
         <Card className="flex flex-col gap-2">
           <div className="text-[17px] font-bold">Pas de contrat d'entretien</div>
           <p className="text-sm leading-relaxed text-[#4A5866]">
             Chaque dépannage vous est facturé. Avec un contrat, le déplacement est inclus et on passe en préventif.
           </p>
         </Card>
-      ) : (
+      )) : (
         client.contracts.map((c) => (
           <ContractCard
             key={c.contratId}
@@ -66,39 +110,6 @@ export default function TabCompte({ client, done, markDone, onRhythm }: Props) {
             </div>
           ))}
           <div className="text-[13px] text-[#142231]">On l'ajoute à votre contrat lors du renouvellement.</div>
-        </Card>
-      )}
-
-      {client.openInvoices.map((inv) => {
-        const key = `pay:${inv.numero}`;
-        const overdue = inv.daysOverdue > 0;
-        return (
-          <Card key={inv.numero} className="flex flex-col gap-2">
-            <div className="flex items-baseline justify-between gap-2">
-              <div className="text-[15px] font-semibold">Facture {inv.numero}</div>
-              <div className="font-display text-xl font-bold">{eur(inv.montantTtc)}</div>
-            </div>
-            <div className="text-[13px] text-[#4A5866]">
-              {overdue ? `À régler depuis le ${shortDate(inv.dateEcheance)}` : `À régler avant le ${shortDate(inv.dateEcheance)}`} · {inv.nature}
-            </div>
-            {done[key] ? (
-              <DoneNote>Payée, merci</DoneNote>
-            ) : (
-              <Btn
-                kind="success"
-                disabled={busy === key}
-                onClick={() => run(key, { type: "pay_invoice", clientRef: client.clientRef, invoiceNumber: inv.numero })}
-              >
-                Payer {eur(inv.montantTtc)}
-              </Btn>
-            )}
-          </Card>
-        );
-      })}
-
-      {client.openInvoices.length === 0 && (
-        <Card>
-          <div className="text-[15px] font-semibold">Aucune facture à régler</div>
         </Card>
       )}
 
@@ -182,7 +193,7 @@ function ContractCard({ c, renewed, busy, onRenew }: { c: ContractItem; renewed:
         Délai d'intervention garanti : {c.coverage.delaiGaranti} · {c.nbEquipements} machine{c.nbEquipements > 1 ? "s" : ""} couverte
         {c.nbEquipements > 1 ? "s" : ""}
       </div>
-      {ended &&
+      {c.statut === "échu non renouvelé" &&
         (renewed ? (
           <DoneNote>Contrat renouvelé, vous êtes couvert</DoneNote>
         ) : (

@@ -22,6 +22,7 @@ function emptyState(storage: "upstash-redis" | "memory-fallback"): SharedStateRe
     processed: {},
     rhythms: {},
     reviewed: {},
+    callbacks: {},
     confirmedVisits: {},
     reassignedVisits: {},
     haccpLog: [],
@@ -103,11 +104,19 @@ function applyAction(current: SharedStateResponse, action: LiveActionRecord): Sh
   if (action.type === "set_rhythm" && action.rhythm) {
     return { ...current, rhythms: { ...current.rhythms, [action.clientRef]: action.rhythm } };
   }
-  if (action.type === "review_machine" && action.equipementId) {
-    return { ...current, reviewed: { ...current.reviewed, [action.equipementId]: action.timestamp } };
+  if (action.type === "review_machine") {
+    const key = action.equipementId ?? action.clientRef;
+    return { ...current, reviewed: { ...current.reviewed, [key]: action.timestamp } };
+  }
+  let callbacks = current.callbacks;
+  if (action.type === "request_faas_switch" || action.type === "request_maintenance") {
+    const { clientRef, timestamp, equipementId: equipment } = action;
+    const key = equipment ?? clientRef;
+    if (callbacks[key] && callbacks[key].timestamp > (current.reviewed[key] ?? "")) return current;
+    callbacks = { ...callbacks, [key]: { clientRef, timestamp, equipment } };
   }
   const processed = { ...current.processed };
-  if (["unlock_stock_part", "pay_invoice", "renew_contract", "request_faas_switch"].includes(action.type)) {
+  if (["unlock_stock_part", "pay_invoice", "renew_contract"].includes(action.type)) {
     const id = action.planifId ?? action.invoiceNumber ?? action.equipementId ?? action.clientRef;
     const key = action.type + ":" + id;
     if (processed[key]) return current;
@@ -150,6 +159,7 @@ function applyAction(current: SharedStateResponse, action: LiveActionRecord): Sh
   return {
     ...current,
     processed,
+    callbacks,
     confirmedVisits,
     reassignedVisits,
     haccpLog,

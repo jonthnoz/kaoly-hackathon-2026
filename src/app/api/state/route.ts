@@ -1,3 +1,4 @@
+import { maintenanceFee } from "@/lib/portfolio";
 import { outsideRange, type Rhythm } from "@/lib/routine";
 import { NextRequest, NextResponse } from "next/server";
 import { assessReport } from "@/lib/diagnose";
@@ -63,7 +64,10 @@ export async function POST(req: NextRequest) {
     if (body.type === "set_rhythm") {
       if (body.rhythm !== "daily" && body.rhythm !== "weekly") return invalid("Fréquence inconnue");
     } else if (body.type === "review_machine") {
-      if (!machine) return invalid("Machine requise");
+      if (!machine && !maintenanceFee(client.clientRef)) return invalid("Machine requise");
+    } else if (body.type === "request_maintenance") {
+      if (machine || !maintenanceFee(client.clientRef)) return invalid("Étude non disponible");
+      label = "Demande de rappel pour un contrat d’entretien";
     } else if (body.type === "confirm_visit") {
       const visit = client.liveVisits.find((v) => v.planifId === body.planifId);
       if (!visit) return invalid("Rendez-vous introuvable");
@@ -84,7 +88,7 @@ export async function POST(req: NextRequest) {
       body.invoiceNumber = inv.numero;
       cashUnlockedEur = amount; // CASH ONLY — NEVER added to recurring P&L!
       savCallsAvoided = 1;
-      label = `Facture ${inv.numero} · paiement simulé (${amount.toFixed(2)} € TTC · Cash S1)`;
+      label = `Facture ${inv.numero} · paiement simulé (${amount.toFixed(2)} € TTC)`;
     } else if (body.type === "renew_contract") {
       const ct = client.contracts.find((c) => c.statut === "échu non renouvelé");
       if (!ct) return invalid("Aucun contrat échu à renouveler");
