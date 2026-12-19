@@ -10,7 +10,7 @@ import { displayName } from "@/components/pass/ui";
 const STATUS: Record<TripStep | "none", { label: string; cls: string }> = {
   none: { label: "Prévu", cls: "bg-[#E7EBEF] text-[#3E4C59]" },
   accepted: { label: "Acceptée", cls: "bg-[#E6F0FA] text-[#08467F]" },
-  part_ready: { label: "Pièce récupérée", cls: "bg-[#E6F0FA] text-[#08467F]" },
+  part_ready: { label: "Pièce chargée", cls: "bg-[#E6F0FA] text-[#08467F]" },
   en_route: { label: "En route", cls: "bg-[#0A58A8] text-white" },
   on_site: { label: "Sur place", cls: "bg-[#FFF1E6] text-[#9A3A08]" },
   done: { label: "Terminée", cls: "bg-[#E9F5EE] text-[#11592F]" },
