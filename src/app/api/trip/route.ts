@@ -7,7 +7,7 @@ import type { FleetItem, TripResponse, TripState, TripStep } from "@/lib/types";
  * Suivi du technicien, façon livraison.
  * - Le téléphone du technicien (page /tech/...) fait avancer les étapes et partage sa vraie position GPS.
  * - Le téléphone du client lit l'état, la destination (adresse géocodée par la Géoplateforme IGN)
- *   et l'heure d'arrivée (itinéraire routier OSRM). Aucune position n'est inventée.
+ *   et l'heure d'arrivée (itinéraire routier OSRM). La flotte agence inclut aussi un trajet de démonstration marqué simulated.
  */
 
 const STEPS: TripStep[] = ["accepted", "part_ready", "en_route", "on_site", "done"];

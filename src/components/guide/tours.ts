@@ -44,44 +44,27 @@ export const STORY: StoryStep[] = [
   // 1 · Le problème
   {
     screen: "agence", phase: 1, mood: "alert",
-    title: "Brévane doit trouver 1 M€",
-    text: "Brévane, 150 salariés, est sous la protection du tribunal. Elle doit gagner 1 million d'euros de plus par an.",
+    title: "Gagner sa vie quand le froid fonctionne",
+    text: "Brévane vise 1 M€ de résultat annuel supplémentaire. Suivez un dépannage, puis découvrez comment le carnet gratuit ouvre la voie aux contrats d’entretien.",
   },
   {
-    screen: "agence", phase: 1, mood: "idle", target: g("kpis"),
-    title: "L'objectif, suivi en direct",
-    text: "Ces compteurs montrent ce que l'outil rapporte. Suivons un dépannage pour les voir monter.",
-  },
-  // 2 · Le client signale
-  {
-    screen: "releves", phase: 2, mood: "idle", target: g("pass-header"),
-    title: "Le téléphone du restaurateur",
-    text: "Rien à installer : il scanne le QR code collé sur son frigo, et sa fiche s'ouvre.",
+    screen: "releves", phase: 2, mood: "thinking", target: g("reading", "save-reading", "pass-main"), act: true,
+    title: "Le relevé du client",
+    text: "Après le scan du QR, ouvrez la chambre négative. Photographiez l’afficheur ou saisissez −5 °C et enregistrez pour signaler l’écart.",
   },
   {
-    screen: "releves", phase: 2, mood: "thinking", target: g("reading", "pass-main"), act: true,
-    title: "Un relevé en 10 secondes",
-    text: "Il tape la température ou photographie l'écran du frigo : l'IA lit le chiffre. Cliquez ici pour essayer.",
-  },
-  // 3 · L'agence voit et agit
-  {
-    screen: "agence", phase: 3, mood: "live", target: g("queue"),
-    title: "Le signalement arrive ici",
-    text: "Chaque alerte des restaurants arrive en direct dans cette file. La plus urgente est en haut.",
-  },
-  {
-    screen: "agence", phase: 3, mood: "idle", target: ['tr[data-ref="CLI-15663"]', ...g("queue-row")], act: true, advanceWhen: '[data-guide="drawer"]',
-    title: "Ouvrez le dossier",
-    text: "Cliquez sur la ligne Épicerie Express : son dossier s'ouvre à droite.",
+    screen: "agence", phase: 3, mood: "idle", target: ['tr[data-ref="CLI-15663"]'], act: true, advanceWhen: '[data-guide="drawer"]',
+    title: "Une visite est déjà prévue",
+    text: "Ouvrez le dossier Épicerie Express. L’agence voit les écarts confirmés et peut préparer la visite.",
   },
   {
     screen: "agence", phase: 3, mood: "idle", target: g("action", "drawer"), act: true,
     title: "L'action recommandée",
-    text: "Froid-Pass propose quoi faire : ici, réserver la pièce pour le technicien. Cliquez sur le bouton vert.",
+    text: "Le dépôt a 13 ventilateurs. Réservez la pièce pour Maxime. Si elle est déjà réservée, poursuivez.",
   },
   // 4 · Le technicien part
   {
-    screen: "tech", phase: 4, mood: "idle", target: g("tech-brief", "tech-drive"),
+    screen: "tech", phase: 4, mood: "idle", target: g("tech-brief", "tech-drive"), act: true,
     title: "Sa fiche de départ",
     text: "Quand, où, quelle machine, quelle pièce : 4 lignes, à lire ou à écouter.",
   },
@@ -93,13 +76,13 @@ export const STORY: StoryStep[] = [
   {
     screen: "tech", phase: 4, mood: "live", target: g("tech-drive", "tech-progress"),
     title: "Le mode conduite",
-    text: "L'heure d'arrivée s'affiche et la position est partagée. L'arrivée se détecte toute seule à moins de 150 m.",
+    text: "Avec le GPS, le client voit le trajet. Sans GPS, il reçoit les étapes de la visite.",
   },
   // 5 · Le client suit en direct
   {
     screen: "visite", phase: 5, mood: "live", target: g("trip"),
     title: "Il suit son technicien",
-    text: "Comme une livraison : la carte, l'heure d'arrivée et chaque étape. Plus besoin d'appeler l'agence.",
+    text: "L’épicerie suit la mission sans appeler le SAV.",
   },
   // 6 · Réparé et confirmé
   {
@@ -110,22 +93,22 @@ export const STORY: StoryStep[] = [
   {
     screen: "visite", phase: 6, mood: "done", target: g("trip-confirm", "trip"), act: true,
     title: "« Tout fonctionne ? »",
-    text: "Le restaurateur confirme d'un geste. C'est ajouté à l'historique de la machine.",
+    text: "Le client confirme la remise en service. L’agence voit sa réponse.",
   },
   // 7 · Les résultats
   {
     screen: "agence", phase: 7, mood: "live", target: g("kpis"),
-    title: "Les chiffres ont bougé",
-    text: "Chaque action fait monter le gain par an et l'argent récupéré, en direct.",
+    title: "Une revisite en moins ?",
+    text: "Réserver la pièce représente 95 € d’économie ponctuelle estimée. Les paiements et les renouvellements ont leurs propres compteurs.",
   },
   {
     screen: "agence", phase: 7, mood: "idle", target: g("direction"), act: true,
     title: "Le volet Direction",
-    text: "Cliquez ici : finances, coût de l'IA et simulateur pour atteindre 1 M€ par an.",
+    text: "Ouvrez Direction. Faites varier l’adoption et les revisites évitées pour estimer le résultat annuel.",
   },
   {
     screen: "agence", phase: 7, mood: "done",
-    title: "Tout est relié",
-    text: "Client, agence et technicien voient la même chose au même moment. Fin de la visite, merci !",
+    title: "Et si on évitait la prochaine panne ?",
+    text: "À Rungis, neuf pannes en deux ans. Comparez les réparations à la location avec entretien, ou explorez un autre cas.",
   },
 ];

@@ -1,90 +1,105 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
-  <title id="title">Froid-Pass · Du signalement au départ du technicien</title>
-  <desc id="desc">Le planning filtre les candidats disponibles. Claude Sonnet peut comparer les profils et citer les rapports. L’équipe valide la proposition.</desc>
-  <style>
-    text {font-family:Arial,sans-serif;fill:#132e41}
-    .k {font-size:18px;font-weight:bold;letter-spacing:1.6px;fill:#006f66}
-    .h {font-size:26px;font-weight:bold}
-    .b {font-size:21px;fill:#385165}
-    .w {fill:white}
-    .link {fill:none;stroke:#08766e;stroke-width:3;marker-end:url(#arrow)}
-  </style>
-  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8Z" fill="#08766e"/></marker></defs>
-  <rect width="1440" height="900" fill="#f3f6f7"/>
-  <rect width="1440" height="124" fill="#132e41"/>
-  <text x="54" y="46" class="k" style="fill:#83dfca">FROID-PASS   /   BRÉVANE 2.0</text>
-  <text x="52" y="96" class="w" font-size="41" font-weight="bold">Du signalement au départ du technicien</text>
-  <text x="1386" y="92" text-anchor="end" class="w" font-size="21">Kaoly · Paris 2026</text>
-  <text x="54" y="174" class="k">01   /   CONSTRUCTION EN BINÔME</text>
-  <path class="link" d="M394 328H432V258H473"/>
-  <path class="link" d="M432 328V403H473"/>
-  <path class="link" d="M955 258H998V328H1038"/>
-  <path class="link" d="M955 403H998V328H1038"/>
-  <path class="link" d="M343 654H391"/>
-  <path class="link" d="M692 654H740"/>
-  <path class="link" d="M1041 654H1089"/>
-  <path class="link" d="M542 742V785H893V742" stroke-dasharray="7 6"/>
-  <text x="54" y="541" class="k">02   /   HÔTEL   ·   QUI PEUT REPRENDRE LA VISITE DE 10 H ?</text>
-  <g transform="translate(54 218)">
-    <rect width="340" height="220" rx="15" fill="white" stroke="#cfdee3"/>
-    <text class="h" x="20" y="37">Données Brévane</text>
-    <text class="b" x="20" y="70">Paris et Lyon</text>
-    <text class="b" x="20" y="97">CSV, JSONL et entretiens</text>
-
-    <text class="b" x="20" y="151">Codex · GPT-6</text>
-    <text class="b" x="20" y="178">Vérifie les hypothèses</text>
-    <text class="b" x="20" y="205">dans les exports français.</text>
-  </g>
-  <g transform="translate(480 197)">
-    <rect width="475" height="124" rx="15" fill="white" stroke="#cfdee3"/>
-    <text class="h" x="20" y="37">A   /   Données et API</text>
-    <text class="b" x="20" y="70">Codex + pstack · tests sur les exports</text>
-    <text class="b" x="20" y="97">Python relie machines, visites et factures.</text>
-  </g>
-  <g transform="translate(480 342)">
-    <rect width="475" height="124" rx="15" fill="white" stroke="#cfdee3"/>
-    <text class="h" x="20" y="37">B   /   Mobile et écran équipe</text>
-    <text class="b" x="20" y="70">Next.js · contrats TypeScript partagés</text>
-    <text class="b" x="20" y="97">Photo → chiffres → confirmation client.</text>
-  </g>
-  <g transform="translate(1045 218)">
-    <rect width="341" height="220" rx="15" fill="white" stroke="#cfdee3"/>
-    <text class="h" x="20" y="37">Intégration</text>
-    <text class="b" x="20" y="70">GitHub · revue des branches</text>
-    <text class="b" x="20" y="97">GPT-6.2-Sol · jury simulé</text>
-
-    <text class="b" x="20" y="151">Cas témoin du 5 janvier</text>
-    <text class="b" x="20" y="178">15 entrées retrouvées,</text>
-    <text class="b" x="20" y="205">dont la panne à 12 °C.</text>
-  </g>
-  <g transform="translate(54 570)">
-    <rect width="289" height="166" rx="15" fill="white" stroke="#cfdee3"/>
-    <text class="h" x="20" y="37">Conflit détecté</text>
-    <text class="b" x="20" y="70">E072 a trois visites</text>
-    <text class="b" x="20" y="97">au même horaire. Il est</text>
-    <text class="b" x="20" y="124">technicien cuisine.</text>
-  </g>
-  <g transform="translate(398 570)">
-    <rect width="294" height="166" rx="15" fill="#dbf2ed" stroke="#cfdee3"/>
-    <text class="h" x="20" y="37">Planning RH</text>
-    <text class="b" x="20" y="70">21 frigoristes libres.</text>
-    <text class="b" x="20" y="97">Le tri retient 3 profils</text>
-    <text class="b" x="20" y="124">selon les cas résolus.</text>
-  </g>
-  <g transform="translate(747 570)">
-    <rect width="294" height="166" rx="15" fill="white" stroke="#cfdee3"/>
-    <text class="h" x="20" y="37">Historique</text>
-    <text class="b" x="20" y="70">Yasmine a traité une</text>
-    <text class="b" x="20" y="97">micro-fuite ici</text>
-    <text class="b" x="20" y="124">le 20 août 2026.</text>
-  </g>
-  <g transform="translate(1096 570)">
-    <rect width="290" height="166" rx="15" fill="white" stroke="#cfdee3"/>
-    <text class="h" x="20" y="37">Confirmation</text>
-    <text class="b" x="20" y="70">L’équipe valide le choix.</text>
-    <text class="b" x="20" y="97">Upstash Redis partage</text>
-    <text class="b" x="20" y="124">la nouvelle affectation.</text>
-  </g>
-  <text x="720" y="825" class="h" text-anchor="middle" style="fill:#006f66">Claude Sonnet 5.5 · analyse facultative</text>
-  <text x="720" y="859" text-anchor="middle" class="b">Compare trois profils et cite un rapport. Sans clé ou sans citation vérifiable, le classement local reste disponible.</text>
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" width="1440" height="1680" viewBox="0 0 1440 1680" role="img" aria-labelledby="title desc">
+  <title id="title">Froid-Pass · How Ratz built with AI</title>
+  <desc id="desc">Four research streams informed a free HACCP log and recurring maintenance model. Two developers built in parallel, tested against service records and deployed on Vercel. Customers confirm temperatures. Dispatchers approve assignments.</desc>
+  <style>text{font-family:Arial,sans-serif;fill:#142f41}.body{font-size:23px;fill:#365266}.title{font-size:29px;font-weight:bold}.tag{font-size:19px;font-weight:bold;letter-spacing:1.6px;fill:#006b61}.white{fill:white}.mint{fill:#8debd0}.ink{fill:#142f41}.line{fill:none;stroke:#0a8276;stroke-width:3;stroke-linejoin:round}</style>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8Z" fill="#0a8276"/></marker></defs>
+  <rect x="0" y="0" width="1440" height="1680" rx="0" fill="#f3f7f8"/>
+  <rect x="0" y="0" width="1440" height="142" rx="0" fill="#132e41"/>
+  <text x="49" y="44" text-anchor="start" class="tag mint">TEAM RATZ   /   FROID-PASS   /   BRÉVANE 2.0</text>
+  <text x="1392" y="44" text-anchor="end" class="tag white">KAOLY   ·   PARIS 2026</text>
+  <text x="46" y="106" class="white" font-size="47" font-weight="bold">How we used AI to rethink refrigeration maintenance</text>
+  <rect x="48" y="167" width="54" height="42" rx="11" fill="#006b61"/>
+  <text x="75" y="196" text-anchor="middle" class="tag white">01</text>
+  <text x="120" y="198" text-anchor="start" class="title">Discover the business opportunity</text>
+  <text x="1392" y="196" text-anchor="end" class="tag">GEMINI   /   ANTIGRAVITY</text>
+  <text x="49" y="243" text-anchor="start" class="body">Four parallel research agents explored one question. How could Brévane earn more by preventing breakdowns?</text>
+  <path class="line" d="M720 258V270M208 270H1232"/>
+  <path class="line" d="M208 270V292" marker-end="url(#arrow)"/>
+  <rect x="48" y="298" width="321" height="128" rx="16" fill="#fff" stroke="#c6d9df"/>
+  <text x="73" y="335" text-anchor="start" class="tag">STRATEGY</text>
+  <text x="73" y="368" text-anchor="start" class="body">13 company documents</text>
+  <text x="73" y="397" text-anchor="start" class="body">Turnaround constraints</text>
+  <path class="line" d="M208 426V444"/>
+  <path class="line" d="M549 270V292" marker-end="url(#arrow)"/>
+  <rect x="389" y="298" width="321" height="128" rx="16" fill="#fff" stroke="#c6d9df"/>
+  <text x="414" y="335" text-anchor="start" class="tag">FIELD INTERVIEWS</text>
+  <text x="414" y="368" text-anchor="start" class="body">15 staff interviews</text>
+  <text x="414" y="397" text-anchor="start" class="body">Claims to test</text>
+  <path class="line" d="M549 426V444"/>
+  <path class="line" d="M890 270V292" marker-end="url(#arrow)"/>
+  <rect x="730" y="298" width="321" height="128" rx="16" fill="#fff" stroke="#c6d9df"/>
+  <text x="755" y="335" text-anchor="start" class="tag">COMMUNICATIONS</text>
+  <text x="755" y="368" text-anchor="start" class="body">37k emails · 11k Teams</text>
+  <text x="755" y="397" text-anchor="start" class="body">messages · 93k calls</text>
+  <path class="line" d="M890 426V444"/>
+  <path class="line" d="M1231 270V292" marker-end="url(#arrow)"/>
+  <rect x="1071" y="298" width="321" height="128" rx="16" fill="#fff" stroke="#c6d9df"/>
+  <text x="1096" y="335" text-anchor="start" class="tag">PYTHON PROFILING</text>
+  <text x="1096" y="368" text-anchor="start" class="body">18 CSV files</text>
+  <text x="1096" y="397" text-anchor="start" class="body">48 MB data audit</text>
+  <path class="line" d="M1231 426V444"/>
+  <path class="line" d="M208 444H1231M720 444V464" marker-end="url(#arrow)"/>
+  <rect x="48" y="470" width="1344" height="118" rx="16" fill="#d7f3eb"/>
+  <text x="73" y="513" text-anchor="start" class="title">“We fix 90% on the first visit.”</text>
+  <text x="73" y="555" text-anchor="start" class="body">Paris records showed 68.9%.</text>
+  <path class="line" d="M510 529H582" marker-end="url(#arrow)"/>
+  <text x="615" y="513" text-anchor="start" class="title">Daily checks flag risks without new hardware.</text>
+  <text x="615" y="555" text-anchor="start" class="body">Free HACCP log  →  early warnings  →  contracts &amp; Froid-as-a-Service</text>
+  <rect x="48" y="619" width="54" height="42" rx="11" fill="#006b61"/>
+  <text x="75" y="648" text-anchor="middle" class="tag white">02</text>
+  <text x="120" y="650" text-anchor="start" class="title">Design a shared foundation, then build in parallel</text>
+  <rect x="48" y="680" width="1344" height="63" rx="13" fill="#132e41"/>
+  <text x="72" y="720" text-anchor="start" class="tag mint">GEMINI   /   ANTIGRAVITY</text>
+  <text x="394" y="721" text-anchor="start" class="body white">Python ETL joins Paris and Lyon data. Shared TypeScript types define the API.</text>
+  <path class="line" d="M720 743V759M380 759H1060"/>
+  <path class="line" d="M380 759V780" marker-end="url(#arrow)"/>
+  <path class="line" d="M1060 759V780" marker-end="url(#arrow)"/>
+  <rect x="48" y="786" width="658" height="144" rx="16" fill="#fff" stroke="#c6d9df"/>
+  <text x="73" y="823" text-anchor="start" class="tag">TRACK A    /    CODEX</text>
+  <text x="73" y="856" text-anchor="start" class="body">Link repairs to invoices, check staff availability</text>
+  <text x="73" y="885" text-anchor="start" class="body">and read display digits. Test business rules</text>
+  <text x="73" y="914" text-anchor="start" class="body">against the original service records.</text>
+  <rect x="734" y="786" width="658" height="144" rx="16" fill="#fff" stroke="#c6d9df"/>
+  <text x="759" y="823" text-anchor="start" class="tag">TRACK B    /    CLAUDE CODE</text>
+  <text x="759" y="856" text-anchor="start" class="body">Build the mobile log, technician tracking and</text>
+  <text x="759" y="885" text-anchor="start" class="body">dispatcher screens. Connect four live QR demos</text>
+  <text x="759" y="914" text-anchor="start" class="body">to the same API.</text>
+  <path class="line" d="M380 930V950"/>
+  <path class="line" d="M1060 930V950"/>
+  <path class="line" d="M380 950H1060M720 950V969" marker-end="url(#arrow)"/>
+  <rect x="48" y="963" width="54" height="42" rx="11" fill="#006b61"/>
+  <text x="75" y="992" text-anchor="middle" class="tag white">03</text>
+  <text x="120" y="994" text-anchor="start" class="title">Challenge the results</text>
+  <rect x="48" y="1024" width="658" height="145" rx="16" fill="#fff" stroke="#c6d9df"/>
+  <text x="73" y="1061" text-anchor="start" class="tag">CODEX    /    REGRESSION TESTS</text>
+  <text x="73" y="1094" text-anchor="start" class="body">25 tests · 10,811 assertions</text>
+  <text x="73" y="1123" text-anchor="start" class="body">A filter hid the January 5 failure at +12 °C.</text>
+  <text x="73" y="1152" text-anchor="start" class="body">The fix restored all 15 service records.</text>
+  <rect x="734" y="1024" width="658" height="145" rx="16" fill="#fff" stroke="#c6d9df"/>
+  <text x="759" y="1061" text-anchor="start" class="tag">GPT-6.2-SOL    /    MOCK JURY</text>
+  <text x="759" y="1094" text-anchor="start" class="body">Challenge adoption, margins and cash vs. profit.</text>
+  <text x="759" y="1123" text-anchor="start" class="body">Revisit interview 05 and compare invoices for</text>
+  <text x="759" y="1152" text-anchor="start" class="body">EQ-138778. Potential savings of €253/year.</text>
+  <path class="line" d="M1392 1097H1415V711H1396" marker-end="url(#arrow)" stroke-dasharray="7 6"/>
+  <path class="line" d="M380 1169V1186H1060V1169M720 1186V1204" marker-end="url(#arrow)"/>
+  <rect x="48" y="1210" width="1344" height="116" rx="16" fill="#d7f3eb"/>
+  <text x="73" y="1251" text-anchor="start" class="tag">04   /   DEPLOY AND TEST</text>
+  <text x="386" y="1252" text-anchor="start" class="title">GitHub · 18 PRs merged    →    Vercel    →    Live site checks</text>
+  <text x="73" y="1296" text-anchor="start" class="body">Upstash Redis shares updates across phones. Two browser sessions tested handoffs. Open-Meteo supplies live weather.</text>
+  <rect x="0" y="1353" width="1440" height="327" rx="0" fill="#132e41"/>
+  <text x="48" y="1401" text-anchor="start" class="tag mint">IN PRODUCTION    /    RULES FIRST, AI WHERE IT HELPS</text>
+  <rect x="48" y="1430" width="658" height="220" rx="16" fill="#fff" stroke="#c6d9df"/>
+  <text x="73" y="1467" text-anchor="start" class="tag">01    /    TEMPERATURE READING</text>
+  <text x="73" y="1500" text-anchor="start" class="body">Photo  →  Free local reading with Tesseract</text>
+  <text x="73" y="1529" text-anchor="start" class="body">or Claude Sonnet 5.5 Vision for digits only.</text>
+  <text x="73" y="1558" text-anchor="start" class="body">The customer checks the sign and value.</text>
+  <text x="73" y="1587" text-anchor="start" class="body">An unreadable photo leads to manual entry.</text>
+  <text x="73" y="1616" text-anchor="start" class="body">The customer adds any equipment observations.</text>
+  <rect x="734" y="1430" width="658" height="220" rx="16" fill="#fff" stroke="#c6d9df"/>
+  <text x="759" y="1467" text-anchor="start" class="tag">02    /    DIAGNOSIS AND DISPATCH</text>
+  <text x="759" y="1500" text-anchor="start" class="body">Rules check the parts catalog, stock and shifts.</text>
+  <text x="759" y="1529" text-anchor="start" class="body">Claude Sonnet 5.5 can compare available staff.</text>
+  <text x="759" y="1558" text-anchor="start" class="body">The server checks eligibility and verifies the quote</text>
+  <text x="759" y="1587" text-anchor="start" class="body">word for word. The dispatcher can always use</text>
+  <text x="759" y="1616" text-anchor="start" class="body">the local ranking and makes the final call.</text>
 </svg>

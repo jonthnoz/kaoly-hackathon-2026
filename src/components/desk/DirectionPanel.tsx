@@ -23,7 +23,7 @@ export default function DirectionPanel({ overview, pool, counters, onClose }: { 
         <header className="flex flex-none items-start justify-between gap-3 border-b border-[#D6DBDE] px-5 pb-3 pt-4">
           <div>
             <div className="text-xs font-semibold uppercase tracking-wide text-[#165A49]">Direction</div>
-            <h2 id="fp-direction-title" className="font-display text-2xl font-bold leading-tight">Finances, objectif et coûts</h2>
+            <h2 id="fp-direction-title" className="font-display text-2xl font-bold leading-tight">Trésorerie et résultat annuel</h2>
             <p className="text-[13px] text-[#5B6B78]">Sauvegarde judiciaire : +1 000 000 € / an avant le 30/06/2027, sans embauche ni licenciement, moins de 10 000 € d’investissement.</p>
           </div>
           <button onClick={onClose} aria-label="Fermer" autoFocus className="flex h-9 w-9 flex-none items-center justify-center rounded-md hover:bg-[#F0F2F3]"><X size={20} /></button>
@@ -110,20 +110,6 @@ export default function DirectionPanel({ overview, pool, counters, onClose }: { 
                   Pour 5 % encaissés sur les {eur0(overview.counts.overdueInvoicesTtc)} TTC d’impayés échus (à confirmer après revue des litiges).
                 </p>
               </div>
-              <div className="rounded-xl border border-[#D9DFE5] bg-[#F8FAFC] p-3.5">
-                <div className="text-xs font-semibold uppercase tracking-wide text-[#4A5866]">Offre pilote proposée · 30 jours</div>
-                <div className="font-display mt-1 text-xl font-bold text-[#142231]">490 € HT / mois <span className="text-xs font-normal text-[#4A5866]">par agence</span></div>
-                <p className="mt-1 text-xs text-[#3E4C59]">
-                  20 sites en janvier · accès client inclus, registre partagé, planning SAV et suivi technicien (0 € de matériel).
-                </p>
-              </div>
-              <div className="rounded-xl border border-[#D9DFE5] bg-[#F8FAFC] p-3.5">
-                <div className="text-xs font-semibold uppercase tracking-wide text-[#4A5866]">Coût IA maîtrisé</div>
-                <div className="font-display mt-1 text-xl font-bold text-[#142231]">~6 $ <span className="text-xs font-normal text-[#4A5866]">/ 1 000 photos (Sonnet)</span></div>
-                <p className="mt-1 text-xs text-[#3E4C59]">
-                  Lecture locale Tesseract gratuite sans clé · <a className="underline" href="https://platform.claude.com/docs/en/models/sonnet-5-5/overview" target="_blank" rel="noreferrer">Tarif Anthropic</a>.
-                </p>
-              </div>
             </div>
           </div>
           </section>
@@ -141,6 +127,25 @@ export default function DirectionPanel({ overview, pool, counters, onClose }: { 
               ))}
             </div>
           </section>
+          <details className="mt-5 border-t border-[#D6DBDE] pt-4 text-sm">
+            <summary className="cursor-pointer font-semibold text-[#4A5866]">Kaoly · déploiement, pilote et coût IA</summary>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-[#D9DFE5] bg-[#F8FAFC] p-3.5">
+                <div className="text-xs font-semibold uppercase tracking-wide text-[#4A5866]">Offre pilote proposée · 30 jours</div>
+                <div className="font-display mt-1 text-xl font-bold text-[#142231]">490 € HT / mois <span className="text-xs font-normal text-[#4A5866]">par agence</span></div>
+                <p className="mt-1 text-xs text-[#3E4C59]">
+                  20 sites en janvier · accès client inclus, registre partagé, planning SAV et suivi technicien (0 € de matériel).
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#D9DFE5] bg-[#F8FAFC] p-3.5">
+                <div className="text-xs font-semibold uppercase tracking-wide text-[#4A5866]">Budget IA indicatif</div>
+                <div className="font-display mt-1 text-xl font-bold text-[#142231]">~6 $ <span className="text-xs font-normal text-[#4A5866]">/ 1 000 photos (Sonnet)</span></div>
+                <p className="mt-1 text-xs text-[#3E4C59]">
+                  Lecture locale Tesseract gratuite sans clé · <a className="underline" href="https://platform.claude.com/docs/en/models/sonnet-5-5/overview" target="_blank" rel="noreferrer">Tarif Anthropic</a>.
+                </p>
+              </div>
+            </div>
+          </details>
         </div>
       </aside>
     </div>

@@ -69,7 +69,7 @@ export default function Guide({ autoStart = false, button = true }: { autoStart?
   const [index, setIndex] = useState<number | null>(null);
   const [here, setHere] = useState(true);
   const [box, setBox] = useState<Box | null>(null);
-  const [card, setCard] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [card, setCard] = useState<{ top: number; left: number; width: number; compact: boolean } | null>(null);
   const [reduced, setReduced] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLButtonElement>(null);
@@ -175,17 +175,19 @@ export default function Guide({ autoStart = false, button = true }: { autoStart?
       // Sur ordinateur, la bulle se met à côté du téléphone (jamais dessus) ou à côté d'une grande zone.
       const phone = vw >= 768 ? document.querySelector<HTMLElement>('[data-guide="drawer"], [data-guide="direction-panel"], [data-phone-frame]') : null;
       const side = phone?.getBoundingClientRect() ?? (el && b && (b.height > vh * 0.45 || b.left + b.width + GAP * 2 + cw <= vw - MARGIN) ? b : null);
-      if (side) {
+      if (side && (side.left + side.width + GAP * 2 + cw <= vw - MARGIN || side.left - GAP * 2 - cw >= MARGIN)) {
         const anchorY = el ? (() => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; })() : side.top + side.height / 3;
         const right = side.left + side.width + GAP * 2;
         const leftSide = side.left - GAP * 2 - cw;
         if (right + cw <= vw - MARGIN) left = right;
-        else if (leftSide >= MARGIN) left = leftSide;
-        else left = Math.max(side.left + side.width - cw - GAP, MARGIN); // pas de place : dans le coin
+        else left = leftSide;
         top = Math.min(Math.max(anchorY - ch / 2, MARGIN), vh - ch - MARGIN);
       }
-      const next = waiting ? null : { top: Math.max(top, MARGIN), left, width: cw };
-      const key = JSON.stringify([b, next && [Math.round(next.top), Math.round(next.left), cw]]);
+      // Sur téléphone, laisser libres le champ, le signe et la validation.
+      const compact = step.screen === "releves" && el?.dataset.guide === "save-reading" && vw < 1200;
+      if (compact) top = MARGIN;
+      const next = waiting ? null : { top: Math.max(top, MARGIN), left, width: cw, compact };
+      const key = JSON.stringify([compact, b, next && [Math.round(next.top), Math.round(next.left), cw]]);
       if (key !== last) {
         last = key;
         setBox(waiting ? null : b);
@@ -261,11 +263,12 @@ export default function Guide({ autoStart = false, button = true }: { autoStart?
             role="dialog"
             aria-modal={act ? "false" : "true"}
             aria-labelledby={titleId}
-            aria-describedby={textId}
+            aria-describedby={card?.compact ? undefined : textId}
             tabIndex={-1}
-            className={`pointer-events-auto absolute flex flex-col gap-2.5 rounded-xl border border-[#D6DBDE] bg-white p-4 text-[#1D2B36] shadow-[0_12px_32px_rgba(16,24,32,0.22)] outline-none ${motion}`}
+            className={`pointer-events-auto absolute flex max-h-[calc(100dvh-24px)] flex-col gap-2.5 overflow-y-auto rounded-xl border border-[#D6DBDE] bg-white p-4 text-[#1D2B36] shadow-[0_12px_32px_rgba(16,24,32,0.22)] outline-none ${motion}`}
             style={card ? { top: card.top, left: card.left, width: card.width } : { top: 0, left: 0, width: 340, visibility: "hidden" }}
           >
+            {card?.compact ? <h2 id={titleId} className="text-sm font-bold">Vérifiez la valeur, puis enregistrez.</h2> : <>
             <div className="flex items-start gap-2.5">
               <Mascot size={52} mood={step.mood} className="flex-none" />
               <div className="min-w-0 flex-1 text-[11px] font-semibold leading-tight text-[#5B6B78]">
@@ -280,9 +283,16 @@ export default function Guide({ autoStart = false, button = true }: { autoStart?
             <p id={textId} className="text-[14px] leading-relaxed text-[#5B6B78]">
               {here ? step.text : `Cette étape se passe sur l'écran ${SCREENS[step.screen].label}.`}
             </p>
+            {here && !nextStep && (
+              <div className="grid gap-2 text-sm font-semibold">
+                <a onClick={quit} className="rounded-lg bg-[#1F7A63] p-3 !text-white" href="/pass/CLI-12939?tab=compte">Froid-as-a-Service · 253 €/an de gain estimé →</a>
+                <a onClick={quit} className="rounded-lg bg-[#E2F2EC] p-3 text-[#165A49]" href="/pass/CLI-14483?tab=compte">Régler 180,73 € · simulation →</a>
+                <a onClick={quit} className="rounded-lg bg-[#E2F2EC] p-3 text-[#165A49]" href="/stage">Scène · 4 QR codes et thermomètre →</a>
+              </div>
+            )}
             {act && (
               <div className="flex items-center gap-2 rounded-lg bg-[#E2F2EC] px-2.5 py-1.5 text-[12px] font-semibold text-[#165A49]">
-                <MousePointerClick size={15} aria-hidden="true" /> À vous : cliquez dans la zone entourée
+                <MousePointerClick size={15} aria-hidden="true" /> À vous de jouer
               </div>
             )}
             <div className="flex gap-1" aria-hidden="true">
@@ -290,6 +300,7 @@ export default function Guide({ autoStart = false, button = true }: { autoStart?
                 <span key={p} className={`h-1 flex-1 rounded-full ${i < step.phase ? "bg-[#1F7A63]" : "bg-[#E1E6E9]"}`} />
               ))}
             </div>
+            </>}
             <div className="mt-0.5 flex items-center justify-between gap-2">
               <button type="button" onClick={() => go(index! - 1)} disabled={index === 0} className={`${btn} text-[#1D2B36] hover:bg-[#F0F2F3] disabled:invisible`}>
                 Précédent

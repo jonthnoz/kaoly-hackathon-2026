@@ -327,9 +327,9 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
       )}
 
       {tooWarm && <p role="status" className="text-sm font-semibold text-[#9A3A08]">Hors plage. Vérifiez la valeur. Si vous confirmez, l’agence verra cet écart.</p>}
-      {cold && <Btn kind={tooWarm ? "warn" : "success"} big disabled={busy || vision === "analyzing" || temp === null} onClick={issue ? signal : allGood}>
+      {cold && <div data-guide="save-reading" className="grid"><Btn kind={tooWarm ? "warn" : "success"} big disabled={busy || vision === "analyzing" || temp === null} onClick={issue ? signal : allGood}>
         {busy ? "Enregistrement…" : temp === null ? "Enregistrer le relevé" : "Enregistrer " + temp.toLocaleString("fr-FR") + " °C"}
-      </Btn>}
+      </Btn></div>}
       <div className="flex flex-col gap-2">
           <button className="min-h-11 text-left font-semibold text-[#165A49]" aria-expanded={showSymptoms} onClick={() => setShowSymptoms(!showSymptoms)}>{showSymptoms ? "− Observation pour le technicien" : "+ Une observation pour le technicien"}</button>
           {showSymptoms && <>

@@ -1,3 +1,4 @@
+import { assessReport } from "./diagnose";
 import data from "./portfolio.json";
 import { getClientDetail } from "./data";
 import type { SharedStateResponse, Study } from "./types";
@@ -11,7 +12,7 @@ export const studyFor = (ref: string) => studies[ref];
 export function followUps(state: SharedStateResponse) {
   const rows = new Map<
     string,
-    { clientRef: string; equipment?: string; title: string; at: string; priority: number }
+    { clientRef: string; equipment?: string; title: string; at: string; priority: number; urgent?: boolean }
   >();
   for (const [clientRef, offer] of Object.entries(studies)) {
     if (offer.study)
@@ -42,7 +43,9 @@ export function followUps(state: SharedStateResponse) {
     )
       continue;
     const value = e.temperatureC == null ? "" : e.temperatureC + " °C · ";
+    const machine = getClientDetail(e.clientRef)?.machines.find(m => m.equipementId === e.equipementId);
     rows.set(e.equipementId, {
+      urgent: !!machine && assessReport(machine, e.symptomText ?? "", e.temperatureC).urgent,
       clientRef: e.clientRef,
       equipment: e.equipementId,
       title: value + e.symptomText,
@@ -60,6 +63,7 @@ export function followUps(state: SharedStateResponse) {
       );
       return {
         ...row,
+        urgent: !!row.urgent,
         key,
         name: client.name,
         city: client.city,
@@ -73,6 +77,7 @@ export function followUps(state: SharedStateResponse) {
     .sort(
       (a, b) =>
         Number(a.reviewed) - Number(b.reviewed) ||
+        Number(b.urgent) - Number(a.urgent) ||
         a.priority - b.priority ||
         b.at.localeCompare(a.at) ||
         (b.offer?.gain ?? 0) - (a.offer?.gain ?? 0),
