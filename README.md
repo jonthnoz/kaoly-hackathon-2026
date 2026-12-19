@@ -1,6 +1,6 @@
 # Froid-Pass · Brévane 2.0
 
-> Le client relève la température. Brévane voit où intervenir et propose un entretien quand les pannes se répètent. Le carnet gratuit ouvre la porte à un revenu récurrent.
+> **Vendre du froid qui fonctionne.** Le carnet HACCP gratuit transforme un geste quotidien en signal pour Brévane, sans capteur à installer. L’agence peut proposer un contrat d’entretien ou une machine entretenue au mois.
 
 | | |
 |---|---|
@@ -40,11 +40,11 @@ Pour la démonstration collective, la [scène](https://kaoly-hackathon-2026.verc
 
 ## Business Value & Vision Kaoly
 
-**Gagner de l’argent en maintenant le froid.** Avec le départ d’E035, Brévane doit absorber les demandes courantes. Le client peut déjà consulter son passage et [régler sa facture](https://kaoly-hackathon-2026.vercel.app/pass/CLI-14483?tab=compte). Les dépannages répétés permettent ensuite à l’agence de cibler une [offre d’entretien](https://kaoly-hackathon-2026.vercel.app/pass/CLI-10016?tab=compte).
+**Du dépannage au revenu récurrent.** Le cadrage initial de Ratz estime à environ 3,9 M€ le potentiel commercial brut des contrats, renouvellements et contrôles gaz, avant recoupement des dossiers. La priorité est de servir les 1 866 clients sans contrat actif ayant déjà connu au moins trois dépannages en 2026. Avec le départ d’E035, Brévane doit absorber les demandes courantes. Le client peut déjà consulter son passage et [régler sa facture](https://kaoly-hackathon-2026.vercel.app/pass/CLI-14483?tab=compte). Les dépannages répétés permettent ensuite à l’agence de cibler une [offre d’entretien](https://kaoly-hackathon-2026.vercel.app/pass/CLI-10016?tab=compte).
 
 **Froid-as-a-Service.** Neuf pannes en deux ans sur la vitrine EQ-138778. À 138 € HT/mois entretien compris, le client pourrait économiser **253 €/an** si la location évite ses 1 389 € de réparations annuelles et 520 € d’énergie estimés. Un partenaire financerait la machine avec 0 € d’apport et 0 € d’investissement initial pour Brévane, sous réserve d’accord. Sur la chambre froide EQ-156841, l’entretien reste préférable.
 
-**Environ 150 k€/an de contribution après abonnement** dans le scénario à 20 % de conversion et 10 % de revisites évitées, principalement grâce aux nouveaux contrats. La [vue Direction](https://kaoly-hackathon-2026.vercel.app/) permet de varier ces hypothèses. Le rattrapage de facturation et les kits de pièces en camion sont deux pistes complémentaires à tester pour avancer vers le million. [Portefeuille](scripts/build_portfolio.py) · [Calcul](src/lib/scenario.ts).
+**Un premier déploiement.** Sur le sous-ensemble retenu, le scénario de départ à 20 % de conversion et 10 % de revisites évitées représente environ 150 k€/an après abonnement, principalement grâce aux nouveaux contrats. La [vue Direction](https://kaoly-hackathon-2026.vercel.app/) permet de varier ces hypothèses. Le rattrapage de facturation et les kits de pièces en camion sont deux pistes complémentaires à tester pour avancer vers le million. Kaoly pourrait reprendre le carnet, le suivi du parc et les offres récurrentes dans d’autres réseaux européens de maintenance. [Portefeuille](scripts/build_portfolio.py) · [Calcul](src/lib/scenario.ts).
 
 **Offre Ratz proposée.** 490 € HT par mois pour une agence, accès client inclus. En janvier, tester le carnet, le suivi et le planning sur 20 sites pendant 30 jours. Comparer les relevés terminés, les appels, les revisites et les contrats signés à des sites similaires avant d’étendre le service.
 

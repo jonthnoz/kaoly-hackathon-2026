@@ -10,6 +10,8 @@
 
 **Quand recommander la location ?** Sur la vitrine, le gain potentiel est de 253 €/an. L’agence vérifie énergie, contrat, impayés et financement. Pour la chambre du restaurant, elle privilégie l’entretien.
 
+**Que représentent les 3,9 M€ ?** Un ordre de grandeur brut du cadrage initial de Ratz, avant recoupement et coûts. Le scénario de départ retient les dossiers exploitables. Les 1,94 M€ de factures échues sont un enjeu distinct de trésorerie.
+
 **Combien du million ?** Environ 150 k€/an projetés dans le scénario central. La majorité vient de la maintenance. Le paiement simulé de 180,73 € illustre séparément la trésorerie.
 
 **Qui pourra assurer les visites ?** Les créneaux potentiellement libérés ne suffisent pas à eux seuls. Le chef d’agence commence sur 20 sites et vérifie la charge des tournées avant d’étendre l’offre.

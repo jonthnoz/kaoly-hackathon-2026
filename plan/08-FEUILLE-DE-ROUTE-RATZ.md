@@ -9,8 +9,8 @@
 - [x] **Routine client.** Relevé quotidien ou hebdomadaire, photo ou saisie, historique replié. Un écart confirmé apparaît dans le suivi du parc. L’agence reste responsable de toute intervention.
 - [x] **Compte et agence.** Paiement simulé, entretien, location et rappels reliés au suivi. Sur deux sessions mobiles locales, le rappel de Rungis est apparu en agence et la facture de 180,73 € a disparu du second écran.
 - [x] **Direction.** Le [simulateur](../src/lib/scenario.ts) et ses hypothèses sont figés. Retenir environ 150 k€/an projetés. Le détail reste disponible dans l’application. Le [contre-interrogatoire](06-JURY-RATZ.md) couvre capacité, financement, adoption et part du million.
-- [ ] **Fusion différée avec Aymane.** La simulation avec `binome-b/ux-clair` à `9f1067c` signale quatre conflits. Conserver les libellés et pictogrammes de B en préservant les actions partagées dans `api/state/route.ts`, les hypothèses dans `Home.tsx`, le rappel dans `PassApp.tsx` et le relevé prioritaire dans `TabMachines.tsx`.
-- [ ] **Après rapprochement des UI.** Rejouer le conflit de l’hôtel avec et sans avis Claude, le retrait de l’épicerie et le suivi avec et sans GPS. Tester deux vrais téléphones en 4G, le thermomètre et la photo blanche. Vérifier la lisibilité des compteurs depuis le fond de salle.
+- [x] **Fusion avec Aymane.** La version `9f1067c` de `binome-b/ux-clair` est intégrée dans `6342d1a`. Les pictogrammes et le logo animé accompagnent le relevé prioritaire et les actions partagées.
+- [ ] **Répétition sur la version commune.** Rejouer le conflit de l’hôtel avec et sans avis Claude, le retrait de l’épicerie et le suivi avec et sans GPS. Tester deux vrais téléphones en 4G, le thermomètre et la photo blanche. Vérifier la lisibilité des compteurs depuis le fond de salle.
 - [ ] **Pilote.** Une agence, 20 sites, 30 jours. Mesurer les appels et revisites par 100 interventions, les contrats signés et la charge des tournées. Relever les consommations IA et le temps de support avant extension.
 
 ## P2 · Préparer la livraison une fois le produit stable
