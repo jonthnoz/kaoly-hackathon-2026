@@ -32,7 +32,7 @@ export default function Dispatch({ clientRef, refresh }: { clientRef: string; re
     const location = pickup.stockSameBranch ? pickup.stockSameBranch + " au dépôt de " + pickup.agence
       : pickup.stockVansSameBranch ? pickup.stockVansSameBranch + " en véhicule" : pickup.stockOtherBranch + " à transférer depuis l’autre agence";
     return <Card className="flex flex-col gap-3 border-[#A9D8BB] bg-[#E7F5EC]">
-      <h2 className="text-lg font-bold text-[#11592F]">{pickup.pickupRequested ? "Retrait demandé" : "Visite bloquée · pièce disponible"}</h2>
+      <h2 className="text-lg font-bold text-[#11592F]">{pickup.pickupRequested ? "Pièce réservée pour le technicien" : "Visite bloquée · pièce disponible"}</h2>
       <p className="text-sm">{pickup.pieceLibelle || pickup.pieceAttendue} · {location}</p>
       <p>{pickup.technicienNom} · {dayLabel(pickup.datePrevue)} · {slotLabel(pickup.creneauPrevu)}</p>
       {!pickup.pickupRequested && <Btn disabled={!!busy} onClick={async () => {
@@ -44,7 +44,7 @@ export default function Dispatch({ clientRef, refresh }: { clientRef: string; re
           refresh();
         } catch { setError("Retrait non enregistré. Réessayez."); }
         finally { setBusy(undefined); }
-      }}>Préparer le retrait</Btn>}
+      }}>Réserver la pièce pour le technicien</Btn>}
       {error && <p role="alert">{error}</p>}
     </Card>;
   }
