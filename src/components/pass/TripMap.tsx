@@ -11,6 +11,7 @@ export default function TripMap({ tech, home }: { tech: Point; home: Point & { l
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
   const techMarker = useRef<Marker | null>(null);
+  const fitted = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -28,8 +29,8 @@ export default function TripMap({ tech, home }: { tech: Point; home: Point & { l
         }).addTo(map.current);
         techMarker.current = L.marker([tech.lat, tech.lng], {
           icon: L.divIcon({
-            className: "",
-            html: '<div style="width:22px;height:22px;border-radius:50%;background:#0A58A8;border:4px solid #fff;box-shadow:0 0 0 2px #0A58A8"></div>',
+            className: "fp-tech-smooth",
+            html: '<div class="fp-pulse" style="width:22px;height:22px;border-radius:50%;background:#0A58A8;border:4px solid #fff"></div>',
             iconSize: [22, 22],
             iconAnchor: [11, 11],
           }),
@@ -37,7 +38,12 @@ export default function TripMap({ tech, home }: { tech: Point; home: Point & { l
       } else {
         techMarker.current?.setLatLng([tech.lat, tech.lng]);
       }
-      map.current.fitBounds(L.latLngBounds([tech.lat, tech.lng], [home.lat, home.lng]), { padding: [36, 36], maxZoom: 15 });
+      // Recadrer seulement si le technicien sort de la vue : sinon le point glisse en douceur sans saut de carte.
+      const both = L.latLngBounds([tech.lat, tech.lng], [home.lat, home.lng]);
+      if (!fitted.current || !map.current.getBounds().pad(-0.1).contains(both)) {
+        map.current.fitBounds(both, { padding: [36, 36], maxZoom: 15 });
+        fitted.current = true;
+      }
     })();
     return () => {
       cancelled = true;

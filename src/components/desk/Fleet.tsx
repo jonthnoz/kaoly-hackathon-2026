@@ -133,7 +133,7 @@ function FleetMap({ items }: { items: FleetItem[] }) {
           const p: [number, number] = [i.trip.position.lat, i.trip.position.lng];
           pts.push(p);
           L.marker(p, {
-            icon: L.divIcon({ className: "", html: '<div style="width:20px;height:20px;border-radius:50%;background:#0A58A8;border:4px solid #fff;box-shadow:0 0 0 2px #0A58A8"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }),
+            icon: L.divIcon({ className: "", html: '<div class="fp-pulse" style="width:20px;height:20px;border-radius:50%;background:#0A58A8;border:4px solid #fff"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }),
           })
             .bindTooltip(`${i.trip.technicienNom}${i.eta ? ` · ${i.eta.minutes} min` : ""}`, { permanent: true, direction: "top", offset: [0, -10] })
             .addTo(layer.current!);
