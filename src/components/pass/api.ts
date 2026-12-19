@@ -20,6 +20,7 @@ export interface ActionInput {
   clientRef: string;
   equipementId?: string;
   planifId?: string;
+  replacementId?: string;
   invoiceNumber?: string;
   chargeKg?: number;
   temperatureC?: number | null;

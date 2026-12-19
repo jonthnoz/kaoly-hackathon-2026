@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getClientDetail, withReportedCharge } from "@/lib/data";
+import { planVisit } from "@/lib/dispatch";
 import { readSharedState } from "@/lib/redis";
 
 export async function GET(
@@ -25,7 +26,7 @@ export async function GET(
   return NextResponse.json({
     ...detail,
     liveVisits: detail.liveVisits.map((visit) => ({
-      ...visit,
+      ...planVisit(visit, detail, shared.reassignedVisits[visit.planifId]),
       confirmedAt: shared.confirmedVisits[visit.planifId],
     })),
     haccpLog: shared.haccpLog.filter((entry) => entry.clientRef === detail.clientRef),

@@ -66,18 +66,48 @@ function VisitCard({
 
   const waitingPart = v.statut === "en_attente_piece";
   const partInStock = waitingPart && v.stockAvailableInternally;
-  const needsReassign = v.isFgasViolation || (v.isSkillMismatch && v.isDoubleBooked);
+  const needsReassign = v.isFgasViolation;
+  const [analysis, setAnalysis] = useState<{
+    candidate: NonNullable<LiveVisitItem["replacement"]>;
+    reason: string;
+    quote: string;
+    source: string;
+  } | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
+  const replacement = analysis?.candidate ?? v.replacement;
+  const previous = v.evidence?.find((entry) => entry.id === replacement?.caseId);
+
+  async function analyze() {
+    setBusy(true);
+    try {
+      const response = await fetch("/api/dispatch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clientRef: client.clientRef, planifId: v.planifId }),
+      });
+      const result = response.ok && await response.json();
+      if (result) setAnalysis(result);
+      else setUnavailable(true);
+    } catch {
+      setUnavailable(true);
+    } finally {
+      setBusy(false);
+    }
+  }
   const unlockKey = `unlock:${v.planifId}`;
   const reassignKey = `reassign:${v.planifId}`;
   const confirmKey = `confirm:${v.planifId}`;
-  const techName = done[reassignKey] ? client.recommendedTech.nom : v.technicienNom;
+  const techName = done[reassignKey] && replacement ? replacement.nom : v.technicienNom;
 
   const confirmed = !!v.confirmedAt || !!done[confirmKey];
 
   async function run(type: "unlock_stock_part" | "fix_fgas_violation" | "confirm_visit", key: string) {
     setBusy(true);
     try {
-      const state = await postAction({ type, clientRef: client.clientRef, planifId: v.planifId, equipementId: v.equipementId });
+      const state = await postAction({
+        type, clientRef: client.clientRef, planifId: v.planifId, equipementId: v.equipementId,
+        replacementId: type === "fix_fgas_violation" ? replacement?.matricule : undefined,
+      });
       markDone(key);
       if (type !== "confirm_visit") setBrief(state.latestTechBrief ?? null);
     } catch {
@@ -152,12 +182,48 @@ function VisitCard({
             Cette intervention touche au gaz frigorigène ({v.equipementLabel}). Elle doit être faite par un frigoriste habilité.
             {v.isDoubleBooked && ` Le technicien prévu a ${v.doubleBookedCount} rendez-vous sur ce créneau.`}
           </p>
-          {done[reassignKey] ? (
-            <DoneNote>{client.recommendedTech.nom} prend le relais</DoneNote>
+          {!replacement ? (
+            <p>Aucun frigoriste disponible sur ce créneau. Contactez l’agence pour replanifier.</p>
+          ) : done[reassignKey] ? (
+            <DoneNote>{replacement.nom} prend le relais</DoneNote>
           ) : (
-            <Btn kind="warn" disabled={busy} onClick={() => run("fix_fgas_violation", reassignKey)}>
-              Confier à {client.recommendedTech.nom}
-            </Btn>
+            <>
+              <div className="rounded-xl bg-white p-3 text-sm text-[#142231]">
+                <strong>{replacement.nom}</strong> · {replacement.availableCount} frigoriste{replacement.availableCount > 1 ? "s disponibles" : " disponible"}
+                <p className="mt-1">{replacement.reason}</p>
+                {previous && !analysis && (
+                  <blockquote className="mt-2 border-l-2 border-[#08467F] pl-2 text-[#4A5866]">
+                    « {previous.text} »<br />
+                    <span className="text-xs">{previous.id}</span>
+                  </blockquote>
+                )}
+                {analysis ? (
+                  <div className="mt-2 border-t pt-2">
+                    <strong>Avis de Claude</strong>
+                    <p>{analysis.reason}</p>
+                    <p className="mt-2">« {analysis.quote} »</p>
+                    <p className="text-xs text-[#4A5866]">{analysis.source}</p>
+                  </div>
+                ) : unavailable ? (
+                  <p className="mt-2">Analyse indisponible. Proposition du planning conservée.</p>
+                ) : v.canAnalyze && (
+                  <Btn kind="outline" disabled={busy} onClick={analyze}>
+                    {busy ? "Analyse en cours…" : "Analyser les rapports avec Claude"}
+                  </Btn>
+                )}
+                {!!v.evidence?.length && (
+                  <details className="mt-2">
+                    <summary className="cursor-pointer font-semibold text-[#08467F]">Voir les comptes rendus</summary>
+                    {v.evidence.map((entry) => (
+                      <p key={entry.id} className="mt-2"><strong>{entry.id}</strong> · {entry.text}</p>
+                    ))}
+                  </details>
+                )}
+              </div>
+              <Btn kind="warn" disabled={busy} onClick={() => run("fix_fgas_violation", reassignKey)}>
+                Confier à {replacement.nom}
+              </Btn>
+            </>
           )}
         </Card>
       )}
@@ -168,7 +234,9 @@ function VisitCard({
           {dayLabel(v.datePrevue)}, {slotLabel(v.creneauPrevu)}
         </div>
         <div className="text-sm text-[#4A5866]">Technicien : {firstName(techName)}</div>
-        {confirmed ? (
+        {needsReassign && !done[reassignKey] ? (
+          <p>Changement d’intervenant requis avant confirmation.</p>
+        ) : confirmed ? (
           <DoneNote>Rendez-vous confirmé, pas besoin d'appeler</DoneNote>
         ) : (
           <Btn disabled={busy} onClick={() => run("confirm_visit", confirmKey)}>

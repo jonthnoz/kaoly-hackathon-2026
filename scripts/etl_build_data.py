@@ -408,6 +408,13 @@ def main() -> None:
     hard_kw = ("ne fait plus", "ne produit plus", "événement ce soir", "evenement ce soir", "ne chauffe plus", "en panne")
     by_eq_seq = defaultdict(list)
 
+    # Resolved cases for nearest-neighbour dispatch. Lyon initials can be ambiguous.
+    resolved_cases = []
+    lyon_ids = defaultdict(list)
+    for employee in sals_raw:
+        if employee["site"] == "Vénissieux":
+            lyon_ids[employee["initiales"]].append(employee["matricule"])
+
     for r in i_idf_raw:
         cid = canon(r["client_ref"])
         eq_id = r["equipement_id"].strip()
@@ -422,6 +429,8 @@ def main() -> None:
         if eq_id and dt:
             all_int_for_warranty[r["intervention_id"]] = (eq_id, dt)
             by_eq_seq[eq_id].append((dt, t, prio, symp_l))
+            if st == "terminee" and res == "resolu":
+                resolved_cases.append((eq_id, dt, r["technicien"], r["intervention_id"]))
 
         if t == "revisite":
             idf_rev_total += 1
@@ -483,6 +492,9 @@ def main() -> None:
         res = r["Résultat"].strip().lower()
         if eq_id.startswith("EQ-") and dt:
             all_int_for_warranty[r["N° bon"].strip()] = (eq_id, dt)
+            ids = lyon_ids[r["Tech"].strip()]
+            if st == "TERMINEE" and res == "resolu" and len(ids) == 1:
+                resolved_cases.append((eq_id, dt, ids[0], r["N° bon"].strip()))
         if t == "RETOUR":
             lyon_rev_total += 1
         if t == "DEP":
@@ -704,6 +716,17 @@ def main() -> None:
         key = (p["technicien"], p["date_prevue"], p["creneau_prevu"])
         slot_groups[key].append(p["planif_id"])
 
+    workdays = {
+        (row["matricule"], row["date"])
+        for row in load_csv("rh/planning_techniciens.csv")
+        if row["statut"] == "travail" and row["date"] >= EXPORT_DATE.isoformat()
+    }
+    specialists = sorted(
+        (r for r in sals_raw if "frigoriste" in r["poste"].lower() and not r["date_sortie"]),
+        key=lambda r: r["niveau_technique"] != "senior",
+    )
+    occupied = set(slot_groups)
+    daily_jobs = Counter((p["technicien"], p["date_prevue"]) for p in plan_raw)
     live_double_slots = sum(1 for v in slot_groups.values() if len(v) > 1)
     live_visits_by_client: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     live_stuck_total = 0
@@ -753,6 +776,50 @@ def main() -> None:
             and ((part_ref and part_ref.startswith("FLUID")) or (eq["teqCo2"] or 0) >= 5.0)
         )
 
+        candidates = []
+        if is_fgas_violation:
+            day, window = p["date_prevue"], p["creneau_prevu"]
+            available = {
+                r["matricule"]: r for r in specialists
+                if r["site"] == agence and (r["matricule"], day) in workdays
+                and (r["matricule"], day, window) not in occupied
+            }
+            if available:
+                # 1-NN on matching equipment attributes, most recent case breaks ties.
+                def similarity(case):
+                    previous = parc_by_id[case[0]]
+                    matches = sum(previous[k] == eq[k] for k in ("marque", "modele", "fluide"))
+                    return case[0] == eq_id, matches, case[1]
+
+                nearest = {}
+                for case in resolved_cases:
+                    prior_id, _, worker, _ = case
+                    if worker not in available or prior_id not in parc_by_id:
+                        continue
+                    if parc_by_id[prior_id]["type"] != eq["type"]:
+                        continue
+                    if worker not in nearest or similarity(case) > similarity(nearest[worker]):
+                        nearest[worker] = case
+                ranked = sorted(nearest, key=lambda worker: similarity(nearest[worker]), reverse=True)
+                ranked.extend(worker for worker in available if worker not in nearest)
+                for worker in ranked[:3]:
+                    candidate = available[worker]
+                    previous = nearest.get(worker)
+                    reason = "Disponible dans votre agence sur ce créneau."
+                    if previous:
+                        equipment = "cette machine" if previous[0] == eq_id else "une machine du même type"
+                        reason = f"Intervention réussie sur {equipment} le {previous[1]:%d/%m/%Y}."
+                    candidates.append({
+                        "matricule": worker,
+                        "nom": f"{candidate['prenom']} {candidate['nom']}",
+                        "poste": candidate["poste"],
+                        "availableCount": len(available),
+                        "reason": reason,
+                        "caseId": previous[3] if previous else None,
+                        "jobsToday": daily_jobs[worker, day],
+                    })
+                    occupied.add((worker, day, window))
+
         ov = overdue_ttc_by_client.get(cid, 0.0)
         if ov > 0:
             live_debtor_visits += 1
@@ -782,6 +849,7 @@ def main() -> None:
             "doubleBookedWith": peers_other,
             "isSkillMismatch": is_skill_mismatch,
             "isFgasViolation": is_fgas_violation,
+            **({"candidates": candidates} if candidates else {}),
             "notesDispatch": p.get("notes_dispatch", "").strip(),
             "interventionOrigine": p.get("intervention_origine", "").strip() or None,
         })

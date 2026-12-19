@@ -14,6 +14,7 @@ interface ActionPayload {
   clientRef: string;
   equipementId?: string;
   planifId?: string;
+  replacementId?: string;
   invoiceNumber?: string;
   chargeKg?: number;
   temperatureC?: number | null;
@@ -59,7 +60,14 @@ export async function POST(req: NextRequest) {
     if (body.type === "confirm_visit") {
       const visit = client.liveVisits.find((v) => v.planifId === body.planifId);
       if (!visit) return invalid("Rendez-vous introuvable");
-      label = `Rendez-vous confirmé le ${visit.datePrevue.split("-").reverse().join("/")} de ${visit.creneauPrevu} avec ${visit.technicienNom}`;
+      let name = visit.technicienNom;
+      if (visit.isFgasViolation) {
+        const assigned = (await readSharedState()).reassignedVisits[visit.planifId];
+        const tech = visit.candidates?.find((candidate) => candidate.matricule === assigned);
+        if (!tech) return invalid("Réaffectation requise avant confirmation");
+        name = tech.nom;
+      }
+      label = `Rendez-vous confirmé le ${visit.datePrevue.split("-").reverse().join("/")} de ${visit.creneauPrevu} avec ${name}`;
     } else if (body.type === "pay_invoice") {
       const inv = body.invoiceNumber != null
         ? client.openInvoices.find((i) => i.numero === body.invoiceNumber)
@@ -108,18 +116,21 @@ export async function POST(req: NextRequest) {
         (body.planifId == null || v.planifId === body.planifId) && v.isFgasViolation
       );
       if (!visit) return invalid("Aucune intervention en infraction F-Gas");
+      const tech = body.replacementId
+        ? visit.candidates?.find((candidate) => candidate.matricule === body.replacementId)
+        : visit.candidates?.[0];
+      if (!tech) return NextResponse.json({ error: "Créneau à replanifier" }, { status: 409 });
       body.planifId = visit.planifId;
+      body.replacementId = tech.matricule;
       recurringResultEurYr = 180; // Avoids aborted trip + penalty risk
       savCallsAvoided = 1;
       fgasFixed = 1;
-      label = `Infraction F-Gas / triple-booking ${visit.planifId} bloqué → réaffecté à ${client.recommendedTech.nom}`;
-      if (!techBrief) {
-        techBrief = {
-          technicienNom: client.recommendedTech.nom,
-          smsText: `[BRÉVANE 2.0 · RÉAFFECTATION F-GAS] ${visit.planifId} retiré à ${visit.technicienNom} (Tech cuisine, triple-booké) et réaffecté à ${client.recommendedTech.nom} (Frigoriste habilité). Client : ${client.name} (${visit.equipementLabel}).`,
-          voiceScriptFr: `Alerte sécurité fluides pour ${client.recommendedTech.nom}. L'intervention ${visit.planifId} chez ${client.name} a été réaffectée sur votre tournée car elle concerne une chambre froide R404A nécessitant votre attestation d'aptitude.`,
-        };
-      }
+      label = `${visit.creneauPrevu} · ${tech.nom} remplace ${visit.technicienNom} sur ${visit.equipementLabel}.`;
+      techBrief = {
+        technicienNom: tech.nom,
+        smsText: `${visit.planifId} · ${visit.datePrevue} · ${visit.creneauPrevu} · ${client.name} · ${visit.equipementLabel}. Vérifier l’habilitation avant intervention.`,
+        voiceScriptFr: `Bonjour ${tech.nom}. Vous reprenez la visite chez ${client.name} sur ${visit.equipementLabel}. Vérifiez votre habilitation avant le départ.`,
+      };
     } else if (body.type === "haccp_ok") {
       savCallsAvoided = 1;
       label = `Relevé HACCP 10s validé (✅ RAS) — Registre numérique à jour (${body.equipementId || ""})`;
@@ -161,6 +172,7 @@ export async function POST(req: NextRequest) {
       label,
       equipementId: body.equipementId,
       planifId: body.planifId,
+      replacementId: body.replacementId,
       invoiceNumber: body.invoiceNumber,
       chargeKg: body.chargeKg,
       temperatureC: body.temperatureC,

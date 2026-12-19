@@ -121,6 +121,16 @@ export interface ClientSummary {
   bucket: string; // chunk file key in public/data/clients/<bucket>.json
 }
 
+export interface DispatchCandidate {
+  matricule: string;
+  nom: string;
+  poste: string;
+  availableCount: number;
+  reason: string;
+  caseId: string | null;
+  jobsToday: number;
+}
+
 export interface LiveVisitItem {
   planifId: string;
   confirmedAt?: string;
@@ -146,6 +156,10 @@ export interface LiveVisitItem {
   doubleBookedWith: string[];
   isSkillMismatch: boolean;
   isFgasViolation: boolean;
+  candidates?: DispatchCandidate[];
+  replacement?: DispatchCandidate;
+  canAnalyze?: boolean;
+  evidence?: { id: string; text: string }[];
   notesDispatch: string;
   interventionOrigine: string | null;
 }
@@ -373,6 +387,7 @@ export interface LiveActionRecord {
   label: string;
   equipementId?: string;
   planifId?: string;
+  replacementId?: string;
   invoiceNumber?: string;
   chargeKg?: number;
   temperatureC?: number | null;
@@ -396,6 +411,7 @@ export type HaccpEntry = Pick<
 
 export interface SharedStateResponse {
   confirmedVisits: Record<string, string>;
+  reassignedVisits: Record<string, string>;
   haccpLog: HaccpEntry[];
   storage: "upstash-redis" | "memory-fallback";
   counters: TribunalCounters;
