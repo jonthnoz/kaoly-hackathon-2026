@@ -111,8 +111,12 @@ export function Btn({
 export function DoneNote({ children }: { children: ReactNode }) {
   return (
     <div className="flex items-center gap-2 rounded-xl bg-[#E7F5EC] px-4 py-3 text-[15px] font-semibold text-[#11592F]">
-      <span aria-hidden="true">✓</span>
+      <span aria-hidden="true" className="fp-pop">✓</span>
       {children}
     </div>
   );
 }
+
+/** Libellés des cas de démo (générés par l'ETL) en mots de tous les jours. */
+const TAG_PLAIN: Record<string, string> = { "Relevé HACCP": "Relevé de température", "Plaque F-Gas": "Info gaz à compléter", "Pièce en attente": "Pièce en attente", Planning: "Conflit de planning" };
+export const plainTag = (tag: string) => TAG_PLAIN[tag] ?? tag;

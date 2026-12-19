@@ -305,6 +305,9 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
           <button onClick={back} className="flex min-h-11 items-center gap-1 self-start text-sm font-medium text-white/80">
             <ChevronLeft size={18} aria-hidden="true" /> Mes machines
           </button>
+          <span className="fp-pop my-1 flex h-14 w-14 items-center justify-center rounded-full bg-white/20" aria-hidden="true">
+            <svg className="fp-check" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          </span>
           <h2 className="font-display text-2xl font-bold leading-tight">
             {urgent ? "Urgence prise en compte" : "C'est noté, on s'en occupe."}
           </h2>

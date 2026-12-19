@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import type { OverviewData } from "@/lib/types";
-import { displayName } from "@/components/pass/ui";
+import { displayName, plainTag } from "@/components/pass/ui";
 import Counters from "./Counters";
 import { useOrigin, useSharedState } from "./useShared";
 
@@ -32,7 +32,7 @@ export default function Stage({ overview }: { overview: OverviewData }) {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:gap-5">
           {overview.heroes.map((h) => (
             <a href={"/pass/" + h.clientRef + "?tab=" + h.defaultTab + (h.heroNumber === 1 ? "&machine=EQ-156841" : "")} key={h.clientRef} className="flex flex-col items-center gap-2 rounded-3xl bg-white p-3 2xl:gap-3 2xl:p-5 text-center text-[#142231]">
-              <div className="text-xs font-semibold uppercase tracking-wide text-[#08467F]">Cas {h.heroNumber} · {h.tag}</div>
+              <div className="text-xs font-semibold uppercase tracking-wide text-[#08467F]">Cas {h.heroNumber} · {plainTag(h.tag)}</div>
               {origin ? (
                 <QRCodeSVG value={`${origin}/pass/${h.clientRef}?tab=${h.defaultTab}${h.heroNumber === 1 ? "&machine=EQ-156841" : ""}`} size={220} level="M" className="h-auto w-full max-w-[min(26dvh,220px)]" />
               ) : (
