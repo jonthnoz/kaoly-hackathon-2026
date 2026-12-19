@@ -1,3 +1,4 @@
+import { parseReading } from "../src/components/pass/reading";
 import { expect, test } from "bun:test";
 import { NextRequest } from "next/server";
 import { POST as diagnose } from "../src/app/api/diagnose/route";
@@ -251,4 +252,10 @@ test("simultaneous invoice and stock actions both reach the three stage counters
   expect(after.cashUnlockedEur - before.cashUnlockedEur).toBeCloseTo(invoice.montantTtc);
   expect(after.recurringResultEurYr - before.recurringResultEurYr).toBe(95);
   expect(after.savCallsAvoided - before.savCallsAvoided).toBe(3);
+});
+
+test("display reading keeps decimals and rejects missing or ambiguous values", () => {
+  expect(parseReading("−18,5 °C")).toBe(-18.5);
+  expect(parseReading("0")).toBe(0);
+  for (const text of ["", "12 18", "18°F", "E4", "−", "118"]) expect(parseReading(text)).toBeNull();
 });

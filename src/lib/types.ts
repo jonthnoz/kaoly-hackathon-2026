@@ -259,6 +259,7 @@ export interface RecentVisitItem {
 }
 
 export interface ClientPassDetail {
+  canReadPhoto?: boolean;
   clientRef: string;
   aliases: string[];
   siret: string;

@@ -1,10 +1,11 @@
 "use client";
 
+import { parseReading, readDisplay } from "./reading";
 import { useState } from "react";
-import { Camera, ChevronLeft, ChevronRight, FileText, Loader2, Mic, Minus, Plus, Sparkles, Volume2 } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, FileText, Loader2, Mic, Sparkles } from "lucide-react";
 import type { ClientPassDetail, DiagnosisResponse, MachineItem } from "@/lib/types";
-import { postAction, postDiagnose, postVision, shrinkPhoto, speakFr, type HaccpEntry, type VisionResult } from "./api";
-import { Btn, Card, DoneNote, Kicker, Pill, eur0, firstName, shortDate } from "./ui";
+import { postAction, postDiagnose, postVision, shrinkPhoto, type HaccpEntry, type VisionResult } from "./api";
+import { Btn, Card, DoneNote, Kicker, Pill, eur0, shortDate } from "./ui";
 
 interface Props {
   client: ClientPassDetail;
@@ -33,7 +34,7 @@ function machineStatus(m: MachineItem): { tone: "ok" | "warn" | "info"; label: s
 
 export default function TabMachines(props: Props) {
   const { client, register } = props;
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(() => new URLSearchParams(location.search).get("machine"));
   const machine = client.machines.find((m) => m.equipementId === selected);
 
   if (machine) return <MachineDetail {...props} machine={machine} back={() => setSelected(null)} />;
@@ -114,8 +115,10 @@ export default function TabMachines(props: Props) {
 
 function MachineDetail({ client, done, markDone, register, setRegister, machine: m, back }: Props & { machine: MachineItem; back: () => void }) {
   const cold = isCold(m);
-  const target = isNegative(m) ? -18 : 4;
-  const [temp, setTemp] = useState<number>(target);
+  const [reading, setReading] = useState("");
+  const temp = parseReading(reading);
+  const [preview, setPreview] = useState("");
+  const [showSymptoms, setShowSymptoms] = useState(!cold);
   const [chips, setChips] = useState<string[]>([]);
   const [note, setNote] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
@@ -128,9 +131,21 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
   // Photo → IA (vision) → symptômes pré-cochés + afficheur lu. Le client confirme avant d'envoyer.
   async function analyzePhoto(file: File) {
     setPhoto(file.name);
+    setReading("");
+    setPreview("");
+    setChips([]);
     setVision({ state: "analyzing" });
     try {
       const { base64, mediaType } = await shrinkPhoto(file);
+      const url = "data:" + mediaType + ";base64," + base64;
+      setPreview(url);
+      if (!client.canReadPhoto) {
+        const value = await Promise.race([readDisplay(url), new Promise<null>(resolve => setTimeout(() => resolve(null), 8000))]);
+        if (value === null) return setVision({ state: "unavailable" });
+        setReading(String(value));
+        setVision({ state: "done", result: { available: true, usable: true, summary: "Vérifiez le signe et les chiffres." } });
+        return;
+      }
       const r = await postVision({
         clientRef: client.clientRef,
         equipementId: m.equipementId,
@@ -138,19 +153,21 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
         mediaType,
         allowedSymptoms: chipsFor(m),
       });
-      if (!r.available) {
+      if (!r.usable || r.confidence === "faible" || (cold && parseReading(String(r.temperatureC)) === null)) {
         setVision({ state: "unavailable" });
         return;
       }
       setVision({ state: "done", result: r });
-      if (r.usable && r.symptoms?.length) setChips(r.symptoms);
-      if (r.usable && cold && typeof r.temperatureC === "number") setTemp(r.temperatureC);
+      setChips(r.symptoms ?? []);
+      if (r.symptoms?.length) setShowSymptoms(true);
+      if (cold) setReading(String(r.temperatureC));
     } catch {
       setVision({ state: "unavailable" });
     }
   }
 
-  const tooWarm = cold && (isNegative(m) ? temp > -18 : temp > 4);
+  const tooWarm = cold && temp !== null && (isNegative(m) ? temp > -18 : temp > 4 || temp < 0);
+  const issue = tooWarm || chips.length > 0 || !!note.trim();
   const history = client.recentVisits.filter((r) => r.equipementId === m.equipementId);
 
   // Le relevé est enregistré côté serveur par l'action ; on l'ajoute aussi tout de suite à l'affichage.
@@ -183,7 +200,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
     // La température part dans son propre champ ; on ne l'écrit dans le texte que si rien d'autre n'est signalé
     // (sinon le mot « température » oriente le diagnostic vers le régulateur au lieu du vrai symptôme).
     const described = [...chips, note.trim()].filter(Boolean);
-    const symptomText = (described.length ? described : tooWarm ? [`température trop haute (${temp} °C)`] : []).join(", ");
+    const symptomText = (described.length ? described : tooWarm ? [`température hors plage (${temp} °C)`] : []).join(", ");
     if (!symptomText) {
       alert("Choisissez ce qui ne va pas, ou écrivez-le en quelques mots.");
       return;
@@ -195,8 +212,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
         equipementId: m.equipementId,
         symptomText,
         temperatureC: cold ? temp : null,
-        hasPhoto: !!photo,
-        photoName: photo ?? undefined,
+        hasPhoto: false,
       });
       await postAction({
         type: "haccp_signal_faible",
@@ -234,7 +250,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
       </button>
       <h2 className="font-display text-2xl font-bold leading-tight">{m.type}</h2>
       <div className="text-sm text-[#D5DEE7]">
-        {[m.marque, m.dateMiseEnService && `mise en service ${m.dateMiseEnService.slice(0, 4)}`, m.localisation].filter(Boolean).join(" · ")}
+        {[m.equipementId, m.marque, m.dateMiseEnService && `mise en service ${m.dateMiseEnService.slice(0, 4)}`, m.localisation].filter(Boolean).join(" · ")}
       </div>
     </div>
   );
@@ -261,11 +277,11 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
           <div className="text-lg font-bold">{eur0(faas.monthlyLeaseEur)}</div>
         </div>
         <div className="rounded-lg bg-[#1E3245] p-2.5">
-          <div className="text-[#B9C6D3]">Pannes + énergie évitées</div>
+          <div className="text-[#B9C6D3]">Économies estimées</div>
           <div className="text-lg font-bold">{eur0(faas.annualRepairAvoidedEur + faas.annualEnergySavingEur)}/an</div>
         </div>
       </div>
-      <p className="text-[13px]">0 € d’apport prévu. Un partenaire finance la machine, sans investissement initial de Brévane.</p>
+      <p className="text-[13px]">Loyer annuel de {eur0(faas.monthlyLeaseEur * 12)}. Écart après économies estimées de {eur0(faas.monthlyLeaseEur * 12 - faas.annualRepairAvoidedEur - faas.annualEnergySavingEur)}/an. Apport prévu de 0 € sous réserve de financement partenaire.</p>
       <div className="text-xs text-[#B9C6D3]">Estimations indicatives. {faas.ceeNote}</div>
       {done[`faas:${m.equipementId}`] ? (
         <DoneNote>Demande envoyée, un conseiller vous rappelle</DoneNote>
@@ -308,26 +324,12 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
         </div>
         <Card className="flex flex-col gap-2.5">
           <Kicker>{urgent ? "Intervention urgente" : "Visite préventive"}</Kicker>
-          <div className="text-[17px] font-bold">
-            {urgent ? "Un technicien passe aujourd'hui" : "On passe avant que ça casse"}
-          </div>
-          <p className="text-sm leading-relaxed text-[#4A5866]">
-            {firstName(result.techBrief.technicienNom)} viendra
-            {result.recommendedPart ? ` avec : ${result.recommendedPart.libelle.toLowerCase()}` : ""}. Pas besoin d'appeler.
-          </p>
-          {result.recommendedPart && <div className="text-[13px] text-[#11592F]">{result.recommendedPart.stockStatusLabel}</div>}
+          <p>Votre agence a reçu le signalement. Elle doit confirmer le créneau.</p>
           {result.warrantyAlert && /garantie/i.test(result.warrantyAlert) && (
             <div className="text-[13px] font-semibold text-[#08467F]">Votre machine est peut-être encore sous garantie fabricant : on s'en occupe.</div>
           )}
         </Card>
-        {historyCard}
-        <Card className="flex flex-col gap-2">
-          <div className="text-sm font-semibold">Le message envoyé à {firstName(result.techBrief.technicienNom)}</div>
-          <p className="text-[13px] leading-relaxed text-[#4A5866]">{result.techBrief.voiceScriptFr}</p>
-          <Btn kind="ghost" onClick={() => speakFr(result.techBrief.voiceScriptFr)}>
-            <Volume2 size={18} aria-hidden="true" /> Écouter
-          </Btn>
-        </Card>
+        <details><summary className="cursor-pointer py-3 font-semibold">Historique · {history.length} interventions</summary>{historyCard}</details>
         {faasCard}
       </div>
     );
@@ -337,7 +339,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
     <div className="flex flex-col gap-3.5">
       {header}
 
-      {!savedOk && (
+      {!savedOk && (cold || client.canReadPhoto) && (
         <Card className="flex flex-col gap-2.5">
           <label
             className={`flex min-h-14 cursor-pointer items-center justify-center gap-2.5 rounded-xl text-[17px] font-semibold ${
@@ -345,7 +347,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
             }`}
           >
             {vision.state === "analyzing" ? <Loader2 size={22} className="animate-spin" aria-hidden="true" /> : <Camera size={22} aria-hidden="true" />}
-            {vision.state === "analyzing" ? "L'IA regarde la photo…" : photo ? "Reprendre la photo" : "Prendre la machine en photo"}
+            {vision.state === "analyzing" ? "Lecture en cours…" : photo ? "Reprendre la photo" : cold ? "Photographier l’afficheur" : "Photographier la machine"}
             <input
               type="file"
               accept="image/*"
@@ -361,41 +363,33 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
           </label>
           {vision.state === "idle" && (
             <div className="text-center text-[13px] text-[#4A5866]">
-              L'IA repère le givre, l'eau, un joint abîmé, et lit l'afficheur. Vous confirmez ensuite.
+              Cadrez uniquement les chiffres et le signe, ou saisissez la valeur ci-dessous.
             </div>
           )}
+          {preview && <img src={preview} alt="Votre photo à vérifier" className="max-h-28 rounded-lg object-contain" />}
           {vision.state === "done" && vision.result && (
             <div className={`flex gap-2.5 rounded-xl p-3 ${vision.result.symptoms?.length ? "bg-[#FFF1E6]" : "bg-[#E9F5EE]"}`}>
               <Sparkles size={18} className={`mt-0.5 flex-none ${vision.result.symptoms?.length ? "text-[#9A3A08]" : "text-[#11592F]"}`} aria-hidden="true" />
               <div className="flex flex-col gap-0.5">
                 <div className="text-sm font-semibold">{vision.result.usable ? vision.result.summary : "Photo difficile à lire : rapprochez-vous ou choisissez ci-dessous."}</div>
-                <div className="text-xs text-[#4A5866]">
-                  Analyse IA{vision.result.confidence ? ` · confiance ${vision.result.confidence}` : ""} · à vérifier
-                  {vision.result.temperatureC != null && cold ? ` · afficheur lu : ${vision.result.temperatureC} °C` : ""}
-                </div>
               </div>
             </div>
           )}
           {vision.state === "unavailable" && (
-            <div className="text-center text-[13px] text-[#4A5866]">Photo jointe au signalement. Choisissez ce que vous voyez ci-dessous.</div>
+            <div className="text-center text-[13px] text-[#4A5866]">Lecture impossible. Saisissez la valeur ou reprenez la photo.</div>
           )}
         </Card>
       )}
 
       {cold && (
         <Card className="flex flex-col items-center gap-2.5">
-          <div className="text-[15px] font-semibold">Température affichée</div>
-          <div className="flex items-center gap-4">
-            <button aria-label="Baisser la température" onClick={() => setTemp((t) => t - 1)} className="flex h-14 w-14 items-center justify-center rounded-full border border-[#D9DFE5] bg-[#F3F5F7]">
-              <Minus size={24} aria-hidden="true" />
-            </button>
-            <div className={`font-display min-w-[150px] text-center text-5xl font-bold ${tooWarm ? "text-[#B4470B]" : "text-[#142231]"}`}>
-              {temp} °C
+          <label className="text-center text-sm font-semibold">Température affichée (°C)
+            <div className="mt-2 flex items-center justify-center gap-2">
+              <button type="button" className="size-12 rounded-full bg-[#E6F0FA] text-2xl" aria-label="Changer le signe" disabled={vision.state === "analyzing"} onClick={() => setReading(reading.startsWith("-") ? reading.slice(1) : "-" + reading)}>±</button>
+              <input aria-label="Température affichée" inputMode="decimal" placeholder="—" value={reading} disabled={vision.state === "analyzing"} onChange={e => setReading(e.target.value)} className="w-40 rounded-xl border border-[#8C99A6] py-2 text-center text-4xl font-bold" />
             </div>
-            <button aria-label="Monter la température" onClick={() => setTemp((t) => t + 1)} className="flex h-14 w-14 items-center justify-center rounded-full border border-[#D9DFE5] bg-[#F3F5F7]">
-              <Plus size={24} aria-hidden="true" />
-            </button>
-          </div>
+          </label>
+          {reading && temp === null && <p role="alert">Vérifiez la valeur en °C.</p>}
           <div className={`text-[13px] ${tooWarm ? "font-semibold text-[#9A3A08]" : "text-[#4A5866]"}`}>
             {isNegative(m) ? "Doit être à −18 °C ou moins" : "Doit être entre 0 et 4 °C"}
           </div>
@@ -409,7 +403,9 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
         </>
       ) : (
         <>
-          <div className="text-[15px] font-semibold">Quelque chose d'inhabituel ?</div>
+          <button className="min-h-11 text-left font-semibold text-[#08467F]" aria-expanded={showSymptoms} onClick={() => setShowSymptoms(!showSymptoms)}>{showSymptoms ? "− Symptômes" : "+ Ajouter un symptôme"}</button>
+          {showSymptoms && <>
+
           <div className="flex flex-wrap gap-2">
             {chipsFor(m).map((c) => {
               const on = chips.includes(c);
@@ -437,20 +433,17 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
               className="min-h-12 w-full bg-transparent text-sm outline-none"
             />
           </label>
-          <div className="grid grid-cols-2 gap-2.5">
-            <Btn kind="success" big disabled={busy || chips.length > 0} onClick={allGood}>
-              Tout va bien
-            </Btn>
-            <Btn kind="warn" big disabled={busy} onClick={signal}>
-              {busy ? "Envoi…" : "Signaler"}
-            </Btn>
-          </div>
+          </>}
+          <Btn kind={issue ? "warn" : "success"} big disabled={busy || vision.state === "analyzing" || (cold && temp === null)} onClick={issue ? signal : allGood}>
+            {busy ? "Envoi…" : issue ? "Signaler à Brévane" : cold && temp !== null ? "Confirmer " + temp + " °C" : "Enregistrer le relevé"}
+          </Btn>
         </>
       )}
 
-      {historyCard}
+      <details><summary className="cursor-pointer py-3 font-semibold">Historique · {history.length} interventions</summary>{historyCard}</details>
 
       {m.fluide && (
+        <details open={!m.chargeKg}><summary className="cursor-pointer py-3 font-semibold">{m.chargeKg ? "Gaz et attestation" : "Compléter la plaque"}</summary>
         <Card className="flex flex-col gap-2">
           <div className="text-[15px] font-semibold">Gaz frigorigène</div>
           <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px]">
@@ -485,10 +478,10 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
           <a href={`/api/attestation/${encodeURIComponent(client.clientRef)}/${encodeURIComponent(m.equipementId)}`} target="_blank" rel="noreferrer" className="flex min-h-11 items-center gap-2 text-sm font-semibold text-[#0A58A8]">
             <FileText size={18} aria-hidden="true" /> Mon attestation de contrôle
           </a>
-        </Card>
+        </Card></details>
       )}
 
-      {faasCard}
+      {faas && <details><summary className="cursor-pointer py-3 font-semibold">Étudier un remplacement</summary>{faasCard}</details>}
     </div>
   );
 }

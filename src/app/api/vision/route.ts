@@ -84,10 +84,8 @@ export async function POST(req: NextRequest) {
     const anthropic = new Anthropic();
     const response = await anthropic.beta.messages.create(
       {
-        model: "claude-opus-5-5",
+        model: "claude-sonnet-5-5",
         max_tokens: 2000,
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default",
         output_config: { effort: "low", format: { type: "json_schema", schema } },
         messages: [
           {
@@ -99,7 +97,7 @@ export async function POST(req: NextRequest) {
           },
         ],
       },
-      { timeout: 25_000, maxRetries: 1 },
+      { timeout: 9_000, maxRetries: 0 },
     );
 
     if (response.stop_reason === "refusal") {
@@ -111,7 +109,7 @@ export async function POST(req: NextRequest) {
     }
     const parsed = JSON.parse(text.text) as Required<Omit<VisionResponse, "available" | "reason">>;
     const symptoms = (parsed.symptoms ?? []).filter((s) => allowed.includes(s));
-    const t = typeof parsed.temperatureC === "number" && parsed.temperatureC > -40 && parsed.temperatureC < 120 ? Math.round(parsed.temperatureC) : null;
+    const t = typeof parsed.temperatureC === "number" && parsed.temperatureC > -40 && parsed.temperatureC < 120 ? parsed.temperatureC : null;
     return NextResponse.json({
       available: true,
       usable: !!parsed.usable,
