@@ -15,6 +15,8 @@ interface ActionPayload {
   planifId?: string;
   invoiceNumber?: string;
   chargeKg?: number;
+  temperatureC?: number | null;
+  symptomText?: string;
   customLabel?: string;
   techBrief?: LiveActionRecord["techBrief"];
 }
@@ -53,7 +55,11 @@ export async function POST(req: NextRequest) {
     let label = body.customLabel || body.type;
     let techBrief = body.techBrief;
 
-    if (body.type === "pay_invoice") {
+    if (body.type === "confirm_visit") {
+      const visit = client.liveVisits.find((v) => v.planifId === body.planifId);
+      if (!visit) return invalid("Rendez-vous introuvable");
+      label = `Rendez-vous confirmé le ${visit.datePrevue.split("-").reverse().join("/")} de ${visit.creneauPrevu} avec ${visit.technicienNom}`;
+    } else if (body.type === "pay_invoice") {
       const inv = body.invoiceNumber != null
         ? client.openInvoices.find((i) => i.numero === body.invoiceNumber)
         : client.openInvoices[0];
@@ -144,6 +150,8 @@ export async function POST(req: NextRequest) {
       planifId: body.planifId,
       invoiceNumber: body.invoiceNumber,
       chargeKg: body.chargeKg,
+      temperatureC: body.temperatureC,
+      symptomText: body.symptomText,
       cashUnlockedEur,
       recurringResultEurYr,
       savCallsAvoided,

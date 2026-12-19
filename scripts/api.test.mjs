@@ -102,3 +102,22 @@ test("the complete cold room history includes the January 12°C emergency", () =
   });
   expect(history).toHaveLength(15);
 });
+
+test("another phone can read the confirmation and the client's HACCP register", async () => {
+  const { GET: pass } = await import("../src/app/api/pass/[clientRef]/route");
+  const read = async (clientRef) =>
+    (await pass(null, { params: Promise.resolve({ clientRef }) })).json();
+  const visit = { type: "confirm_visit", clientRef: "CLI-15663", planifId: "PLAN-2026-0007" };
+  expect((await post(act, { ...visit, clientRef })).status).toBe(400);
+  const confirmed = await (await post(act, visit)).json();
+  expect(confirmed.confirmedVisits[visit.planifId]).toBeTruthy();
+  expect((await read(visit.clientRef)).liveVisits[0].confirmedAt).toBe(confirmed.confirmedVisits[visit.planifId]);
+
+  const reading = { type: "haccp_signal_faible", clientRef, equipementId, temperatureC: -15, symptomText: "givre" };
+  await post(act, reading);
+  await post(act, { type: "haccp_ok", clientRef, equipementId, temperatureC: -18 });
+  const register = (await read(clientRef)).haccpLog;
+  expect(register[0].temperatureC).toBe(-18);
+  expect(register[1]).toMatchObject(reading);
+  expect((await read(visit.clientRef)).haccpLog).toEqual([]);
+});
