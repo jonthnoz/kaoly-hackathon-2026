@@ -151,3 +151,22 @@ test("the spoken pickup time preserves half-hour slots", async () => {
   });
   expect((await response.json()).latestTechBrief.voiceScriptFr).toContain("13 heures 30");
 });
+
+test("Lyon plate entry reveals an overdue check in the pass and printable record", async () => {
+  const { GET: pass } = await import("../src/app/api/pass/[clientRef]/route");
+  const { GET: sheet } = await import("../src/app/api/attestation/[clientRef]/[eqId]/route");
+  const clientRef = "411LY1350";
+  const eqId = "EQ-266156";
+  const context = { params: Promise.resolve({ clientRef, eqId }) };
+  const print = async () => (await sheet(null, context)).text();
+  expect(await print()).toContain("Charge à renseigner");
+  await post(act, { type: "submit_fgas_charge", clientRef, equipementId: eqId, chargeKg: 3 });
+  const result = await (await pass(null, context)).json();
+  expect(result.machines.find((m) => m.equipementId === eqId)).toMatchObject({
+    fgasStatus: "OVERDUE", prochainControleDue: "2025-03-22", teqCo2: 11.77,
+  });
+  const html = await print();
+  expect(html).toContain("Contrôle en retard");
+  expect(html).toContain("22/03/2025");
+  expect(html).toContain("11,77");
+});
