@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, CircleHelp, MousePointerClick, X } from "lucide-react";
-import Logo from "@/components/Logo";
+import Mascot from "@/components/Mascot";
 import { PHASES, SCREENS, STORY, type StoryStep } from "./tours";
 
 /**
@@ -255,7 +255,7 @@ export default function Guide({ autoStart = false, button = true }: { autoStart?
             style={card ? { top: card.top, left: card.left, width: card.width } : { top: 0, left: 0, width: 340, visibility: "hidden" }}
           >
             <div className="flex items-start gap-2.5">
-              <Logo size={36} state={step.mood} />
+              <Mascot size={52} mood={step.mood} className="flex-none" />
               <div className="min-w-0 flex-1 text-[11px] font-semibold leading-tight text-[#5B6B78]">
                 <div>Étape {index! + 1}/{STORY.length}</div>
                 <div className="text-[12px] text-[#165A49]">Phase {step.phase} : {PHASES[step.phase - 1]}</div>

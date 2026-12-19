@@ -30,7 +30,7 @@ export type StoryStep = {
   target?: string[];
   title: string;
   text: string;
-  /** Avatar : état du logo animé. */
+  /** Humeur de Glaçon, la mascotte qui présente. */
   mood: LogoState;
   /** Le présentateur doit cliquer l'élément montré (il reste cliquable). */
   act?: boolean;
