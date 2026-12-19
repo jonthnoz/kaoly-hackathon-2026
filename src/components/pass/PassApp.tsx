@@ -1,5 +1,6 @@
 "use client";
 
+import DemoTabs from "@/components/nav/DemoTabs";
 import Logo from "@/components/Logo";
 import { useCallback, useEffect, useState } from "react";
 import { CalendarDays, Snowflake, UserRound } from "lucide-react";
@@ -100,13 +101,13 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
 
   return (
     <Shell>
-      <header className="bg-[#142231] px-5 pb-4 pt-5 text-white">
-        <div className="flex items-center gap-2 text-[13px] font-medium text-[#B9C6D3]"><Logo size={20} /> Froid-Pass · Brévane</div>
+      <header data-guide="pass-header" className="bg-[#1F3A3D] px-5 pb-4 pt-5 text-white">
+        <div className="flex items-center gap-2 text-[13px] font-medium text-[#A9C7C0]"><Logo size={20} /> Froid-Pass · Brévane</div>
         <h1 className="font-display mt-1.5 text-2xl font-bold leading-tight">{displayName(client.name)}</h1>
         {tab !== "machines" && <div className="text-sm text-[#D5DEE7]">{client.address}, {client.city}</div>}
       </header>
 
-      <main className="flex-1 overflow-y-auto p-4 pb-6 md:pb-6">
+      <main data-guide="pass-main" className="flex-1 overflow-y-auto p-4 pb-6 md:pb-6">
         {tab === "visite" && <TabVisite client={client} done={done} markDone={markDone} goMachines={() => selectTab("machines")} />}
         {tab === "machines" && (
           <TabMachines fromLink={tabNonce === 0} key={tabNonce} client={client} done={done} markDone={markDone} register={register} setRegister={setRegister} />
@@ -120,9 +121,10 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
           return (
             <button
               key={key}
+              data-guide={`tab-${key}`}
               onClick={() => selectTab(key)}
               aria-current={on ? "page" : undefined}
-              className={`relative flex flex-col items-center justify-center gap-1 text-xs ${on ? "font-bold text-[#0A58A8]" : "font-medium text-[#4A5866]"}`}
+              className={`relative flex flex-col items-center justify-center gap-1 text-xs ${on ? "font-bold text-[#1F3A3D] before:absolute before:inset-x-6 before:top-0 before:h-[3px] before:rounded-b before:bg-[#62B39B]" : "font-medium text-[#5B6B78]"}`}
             >
               <span className="relative">
                 <Icon size={24} aria-hidden="true" />
@@ -139,18 +141,15 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-[#E4E8EC] md:flex md:flex-col md:items-center md:justify-center md:bg-[#DCE3EA] md:px-4 md:py-5">
-      <div className="mb-3 hidden w-full max-w-[410px] items-center justify-between text-xs font-medium text-[#3E4C59] md:flex">
-        <span>Vue téléphone · Restaurateur</span>
-        <span className="flex items-center gap-3">
-          <a href="/equipe/parc" className="font-semibold text-[#0A58A8] hover:underline">Suivi parc</a>
-          <a href="/stage" className="font-semibold text-[#0A58A8] hover:underline">Scène</a>
-          <a href="/" className="font-semibold text-[#142231] hover:underline">Accueil</a>
-        </span>
+    <div className="min-h-dvh bg-[#F0F2F3] md:flex md:flex-col md:items-center md:justify-center md:bg-[#E3E8EA] md:bg-[linear-gradient(rgba(20,34,49,.35),rgba(20,34,49,.35)),url(/bg/commerce.jpg)] md:bg-cover md:bg-center md:px-4 md:py-5">
+      <div className="mb-3 hidden w-full max-w-[640px] flex-col items-center gap-2 md:flex">
+        <DemoTabs dark={false} />
+        <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-medium text-[#3E4C59]">Vue téléphone · Restaurateur</span>
+        <a href="https://commons.wikimedia.org/wiki/File:Kuehlregal_USA.jpg" target="_blank" rel="noreferrer" className="fixed bottom-2 left-3 hidden text-[10px] text-white/80 no-underline md:block">Photo : N-Lange.de, CC BY-SA 4.0</a>
       </div>
-      <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-[#F3F5F7] text-[#142231] shadow-sm md:h-[min(830px,calc(100dvh-72px))] md:min-h-0 md:w-[410px] md:max-w-[410px] md:overflow-hidden md:rounded-[40px] md:border-[10px] md:border-[#142231] md:shadow-2xl">
-        <div className="hidden h-5 flex-none items-center justify-center bg-[#142231] md:flex" aria-hidden="true">
-          <span className="h-1.5 w-20 rounded-full bg-[#2A3B4D]" />
+      <div data-phone-frame className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-[#F3F5F7] text-[#142231] shadow-sm md:h-[min(830px,calc(100dvh-72px))] md:min-h-0 md:w-[410px] md:max-w-[410px] md:overflow-hidden md:rounded-[40px] md:border-[10px] md:border-[#16191C] md:shadow-2xl">
+        <div className="hidden h-5 flex-none items-center justify-center bg-[#16191C] md:flex" aria-hidden="true">
+          <span className="h-1.5 w-20 rounded-full bg-[#33383D]" />
         </div>
         {children}
       </div>

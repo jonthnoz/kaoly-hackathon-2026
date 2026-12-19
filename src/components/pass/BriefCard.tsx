@@ -8,7 +8,7 @@ type Brief = NonNullable<LiveActionRecord["techBrief"]>;
 
 /** Fiche de départ du technicien : 4 lignes + Écouter. Le détail SMS reste replié. */
 export default function BriefCard({ brief, dark = false }: { brief: Brief; dark?: boolean }) {
-  const muted = dark ? "text-[#B9C6D3]" : "text-[#4A5866]";
+  const muted = dark ? "text-[#A9C7C0]" : "text-[#4A5866]";
   const rows = brief.card
     ? [
         { Icon: Clock, label: "Quand", value: brief.card.quand },
@@ -21,7 +21,7 @@ export default function BriefCard({ brief, dark = false }: { brief: Brief; dark?
   return (
     <div className="flex flex-col gap-2.5">
       {rows ? (
-        <dl className={`flex flex-col gap-2 rounded-xl p-3 ${dark ? "bg-[#1E3245]" : "bg-[#F3F5F7]"}`}>
+        <dl className={`flex flex-col gap-2 rounded-xl p-3 ${dark ? "bg-[#2B4C4F]" : "bg-[#F3F5F7]"}`}>
           {rows.map(({ Icon, label, value }) => (
             <div key={label} className="flex gap-2.5">
               <Icon size={18} className={`mt-0.5 flex-none ${muted}`} aria-hidden="true" />
@@ -33,7 +33,7 @@ export default function BriefCard({ brief, dark = false }: { brief: Brief; dark?
           ))}
         </dl>
       ) : (
-        <p className={`rounded-xl p-3 text-sm leading-relaxed ${dark ? "bg-[#1E3245]" : "bg-[#F3F5F7]"}`}>{brief.voiceScriptFr}</p>
+        <p className={`rounded-xl p-3 text-sm leading-relaxed ${dark ? "bg-[#2B4C4F]" : "bg-[#F3F5F7]"}`}>{brief.voiceScriptFr}</p>
       )}
       <button
         onClick={() => speakFr(brief.voiceScriptFr)}

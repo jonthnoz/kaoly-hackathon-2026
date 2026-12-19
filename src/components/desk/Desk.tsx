@@ -121,13 +121,13 @@ export default function Desk({ overview }: { overview: OverviewData }) {
                   <button
                     key={h.clientRef}
                     onClick={() => open(h.clientRef)}
-                    className={`rounded-xl border p-3 text-left transition ${h.clientRef === selected ? "border-[#0A58A8] bg-[#E6F0FA]" : "border-[#D9DFE5] hover:border-[#8C99A6]"}`}
+                    className={`rounded-xl border p-3 text-left transition ${h.clientRef === selected ? "border-[#1F7A63] bg-[#E2F2EC]" : "border-[#D9DFE5] hover:border-[#8C99A6]"}`}
                   >
                     {(() => { const I = HERO_ICON[h.heroNumber as 1 | 2 | 3 | 4] ?? Thermometer; return (
                     <div className="flex gap-3">
-                      <span className="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-[#E6F0FA] text-[#0A58A8]"><I size={18} aria-hidden="true" /></span>
+                      <span className="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-[#E2F2EC] text-[#1F7A63]"><I size={18} aria-hidden="true" /></span>
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-[#08467F]">Cas {h.heroNumber} · {plainTag(h.tag)}</div>
+                        <div className="text-xs font-semibold text-[#165A49]">Cas {h.heroNumber} · {plainTag(h.tag)}</div>
                         <div className="text-[15px] font-semibold">{displayName(h.name)}</div>
                         <div className="text-[13px] leading-snug text-[#4A5866]">{plainHeadline(h)}</div>
                       </div>
@@ -196,7 +196,7 @@ export default function Desk({ overview }: { overview: OverviewData }) {
                         {new Date(a.timestamp).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })} · {displayName(a.clientName)}
                       </span>
                       <br />
-                      <button className="text-left font-medium text-[#08467F]" onClick={() => open(a.clientRef)}>{a.label} →</button>
+                      <button className="text-left font-medium text-[#165A49]" onClick={() => open(a.clientRef)}>{a.label} →</button>
                     </li>
                   ))}
                 </ol>
@@ -250,7 +250,7 @@ function ResultRow({ c, active, onClick }: { c: ClientSummary; active: boolean; 
     c.overdueTtc > 0 && `${Math.round(c.overdueTtc).toLocaleString("fr-FR")} € en retard`,
   ].filter(Boolean) as string[];
   return (
-    <button onClick={onClick} className={`flex flex-col border-t border-[#E7EBEF] px-1 py-2 text-left ${active ? "bg-[#E6F0FA]" : "hover:bg-[#F3F5F7]"}`}>
+    <button onClick={onClick} className={`flex flex-col border-t border-[#E7EBEF] px-1 py-2 text-left ${active ? "bg-[#E2F2EC]" : "hover:bg-[#F3F5F7]"}`}>
       <span className="text-sm font-semibold">
         {displayName(c.name)} <span className="font-normal text-[#4A5866]">· {c.clientRef} · {c.city}</span>
       </span>

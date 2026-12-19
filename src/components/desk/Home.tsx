@@ -33,16 +33,16 @@ export default function Home({ overview, pool }: { overview: OverviewData; pool:
             Le carnet HACCP gratuit transforme un geste quotidien en signal pour Brévane, sans capteur à installer — puis convertit les pannes répétées en contrats d’entretien ou machines entretenues au mois.
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <a className="rounded-xl bg-[#0A58A8] px-5 py-3 text-sm font-semibold !text-white shadow-sm transition hover:bg-[#08467F]" href="/pass/CLI-14483?tab=machines&machine=EQ-156841">
+            <a className="rounded-xl bg-[#1F7A63] px-5 py-3 text-sm font-semibold !text-white shadow-sm transition hover:bg-[#165A49]" href="/pass/CLI-14483?tab=machines&machine=EQ-156841">
               Essayer le relevé (mobile) →
             </a>
-            <a href="/stage" className="rounded-xl border border-[#D9DFE5] bg-white px-4 py-3 text-sm font-semibold text-[#142231] hover:border-[#0A58A8]">
+            <a href="/stage" className="rounded-xl border border-[#D9DFE5] bg-white px-4 py-3 text-sm font-semibold text-[#142231] hover:border-[#1F7A63]">
               Démo à plusieurs (4 QR)
             </a>
-            <a href="/equipe/parc" className="rounded-xl border border-[#D9DFE5] bg-white px-4 py-3 text-sm font-semibold text-[#142231] hover:border-[#0A58A8]">
+            <a href="/equipe/parc" className="rounded-xl border border-[#D9DFE5] bg-white px-4 py-3 text-sm font-semibold text-[#142231] hover:border-[#1F7A63]">
               Suivi du parc
             </a>
-            <a href="/pass/CLI-12939?tab=compte" className="px-2 py-2 text-sm font-semibold text-[#0A58A8] hover:underline">
+            <a href="/pass/CLI-12939?tab=compte" className="px-2 py-2 text-sm font-semibold text-[#1F7A63] hover:underline">
               Cas vitrine Rungis (9 pannes)
             </a>
           </div>
@@ -56,7 +56,7 @@ export default function Home({ overview, pool }: { overview: OverviewData; pool:
             ["4", "Le client", "suit son arrivée en direct et confirme que tout marche."],
           ].map(([n, who, what]) => (
             <div key={n} className="flex gap-3">
-              <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-[#0A58A8] font-display text-sm font-bold">{n}</span>
+              <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-[#1F7A63] font-display text-sm font-bold">{n}</span>
               <p className="text-sm leading-snug text-[#D5DEE7]"><strong className="text-white">{who}</strong> {what}</p>
             </div>
           ))}
@@ -64,14 +64,14 @@ export default function Home({ overview, pool }: { overview: OverviewData; pool:
 
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {SPACES.map(({ href, Icon, who, title, text }) => (
-            <a key={href} href={href} className="group flex flex-col gap-2 rounded-2xl border border-[#D9DFE5] bg-white p-4 text-[#142231] no-underline transition hover:border-[#0A58A8]">
+            <a key={href} href={href} className="group flex flex-col gap-2 rounded-2xl border border-[#D9DFE5] bg-white p-4 text-[#142231] no-underline transition hover:border-[#1F7A63]">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-[#E6F0FA] text-[#0A58A8]"><Icon size={18} aria-hidden="true" /></span>
+                <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-[#E2F2EC] text-[#1F7A63]"><Icon size={18} aria-hidden="true" /></span>
                 <div className="min-w-0">
                   <div className="text-[11px] font-semibold text-[#4A5866]">{who}</div>
                   <div className="text-[15px] font-bold leading-tight">{title}</div>
                 </div>
-                <ArrowRight size={16} className="ml-auto flex-none text-[#8C99A6] transition group-hover:text-[#0A58A8]" aria-hidden="true" />
+                <ArrowRight size={16} className="ml-auto flex-none text-[#8C99A6] transition group-hover:text-[#1F7A63]" aria-hidden="true" />
               </div>
               <p className="text-xs leading-relaxed text-[#3E4C59]">{text}</p>
             </a>
@@ -83,12 +83,12 @@ export default function Home({ overview, pool }: { overview: OverviewData; pool:
         <section aria-label="Simulateur Direction" className="rounded-2xl border border-[#D9DFE5] bg-white p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E7EBEF] pb-3">
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wide text-[#08467F]">Direction · Scénario économique</div>
+              <div className="text-xs font-semibold uppercase tracking-wide text-[#165A49]">Direction · Scénario économique</div>
               <h2 className="font-display text-xl font-bold text-[#142231]">
                 {eur0(result.recurring)} / an de contribution nette estimée à {rate} % d’adoption
               </h2>
             </div>
-            <span className="rounded-full bg-[#E6F0FA] px-3 py-1 text-xs font-semibold text-[#08467F]">
+            <span className="rounded-full bg-[#E2F2EC] px-3 py-1 text-xs font-semibold text-[#165A49]">
               Écart à l’objectif de 1 M€ : {eur0(Math.max(0, overview.tribunalTargets.recurringResultTargetEurYr - result.recurring))}
             </span>
           </div>
@@ -97,17 +97,17 @@ export default function Home({ overview, pool }: { overview: OverviewData; pool:
             <div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block font-semibold">
-                  Part du potentiel commercial réalisée · <span className="text-[#0A58A8]">{rate} %</span>
-                  <input type="range" min="0" max="50" step="5" value={rate} onChange={e => setRate(Number(e.target.value))} className="mt-2 block w-full accent-[#0A58A8]" />
+                  Part du potentiel commercial réalisée · <span className="text-[#1F7A63]">{rate} %</span>
+                  <input type="range" min="0" max="50" step="5" value={rate} onChange={e => setRate(Number(e.target.value))} className="mt-2 block w-full accent-[#1F7A63]" />
                 </label>
                 <label className="block font-semibold">
-                  Revisites évitées · <span className="text-[#0A58A8]">{avoided} %</span>
-                  <input type="range" min="0" max="25" step="5" value={avoided} onChange={e => setAvoided(Number(e.target.value))} className="mt-2 block w-full accent-[#0A58A8]" />
+                  Revisites évitées · <span className="text-[#1F7A63]">{avoided} %</span>
+                  <input type="range" min="0" max="25" step="5" value={avoided} onChange={e => setAvoided(Number(e.target.value))} className="mt-2 block w-full accent-[#1F7A63]" />
                 </label>
               </div>
 
               <div className="mt-3 h-2.5 rounded-full bg-[#E7EBEF]" role="progressbar" aria-valuenow={Math.min(100, Math.round((result.recurring / overview.tribunalTargets.recurringResultTargetEurYr) * 100))} aria-valuemin={0} aria-valuemax={100} aria-label="Contribution estimée vers 1 M€">
-                <div className="h-2.5 rounded-full bg-[#0A58A8] transition-all" style={{ width: `${Math.min(100, Math.max(2, (result.recurring / overview.tribunalTargets.recurringResultTargetEurYr) * 100))}%` }} />
+                <div className="h-2.5 rounded-full bg-[#1F7A63] transition-all" style={{ width: `${Math.min(100, Math.max(2, (result.recurring / overview.tribunalTargets.recurringResultTargetEurYr) * 100))}%` }} />
               </div>
 
               <dl className="my-4 space-y-1.5 rounded-xl bg-[#F3F5F7] p-3.5">
@@ -125,7 +125,7 @@ export default function Home({ overview, pool }: { overview: OverviewData; pool:
                 ))}
                 <div className="flex justify-between border-t border-[#D9DFE5] pt-2 text-base font-bold">
                   <dt>Contribution annuelle nette</dt>
-                  <dd className="tabular-nums text-[#0A58A8]">{eur0(result.recurring)} / an</dd>
+                  <dd className="tabular-nums text-[#1F7A63]">{eur0(result.recurring)} / an</dd>
                 </div>
               </dl>
 

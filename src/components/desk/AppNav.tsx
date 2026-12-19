@@ -1,21 +1,12 @@
 "use client";
 
 import Logo from "@/components/Logo";
-import { usePathname } from "next/navigation";
+import DemoTabs from "@/components/nav/DemoTabs";
 import { useWeather } from "./useShared";
 
-const LINKS = [
-  { href: "/equipe", label: "Planning SAV" },
-  { href: "/equipe/parc", label: "Suivi du parc" },
-  { href: "/equipe/techniciens", label: "Suivi techniciens" },
-  { href: "/client", label: "Espace client" },
-  { href: "/technicien", label: "Espace technicien" },
-  { href: "/stage", label: "Présentation" },
-];
 
 /** En-tête commun aux pages de l'équipe et aux points d'entrée. */
 export default function AppNav() {
-  const path = usePathname();
   const weather = useWeather();
   return (
     <header className="bg-[#142231] text-white">
@@ -25,21 +16,7 @@ export default function AppNav() {
           <span className="font-display text-[22px] font-bold">Froid-Pass</span>
           <span className="text-sm text-[#B9C6D3]">Brévane 2.0</span>
         </a>
-        <nav aria-label="Espaces" className="flex flex-wrap gap-1 text-[13px]">
-          {LINKS.map((l) => {
-            const active = path === l.href;
-            return (
-              <a
-                key={l.href}
-                href={l.href}
-                aria-current={active ? "page" : undefined}
-                className={`rounded-full px-3 py-1.5 font-medium ${active ? "bg-white text-[#142231]" : "text-[#D5DEE7] hover:bg-[#1E3245]"}`}
-              >
-                {l.label}
-              </a>
-            );
-          })}
-        </nav>
+        <DemoTabs />
         {weather && (
           <div className="hidden items-center gap-2 text-xs text-[#B9C6D3] xl:flex">
             {weather.cities.map((c) => (

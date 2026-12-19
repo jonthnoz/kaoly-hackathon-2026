@@ -48,7 +48,7 @@ export default function TechPicker({ missions }: { missions: Mission[] }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[15px] font-semibold">{m.tech}</span>
                     {m.priority === "P1" && <span className="rounded-full bg-[#FFF1E6] px-2 py-0.5 text-xs font-semibold text-[#9A3A08]">Urgent</span>}
-                    {m.hero && <span className="rounded-full bg-[#E6F0FA] px-2 py-0.5 text-xs font-semibold text-[#08467F]">Cas de démo</span>}
+                    {m.hero && <span className="rounded-full bg-[#E2F2EC] px-2 py-0.5 text-xs font-semibold text-[#165A49]">Cas de démo</span>}
                   </div>
                   <div className="text-[13px] text-[#3E4C59]">
                     {displayName(m.clientName)}, {m.city} · {m.machine}

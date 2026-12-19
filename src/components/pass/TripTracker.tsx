@@ -58,18 +58,18 @@ export default function TripTracker({ clientRef, visit, onProblem, onStarted }: 
   }
 
   return (
-    <Card className="flex flex-col gap-3">
+    <Card data-guide="trip" className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <Kicker>Suivi en direct</Kicker>
         {enRoute && <span className="flex items-center gap-1.5 text-xs font-semibold text-[#146C3A]"><span className="h-2 w-2 animate-pulse rounded-full bg-[#146C3A]" />en direct</span>}
       </div>
       <div className="flex items-center gap-2.5">
-        {enRoute ? <Logo state="live" size={26} /> : steps.done ? <Logo state="done" size={26} /> : <Icon size={22} className="flex-none text-[#0A58A8]" aria-hidden="true" />}
-        <div className="text-[17px] font-bold leading-snug">{headline}</div>
+        {enRoute ? <Logo state="live" size={26} /> : steps.done ? <Logo state="done" size={26} /> : <Icon size={22} className="flex-none text-[#1F7A63]" aria-hidden="true" />}
+        <div className="font-display text-xl font-bold leading-snug">{headline}</div>
       </div>
       {started && (
         <div className="flex items-center gap-3 rounded-xl bg-[#F3F5F7] px-3 py-2.5">
-          <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-[#0A58A8] font-display text-base font-bold text-white" aria-hidden="true">{name.charAt(0)}</span>
+          <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-[#1F7A63] font-display text-base font-bold text-white" aria-hidden="true">{name.charAt(0)}</span>
           <div className="min-w-0 text-[13px] leading-snug">
             <div className="text-[15px] font-semibold">{name}</div>
             <div className="text-[#4A5866]">Technicien Brévane · {visit.equipementLabel}</div>
@@ -102,7 +102,7 @@ export default function TripTracker({ clientRef, visit, onProblem, onStarted }: 
       )}
 
       {steps.done && (
-        <div className="flex flex-col gap-2.5 border-t border-[#E7EBEF] pt-3">
+        <div data-guide="trip-confirm" className="flex flex-col gap-2.5 border-t border-[#E7EBEF] pt-3">
           {trip?.report && <p className="rounded-xl bg-[#F3F5F7] p-3 text-sm leading-relaxed">« {trip.report} » — {name}</p>}
           {clientOk === null ? (
             <>

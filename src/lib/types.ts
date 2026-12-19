@@ -482,6 +482,7 @@ export interface TripState {
   position?: TripPosition; // dernière position GPS partagée par le téléphone du technicien
   report?: string; // mot du technicien à la fin
   clientOk?: boolean; // réponse du client après réparation
+  simulated?: boolean; // mission de démonstration (trajet simulé), jamais un vrai GPS
 }
 
 export interface TripResponse {

@@ -97,13 +97,13 @@ export default function Dispatch({ clientRef, refresh }: { clientRef: string; re
             <p className="mt-1">{tech.reason}</p>
             {analysis && <p className="mt-2"><strong>Avis de Claude</strong> · {analysis.reason}</p>}
             {(analysis || previous) && (
-              <blockquote className="mt-2 border-l-2 border-[#08467F] pl-2 text-[#4A5866]">
+              <blockquote className="mt-2 border-l-2 border-[#165A49] pl-2 text-[#4A5866]">
                 « {analysis?.quote ?? previous?.text} »<br />
                 <span className="text-xs">{analysis?.source ?? previous?.id}</span>
               </blockquote>
             )}
             <details className="mt-2">
-              <summary className="cursor-pointer font-semibold text-[#08467F]">Voir les comptes rendus</summary>
+              <summary className="cursor-pointer font-semibold text-[#165A49]">Voir les comptes rendus</summary>
               {visit.evidence?.map((entry) => <p key={entry.id} className="mt-2">{entry.id} · {entry.text}</p>)}
             </details>
           </div>

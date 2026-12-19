@@ -30,7 +30,7 @@ export default function TripMap({ tech, home }: { tech: Point; home: Point & { l
         techMarker.current = L.marker([tech.lat, tech.lng], {
           icon: L.divIcon({
             className: "fp-tech-smooth",
-            html: '<div class="fp-pulse" style="width:22px;height:22px;border-radius:50%;background:#0A58A8;border:4px solid #fff"></div>',
+            html: '<div class="fp-pulse" style="width:22px;height:22px;border-radius:50%;background:#1F7A63;border:4px solid #fff"></div>',
             iconSize: [22, 22],
             iconAnchor: [11, 11],
           }),

@@ -342,3 +342,19 @@ test("commercial model keeps one-off work out of annual contribution", async () 
   expect(scenario(pool, 20, 0).recurring).toBe(133537);
   expect(maintenanceFee("CLI-12939")).toBeUndefined();
 });
+
+test("agency keeps live tasks after the activity feed rolls over and clears reviewed issues", async () => {
+  const { GET: parc } = await import("../src/app/api/portfolio/route");
+  const pending = async () => (await (await parc()).json()).filter(r => r.at && !r.reviewed);
+  const bakery = { clientRef: "CLI-16444", equipementId: "EQ-179564" };
+  await post(act, { ...bakery, type: "haccp_ok", temperatureC: -5 });
+  await post(act, { type: "request_faas_switch", clientRef: "CLI-12939", equipementId: "EQ-138778" });
+  for (let i = 0; i < 10; i++) {
+    await post(act, { type: "haccp_ok", clientRef, equipementId, temperatureC: -18 });
+  }
+  expect((await pending()).map(r => [r.key, r.urgent, r.callback])).toEqual([
+    ["EQ-179564", true, false], ["EQ-138778", false, true],
+  ]);
+  await post(act, { ...bakery, type: "review_machine" });
+  expect((await pending()).map(r => r.key)).toEqual(["EQ-138778"]);
+});
