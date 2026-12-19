@@ -6,7 +6,7 @@
 |---|---|
 | **Équipe** | Froid-Pass |
 | **Membres** | [jonthnoz](https://github.com/jonthnoz) (données, API, déploiement) · [aymane28](https://github.com/aymane28) (application mobile, vue équipe, scène) |
-| **Application en ligne** | **https://kaoly-hackathon-2026.vercel.app/** · [mode scène : 4 QR codes](https://kaoly-hackathon-2026.vercel.app/stage) |
+| **Application en ligne** | **https://kaoly-hackathon-2026.vercel.app/** · [équipe](https://kaoly-hackathon-2026.vercel.app/equipe) · [suivi techniciens](https://kaoly-hackathon-2026.vercel.app/equipe/techniciens) · [espace client](https://kaoly-hackathon-2026.vercel.app/client) · [espace technicien](https://kaoly-hackathon-2026.vercel.app/technicien) · [mode scène](https://kaoly-hackathon-2026.vercel.app/stage) |
 | **Vidéo de démo** | **TODO — lien vidéo** |
 | **Schéma IA** | [section ci-dessous](#comment-nous-avons-construit-froid-pass) · [docs/ai-workflow-chart.svg](docs/ai-workflow-chart.svg) |
 
@@ -35,7 +35,10 @@ L'information qui annonce la panne est dans la cuisine, pas dans l'ERP. Personne
 - **Mes machines** : relevé en 10 secondes (température, photo, symptôme). « Tout va bien » tient le registre HACCP ; « Signaler » lance un diagnostic sur l'historique réel de la machine et le catalogue de pièces, puis prépare le message du technicien, lu à voix haute en français.
 - **Ma visite** : avancement de la réparation, pièce débloquée quand elle est déjà en stock, confirmation du rendez-vous sans appeler.
 - **Mon compte** : ce que couvre le contrat, renouvellement, machines sans contrat, factures à régler, et pour les vieilles machines au R404A qui tombent en panne, une offre de remplacement payée au mois (montants indiqués comme estimations).
-- **Vue équipe** : recherche parmi tous les clients, affectation du bon frigoriste validée par l'agence, et trois compteurs séparés en direct : cash débloqué, résultat récurrent vers l'objectif de 1 M€, charge évitée.
+- **Photo analysée par l'IA** : le client photographie sa machine, Claude repère le givre, l'eau, un joint abîmé et lit l'afficheur ; les symptômes sont pré-cochés, le client confirme. L'IA ne décide ni la pièce ni le technicien.
+- **Espace technicien** : fiche de départ en 4 lignes, message vocal, mode conduite (arrivée détectée toute seule à moins de 150 m), position GPS partagée uniquement pendant le trajet.
+- **Suivi en direct côté client**, façon livraison : « Maxime arrive dans 21 min », carte, étapes, puis « Tout fonctionne ? ».
+- **Vue équipe** : recherche parmi tous les clients, affectation du bon frigoriste validée par l'agence, suivi de tous les techniciens sur une carte, et trois compteurs séparés en direct : cash débloqué, résultat récurrent vers l'objectif de 1 M€, charge évitée.
 
 ## Essayer en une minute
 

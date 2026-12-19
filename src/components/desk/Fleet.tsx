@@ -59,7 +59,7 @@ export default function Fleet() {
       </div>
       {items.length === 0 ? (
         <p className="mt-2 text-sm text-[#4A5866]">
-          Aucune mission démarrée. Ouvrez « Téléphone du technicien » (QR ci-dessus) et appuyez sur « J'accepte la mission ».
+          Aucune mission démarrée. Ouvrez l'<a href="/technicien">espace technicien</a>, choisissez une mission et appuyez sur « J'accepte la mission ».
         </p>
       ) : (
         <div className="mt-3 grid gap-4 lg:grid-cols-[1.2fr_1fr]">

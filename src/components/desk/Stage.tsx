@@ -26,7 +26,7 @@ export default function Stage({ overview }: { overview: OverviewData }) {
             <div className="p-8 font-mono text-[16vw] leading-tight">-18</div>
             <button onClick={() => display.current?.close()}>Fermer l’afficheur de démonstration</button>
           </dialog>
-          <a href="/" className="text-sm font-semibold text-[#B9C6D3]">← Vue équipe</a>
+          <a href="/equipe" className="text-sm font-semibold text-[#B9C6D3]">← Vue équipe</a>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:gap-5">

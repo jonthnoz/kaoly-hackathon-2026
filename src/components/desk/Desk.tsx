@@ -9,8 +9,8 @@ import Dispatch from "./Dispatch";
 import BriefCard from "@/components/pass/BriefCard";
 import Counters from "./Counters";
 import TechQr from "./TechQr";
-import Fleet from "./Fleet";
-import { useOrigin, useSharedState, useWeather } from "./useShared";
+import AppNav from "./AppNav";
+import { useOrigin, useSharedState } from "./useShared";
 
 const FILTERS: { key: string; label: string }[] = [
   { key: "all", label: "Tous" },
@@ -30,7 +30,6 @@ export default function Desk({ overview }: { overview: OverviewData }) {
   const [filter, setFilter] = useState("all");
   const [results, setResults] = useState<ClientsSearchResponse | null>(null);
   const { state, reset, refresh } = useSharedState(2000);
-  const weather = useWeather();
   const origin = useOrigin();
 
   useEffect(() => {
@@ -58,33 +57,17 @@ export default function Desk({ overview }: { overview: OverviewData }) {
 
   return (
     <div className="min-h-dvh bg-[#F3F5F7] text-[#142231]">
-      <header className="flex flex-wrap items-center justify-between gap-3 bg-[#142231] px-6 py-3.5 text-white lg:px-8">
-        <div className="flex items-baseline gap-3">
-          <span className="font-display text-[22px] font-bold">Froid-Pass</span>
-          <span className="text-sm text-[#B9C6D3]">Brévane 2.0 · vue équipe</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 text-[13px]">
-          {weather?.cities.map((c) => (
-            <span key={c.city} className="rounded-full border border-[#3A4D60] px-3 py-1.5 text-[#D5DEE7]">
-              {c.city} {Math.round(c.temperatureC)} °C
-              {c.heatwaveRisk !== "Normal" && <strong className="ml-1 text-[#FFB27A]">· {c.heatwaveRisk}</strong>}
-            </span>
-          ))}
-          {weather && <span className="text-[#8FA1B3]">{weather.source === "open-meteo-live" ? "météo en direct" : "météo saisonnière"}</span>}
-          <a href="/stage" className="rounded-full bg-white px-3 py-1.5 font-semibold text-[#142231]">Mode scène</a>
-        </div>
-      </header>
+      <AppNav />
 
       <main className="mx-auto flex max-w-[1400px] flex-col gap-5 px-4 py-5 lg:px-8">
-        <section className="flex flex-col gap-2">
-          <h1 className="font-display text-2xl font-bold leading-tight lg:text-[28px]">
-            Le client devient le capteur : 10 secondes de relevé, et Brévane voit les pannes arriver.
-          </h1>
-          <div className="flex flex-wrap gap-2 text-[13px]">
-            {["Sauvegarde judiciaire depuis le 14/10/2026", "+1 M€/an à trouver avant le 30/06/2027", "0 embauche, 0 licenciement", "Investissement < 10 k€"].map((t) => (
-              <span key={t} className="rounded-full bg-[#E6F0FA] px-3 py-1 font-medium text-[#08467F]">{t}</span>
-            ))}
+        <section className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h1 className="font-display text-2xl font-bold">Clients & signalements</h1>
+            <p className="text-sm text-[#4A5866]">
+              Choisissez un client : vous voyez son téléphone en direct, la pièce et le frigoriste proposés, et l'impact sur les compteurs.
+            </p>
           </div>
+          <a href="/equipe/techniciens" className="text-sm font-semibold">Voir le suivi des techniciens →</a>
         </section>
 
         <Counters counters={state?.counters} targets={overview.tribunalTargets} />
@@ -210,8 +193,6 @@ export default function Desk({ overview }: { overview: OverviewData }) {
             </div>
           </section>
         </div>
-
-        <Fleet />
 
         <section className="rounded-2xl border border-[#D9DFE5] bg-white p-5">
           <h2 className="text-[17px] font-bold">Ce qu'on dit chez Brévane, ce que montrent les données</h2>
