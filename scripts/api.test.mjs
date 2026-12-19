@@ -1,0 +1,93 @@
+import { expect, test } from "bun:test";
+import { NextRequest } from "next/server";
+import { POST as diagnose } from "../src/app/api/diagnose/route";
+import { GET as state, POST as act } from "../src/app/api/state/route";
+import { getClientDetail, getClientsIndex, getOverview } from "../src/lib/data";
+
+// Keep test actions in memory and exercise the offline diagnosis.
+for (const key of ["GEMINI_API_KEY", "UPSTASH_REDIS_REST_URL", "KV_REST_API_URL"]) {
+  delete process.env[key];
+}
+
+const client = getClientDetail("CLI-14483");
+const clientRef = client.clientRef;
+const equipementId = "EQ-156841";
+const post = (handler, body) =>
+  handler(new NextRequest("https://test.invalid", { method: "POST", body: JSON.stringify(body) }));
+
+test("all SIRETs and aliases resolve to the indexed client", () => {
+  const index = getClientsIndex();
+  expect(index.length).toBe(getOverview().counts.clientsTotal);
+  expect(new Set(index.filter((c) => c.siret).map((c) => c.siret)).size).toBe(getOverview().counts.uniqueSiretsTotal);
+  for (const c of index) {
+    for (const ref of [c.clientRef, ...c.aliases]) {
+      expect(getClientDetail(ref)?.clientRef).toBe(c.clientRef);
+    }
+  }
+});
+
+test("hard failure takes precedence over noise in both briefs", async () => {
+  const response = await post(diagnose, { clientRef, equipementId, symptomText: "Bruit et plus de froid" });
+  const result = await response.json();
+  expect(result.severity).toBe("panne_franche");
+  expect(result.techBrief.smsText).toContain("P1");
+  expect(result.techBrief.voiceScriptFr).toContain("urgence");
+  expect(result.techBrief.voiceScriptFr).not.toContain("tournée normale");
+});
+
+test("noise alone stays preventive unless the temperature triggers an alert", async () => {
+  for (const [temperatureC, priority] of [[-18, "P2"], [-5, "P1"]]) {
+    const response = await post(diagnose, { clientRef, equipementId, symptomText: "Bruit", temperatureC });
+    const result = await response.json();
+    expect(result.mode).toBe("deterministic-catalog");
+    expect(result.suggestedPriority).toStartWith(priority);
+    expect(result.impactDelta.p1Prevented).toBe(priority === "P1" ? 0 : 1);
+  }
+});
+
+test("invalid diagnoses never default to another machine", async () => {
+  for (const [changes, status] of [[{ symptomText: " " }, 400], [{ symptomText: 4 }, 400],
+    [{ clientRef: "%" }, 404], [{ equipementId: "unknown" }, 404]]) {
+    expect((await post(diagnose, { clientRef, equipementId, symptomText: "bruit", ...changes })).status).toBe(status);
+  }
+});
+
+test("invalid actions leave the counters untouched", async () => {
+  const before = await (await state()).json();
+  expect(before.storage).toBe("memory-fallback");
+  for (const action of [
+    { type: "pay_invoice", invoiceNumber: "unknown" },
+    { type: "request_faas_switch", equipementId: "unknown" },
+    { type: "submit_fgas_charge", equipementId, chargeKg: -1 },
+    { type: "fix_fgas_violation", planifId: "unknown" },
+    { type: "unlock_stock_part", planifId: "unknown" },
+    { type: "unknown" },
+  ]) {
+    expect((await post(act, { clientRef, ...action })).status).toBe(400);
+  }
+  expect(await (await state()).json()).toEqual(before);
+});
+
+test("payment only credits the actual invoice amount to cash", async () => {
+  const invoice = client.openInvoices[0];
+  const response = await post(act, { type: "pay_invoice", clientRef, invoiceNumber: invoice.numero });
+  const { counters } = await response.json();
+  expect(counters.cashUnlockedEur).toBe(invoice.montantTtc);
+  expect(counters.recurringResultEurYr).toBe(0);
+});
+
+test("the four demo clients can complete their eligible actions", async () => {
+  const lyon = getClientDetail("411LY1350");
+  const missing = lyon.machines.find((m) => m.fgasStatus === "MISSING_CHARGE");
+  for (const action of [
+    { type: "request_faas_switch", clientRef, equipementId },
+    { type: "unlock_stock_part", clientRef: "CLI-15663", planifId: "PLAN-2026-0007" },
+    { type: "submit_fgas_charge", clientRef: lyon.clientRef, equipementId: missing.equipementId, chargeKg: 3 },
+    { type: "renew_contract", clientRef: lyon.clientRef },
+    { type: "fix_fgas_violation", clientRef: "CLI-20232", planifId: "PLAN-2026-0030" },
+  ]) {
+    const response = await post(act, action);
+    expect(response.status).toBe(200);
+    expect((await response.json()).recentActions[0]).toMatchObject(action);
+  }
+});

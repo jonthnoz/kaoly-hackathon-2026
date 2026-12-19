@@ -49,6 +49,7 @@ export interface OverviewData {
     rawClientsTotal: number; // 5381
     rawClientsIdf: number; // 4152
     rawClientsLyon: number; // 1229
+    clientsTotal: number; // 5291, dont 124 sans SIRET
     uniqueSiretsTotal: number; // 5167
     uniqueSiretsActive: number; // 4857
     duplicateIdfRows: number; // 53

@@ -944,7 +944,7 @@ def main() -> None:
     weak_p1_pct = round(100.0 * weak_symp_p1 / max(1, weak_symp_tot), 1)
     hard_p1_pct = round(100.0 * hard_symp_p1 / max(1, hard_symp_tot), 1)
     weak_median_days = int(round(statistics.median(weak_gaps))) if weak_gaps else 76
-    unique_active_sirets = sum(1 for c in canonical_clients.values() if c["active"])
+    unique_active_sirets = sum(1 for c in canonical_clients.values() if c["active"] and c["siret"])
     lyon_missing_pct = round(100.0 * lyon_missing_charge / max(1, lyon_cold_total), 1)
 
     overview = {
@@ -954,7 +954,8 @@ def main() -> None:
             "rawClientsTotal": len(c_idf_raw) + len(c_lyon_raw),
             "rawClientsIdf": len(c_idf_raw),
             "rawClientsLyon": len(c_lyon_raw),
-            "uniqueSiretsTotal": len(canonical_clients),
+            "clientsTotal": len(canonical_clients),
+            "uniqueSiretsTotal": len(idf_sirets.keys() | lyon_sirets.keys()),
             "uniqueSiretsActive": unique_active_sirets,
             "duplicateIdfRows": duplicate_idf_rows,
             "duplicateCrossBranch": duplicate_cross_branch,
@@ -1139,7 +1140,9 @@ def main() -> None:
     assert overview["counts"]["rawClientsTotal"] == 5381, overview["counts"]["rawClientsTotal"]
     # 5381 raw rows - 53 IDF dup SIRETs - 37 cross-branch dup SIRETs = 5291 unique deduplicated clients
     # (5167 with non-empty SIRET + 124 with blank SIRET)
-    assert overview["counts"]["uniqueSiretsTotal"] == 5291, overview["counts"]["uniqueSiretsTotal"]
+    assert overview["counts"]["clientsTotal"] == 5291
+    assert overview["counts"]["uniqueSiretsTotal"] == 5167
+    assert overview["counts"]["uniqueSiretsActive"] == 4857
     assert overview["counts"]["duplicateIdfRows"] == 53, overview["counts"]["duplicateIdfRows"]
     assert overview["counts"]["duplicateCrossBranch"] == 37, overview["counts"]["duplicateCrossBranch"]
 
