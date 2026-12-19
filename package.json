@@ -10,6 +10,7 @@
     "etl": "python3 scripts/etl_build_data.py"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "lucide-react": "^0.511.0",
     "next": "^15.3.3",
     "qrcode.react": "^4.2.0",

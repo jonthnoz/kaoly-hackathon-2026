@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Camera, ChevronLeft, ChevronRight, FileText, Mic, Minus, Plus, Volume2 } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, FileText, Loader2, Mic, Minus, Plus, Sparkles, Volume2 } from "lucide-react";
 import type { ClientPassDetail, DiagnosisResponse, MachineItem } from "@/lib/types";
-import { postAction, postDiagnose, speakFr, type HaccpEntry } from "./api";
+import { postAction, postDiagnose, postVision, shrinkPhoto, speakFr, type HaccpEntry, type VisionResult } from "./api";
 import { Btn, Card, DoneNote, Kicker, Pill, eur0, firstName, shortDate } from "./ui";
 
 interface Props {
@@ -123,6 +123,32 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
   const [result, setResult] = useState<DiagnosisResponse | null>(null);
   const [savedOk, setSavedOk] = useState(false);
   const [charge, setCharge] = useState("");
+  const [vision, setVision] = useState<{ state: "idle" | "analyzing" | "done" | "unavailable"; result?: VisionResult }>({ state: "idle" });
+
+  // Photo → IA (vision) → symptômes pré-cochés + afficheur lu. Le client confirme avant d'envoyer.
+  async function analyzePhoto(file: File) {
+    setPhoto(file.name);
+    setVision({ state: "analyzing" });
+    try {
+      const { base64, mediaType } = await shrinkPhoto(file);
+      const r = await postVision({
+        clientRef: client.clientRef,
+        equipementId: m.equipementId,
+        imageBase64: base64,
+        mediaType,
+        allowedSymptoms: chipsFor(m),
+      });
+      if (!r.available) {
+        setVision({ state: "unavailable" });
+        return;
+      }
+      setVision({ state: "done", result: r });
+      if (r.usable && r.symptoms?.length) setChips(r.symptoms);
+      if (r.usable && cold && typeof r.temperatureC === "number") setTemp(r.temperatureC);
+    } catch {
+      setVision({ state: "unavailable" });
+    }
+  }
 
   const tooWarm = cold && (isNegative(m) ? temp > -18 : temp > 4);
   const history = client.recentVisits.filter((r) => r.equipementId === m.equipementId);
@@ -311,6 +337,51 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
     <div className="flex flex-col gap-3.5">
       {header}
 
+      {!savedOk && (
+        <Card className="flex flex-col gap-2.5">
+          <label
+            className={`flex min-h-14 cursor-pointer items-center justify-center gap-2.5 rounded-xl text-[17px] font-semibold ${
+              vision.state === "analyzing" ? "bg-[#E7EBEF] text-[#4A5866]" : "bg-[#0A58A8] text-white"
+            }`}
+          >
+            {vision.state === "analyzing" ? <Loader2 size={22} className="animate-spin" aria-hidden="true" /> : <Camera size={22} aria-hidden="true" />}
+            {vision.state === "analyzing" ? "L'IA regarde la photo…" : photo ? "Reprendre la photo" : "Prendre la machine en photo"}
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="sr-only"
+              disabled={vision.state === "analyzing"}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f) analyzePhoto(f);
+              }}
+            />
+          </label>
+          {vision.state === "idle" && (
+            <div className="text-center text-[13px] text-[#4A5866]">
+              L'IA repère le givre, l'eau, un joint abîmé, et lit l'afficheur. Vous confirmez ensuite.
+            </div>
+          )}
+          {vision.state === "done" && vision.result && (
+            <div className={`flex gap-2.5 rounded-xl p-3 ${vision.result.symptoms?.length ? "bg-[#FFF1E6]" : "bg-[#E9F5EE]"}`}>
+              <Sparkles size={18} className={`mt-0.5 flex-none ${vision.result.symptoms?.length ? "text-[#9A3A08]" : "text-[#11592F]"}`} aria-hidden="true" />
+              <div className="flex flex-col gap-0.5">
+                <div className="text-sm font-semibold">{vision.result.usable ? vision.result.summary : "Photo difficile à lire : rapprochez-vous ou choisissez ci-dessous."}</div>
+                <div className="text-xs text-[#4A5866]">
+                  Analyse IA{vision.result.confidence ? ` · confiance ${vision.result.confidence}` : ""} · à vérifier
+                  {vision.result.temperatureC != null && cold ? ` · afficheur lu : ${vision.result.temperatureC} °C` : ""}
+                </div>
+              </div>
+            </div>
+          )}
+          {vision.state === "unavailable" && (
+            <div className="text-center text-[13px] text-[#4A5866]">Photo jointe au signalement. Choisissez ce que vous voyez ci-dessous.</div>
+          )}
+        </Card>
+      )}
+
       {cold && (
         <Card className="flex flex-col items-center gap-2.5">
           <div className="text-[15px] font-semibold">Température affichée</div>
@@ -328,11 +399,6 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
           <div className={`text-[13px] ${tooWarm ? "font-semibold text-[#9A3A08]" : "text-[#4A5866]"}`}>
             {isNegative(m) ? "Doit être à −18 °C ou moins" : "Doit être entre 0 et 4 °C"}
           </div>
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#D9DFE5] px-4 text-sm font-medium">
-            <Camera size={20} aria-hidden="true" />
-            {photo ? "Photo ajoutée ✓" : "Ou photographier l'afficheur"}
-            <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => setPhoto(e.target.files?.[0]?.name ?? null)} />
-          </label>
         </Card>
       )}
 
