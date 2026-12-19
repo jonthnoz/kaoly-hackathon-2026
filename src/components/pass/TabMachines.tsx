@@ -2,7 +2,7 @@
 
 import { displayTemperature, parseReading, readDisplay } from "./reading";
 import { useState } from "react";
-import { Camera, ChevronLeft, ChevronRight, FileText, Loader2, Mic } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Droplets, FileText, Flame, Loader2, Mic, Snowflake } from "lucide-react";
 import type { ClientPassDetail, DiagnosisResponse, MachineItem } from "@/lib/types";
 import { postAction, postDiagnose, postVision, shrinkPhoto, type HaccpEntry } from "./api";
 import { Btn, Card, DoneNote, Kicker, Pill, eur0, shortDate } from "./ui";
@@ -25,9 +25,9 @@ function chipsFor(m: MachineItem) {
 }
 
 function machineStatus(m: MachineItem): { tone: "ok" | "warn" | "info"; label: string } {
-  if (m.fgasStatus === "MISSING_CHARGE") return { tone: "warn", label: "Plaque à compléter" };
-  if (m.isLemon) return { tone: "warn", label: `${m.breakdowns24m} pannes / 24 mois` };
-  if (m.fgasStatus === "OVERDUE" || m.fgasStatus === "NEVER_CHECKED") return { tone: "warn", label: "Contrôle gaz à faire" };
+  if (m.fgasStatus === "MISSING_CHARGE") return { tone: "warn", label: "Info gaz à compléter" };
+  if (m.isLemon) return { tone: "warn", label: `${m.breakdowns24m} pannes en 2 ans` };
+  if (m.fgasStatus === "OVERDUE" || m.fgasStatus === "NEVER_CHECKED") return { tone: "warn", label: "Contrôle de fuite à prévoir" };
   if (m.inManufacturerWarranty) return { tone: "info", label: "Sous garantie" };
   return { tone: "ok", label: "OK" };
 }
@@ -65,30 +65,36 @@ export default function TabMachines(props: Props) {
 
       <div className="mt-1 text-[13px] font-semibold uppercase tracking-wide text-[#4A5866]">
         Mes {client.machines.length} machines
+        {(() => {
+          const n = client.machines.filter((m) => machineStatus(m).tone === "warn").length;
+          return n ? <span className="ml-1 normal-case tracking-normal text-[#9A3A08]">· {n} à surveiller</span> : null;
+        })()}
       </div>
       <div className="overflow-hidden rounded-2xl border border-[#D9DFE5] bg-white">
-        {client.machines.map((m, i) => {
+        {[...client.machines].sort((a, b) => Number(machineStatus(b).tone === "warn") - Number(machineStatus(a).tone === "warn")).map((m, i) => {
           const s = machineStatus(m);
+          const Icon = isCold(m) ? Snowflake : /lave|plonge/i.test(m.type) ? Droplets : Flame;
           return (
             <button
               key={m.equipementId}
               onClick={() => setSelected(m.equipementId)}
-              className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left active:bg-[#F3F5F7] ${
+              className={`flex w-full items-center gap-3 px-4 py-3 text-left active:bg-[#F3F5F7] ${
                 i ? "border-t border-[#E7EBEF]" : ""
               }`}
             >
-              <span className="min-w-0">
+              <span className={`flex h-10 w-10 flex-none items-center justify-center rounded-xl ${s.tone === "warn" ? "bg-[#FFF1E6] text-[#B4470B]" : "bg-[#E6F0FA] text-[#0A58A8]"}`}>
+                <Icon size={20} aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
                 <span className="block text-[15px] font-semibold">{m.type}</span>
                 <span className="block text-[13px] leading-snug text-[#4A5866]">
-                  {[m.marque, m.dateMiseEnService?.slice(0, 4), m.fluide && `${m.fluide}${m.chargeKg ? ` ${m.chargeKg.toLocaleString("fr-FR")} kg` : ""}`]
+                  {[m.marque, m.dateMiseEnService?.slice(0, 4) && `installée en ${m.dateMiseEnService.slice(0, 4)}`]
                     .filter(Boolean)
                     .join(" · ")}
                 </span>
+                <span className="mt-1 block"><Pill tone={s.tone}>{s.label}</Pill></span>
               </span>
-              <span className="flex flex-none items-center gap-1">
-                <Pill tone={s.tone}>{s.label}</Pill>
-                <ChevronRight size={18} className="text-[#8C99A6]" aria-hidden="true" />
-              </span>
+              <ChevronRight size={18} className="flex-none text-[#8C99A6]" aria-hidden="true" />
             </button>
           );
         })}
@@ -96,7 +102,7 @@ export default function TabMachines(props: Props) {
 
       {register.length > 0 && (
         <Card className="flex flex-col gap-2">
-          <Kicker>Mon registre HACCP</Kicker>
+          <Kicker>Mon cahier de températures</Kicker>
           {register.slice(0, 6).map((e) => (
             <div key={e.at + e.equipementId} className="flex justify-between gap-3 text-[13px]">
               <span className="min-w-0 truncate">
@@ -232,7 +238,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
       </button>
       <h2 className="font-display text-2xl font-bold leading-tight">{m.type}</h2>
       <div className="text-sm text-[#D5DEE7]">
-        {[m.equipementId, m.marque, m.dateMiseEnService && `mise en service ${m.dateMiseEnService.slice(0, 4)}`, m.localisation].filter(Boolean).join(" · ")}
+        {[m.marque, m.dateMiseEnService && `installée en ${m.dateMiseEnService.slice(0, 4)}`, m.localisation, m.equipementId].filter(Boolean).join(" · ")}
       </div>
     </div>
   );
@@ -246,7 +252,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
       <p className="text-[13px] leading-relaxed text-[#D5DEE7]">
         {[
           m.breakdowns24m > 0 && `${m.breakdowns24m} panne${m.breakdowns24m > 1 ? "s" : ""} en 24 mois`,
-          m.fluide === "R404A" && "son gaz (R404A) est en fin de vie",
+          m.fluide === "R404A" && "elle utilise du R404A",
         ]
           .filter(Boolean)
           .join(", ")
@@ -373,7 +379,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
 
       {savedOk ? (
         <>
-          <DoneNote>Enregistré dans votre registre HACCP</DoneNote>
+          <DoneNote>Enregistré dans votre cahier de températures</DoneNote>
           <Btn kind="outline" onClick={back}>Relevé suivant</Btn>
         </>
       ) : (
@@ -418,11 +424,11 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
       <details><summary className="cursor-pointer py-3 font-semibold">Historique · {history.length} interventions</summary>{historyCard}</details>
 
       {m.fluide && (
-        <details open={!m.chargeKg}><summary className="cursor-pointer py-3 font-semibold">{m.chargeKg ? "Gaz et attestation" : "Compléter la plaque"}</summary>
+        <details open={!m.chargeKg}><summary className="cursor-pointer py-3 font-semibold">{m.chargeKg ? "Gaz de la machine" : "Compléter l’info gaz"}</summary>
         <Card className="flex flex-col gap-2">
           <div className="text-[15px] font-semibold">Gaz frigorigène</div>
           <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px]">
-            <span className="text-[#4A5866]">Gaz</span><span>{m.fluide}</span>
+            <span className="text-[#4A5866]">Type de gaz</span><span>{m.fluide}</span>
             <span className="text-[#4A5866]">Charge</span>
             <span>{m.chargeKg ? `${m.chargeKg.toLocaleString("fr-FR")} kg` : done[`charge:${m.equipementId}`] ? `${done[`charge:${m.equipementId}`]} kg` : "inconnue"}</span>
             {m.teqCo2 !== null && (<><span className="text-[#4A5866]">Équivalent CO₂</span><span>{m.teqCo2.toLocaleString("fr-FR")} t</span></>)}
@@ -430,7 +436,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
             {m.prochainControleDue && (<><span className="text-[#4A5866]">Prochain contrôle</span><span>{shortDate(m.prochainControleDue)}</span></>)}
           </div>
           {m.r404aVirginRechargeBanned && (
-            <div className="text-[13px] font-semibold text-[#9A3A08]">Recharge en fluide neuf interdite sur cette machine.</div>
+            <div className="text-[13px] font-semibold text-[#9A3A08]">Avant une recharge, demandez au technicien de vérifier les options pour ce gaz.</div>
           )}
           {!m.chargeKg && !done[`charge:${m.equipementId}`] && (
             <form
@@ -442,7 +448,7 @@ function MachineDetail({ client, done, markDone, register, setRegister, machine:
               }}
             >
               <label className="text-[13px] text-[#4A5866]" htmlFor={`charge-${m.equipementId}`}>
-                Recopiez la charge écrite sur la plaque de la machine (en kg) :
+                Recopiez le poids de gaz écrit sur l’étiquette de la machine (en kg) :
               </label>
               <div className="flex gap-2">
                 <input id={`charge-${m.equipementId}`} inputMode="decimal" value={charge} onChange={(e) => setCharge(e.target.value)} placeholder="ex. 4,8" className="min-h-12 w-28 rounded-xl border border-[#D9DFE5] px-3 text-base" />

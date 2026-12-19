@@ -38,7 +38,7 @@ export default function TechPicker({ missions }: { missions: Mission[] }) {
         <label className="flex min-h-12 items-center gap-2 rounded-xl border border-[#D9DFE5] bg-white px-3">
           <Search size={18} className="text-[#4A5866]" aria-hidden="true" />
           <span className="sr-only">Chercher une mission</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Technicien, client, ville, PLAN-…" className="w-full bg-transparent text-[15px] outline-none" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Technicien, client ou ville" className="w-full bg-transparent text-[15px] outline-none" />
         </label>
         <ul className="flex flex-col overflow-hidden rounded-2xl border border-[#D9DFE5] bg-white">
           {list.map((m) => (

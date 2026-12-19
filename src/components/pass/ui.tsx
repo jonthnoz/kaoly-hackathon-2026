@@ -51,7 +51,8 @@ const toneCls: Record<Tone, string> = {
 
 export function Pill({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${toneCls[tone]}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${toneCls[tone]}`}>
+      <span className="h-1.5 w-1.5 flex-none rounded-full bg-current" aria-hidden="true" />
       {children}
     </span>
   );

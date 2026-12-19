@@ -15,9 +15,9 @@ import { useOrigin, useSharedState } from "./useShared";
 const FILTERS: { key: string; label: string }[] = [
   { key: "all", label: "Tous" },
   { key: "stuck_part", label: "Pièce bloquée mais en stock" },
-  { key: "lemon_r404a", label: "Machines à risque (R404A, pannes)" },
+  { key: "lemon_r404a", label: "Machines à risque" },
   { key: "expired_contract", label: "Contrat échu" },
-  { key: "lyon_fgas", label: "Lyon : plaque gaz manquante" },
+  { key: "lyon_fgas", label: "Lyon : info gaz manquante" },
   { key: "debtors", label: "Factures en retard" },
   { key: "live_week", label: "Visite cette semaine" },
 ];
@@ -236,7 +236,7 @@ function ResultRow({ c, active, onClick }: { c: ClientSummary; active: boolean; 
     c.hasStuckPartInStock && "pièce en stock",
     c.hasLemonOrR404a && "machine à risque",
     c.contractStatus === "échu non renouvelé" && "contrat échu",
-    c.missingFgasCount > 0 && `${c.missingFgasCount} plaque(s) gaz`,
+    c.missingFgasCount > 0 && `${c.missingFgasCount} info(s) gaz à compléter`,
     c.overdueTtc > 0 && `${Math.round(c.overdueTtc).toLocaleString("fr-FR")} € en retard`,
   ].filter(Boolean) as string[];
   return (
