@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { ArrowRight, Map, Smartphone, Truck, Users } from "lucide-react";
 import type { OverviewData } from "@/lib/types";
 import AppNav from "./AppNav";
@@ -14,6 +15,9 @@ const SPACES = [
 ];
 
 export default function Home({ overview }: { overview: OverviewData }) {
+  const [rate, setRate] = useState(20);
+  const { expiredExpressContracts, expiredExpressArrHt } = overview.counts;
+  const margin = Math.round(expiredExpressArrHt * rate / 100 * 0.65);
   const { state } = useSharedState(3000);
   return (
     <div className="min-h-dvh bg-[#F3F5F7] text-[#142231]">
@@ -49,6 +53,24 @@ export default function Home({ overview }: { overview: OverviewData }) {
         </section>
 
         <Counters counters={state?.counters} targets={overview.tribunalTargets} />
+        <details className="rounded-2xl border border-[#D9DFE5] bg-white p-5">
+          <summary className="cursor-pointer font-semibold">Direction · combien rapporteraient les renouvellements ?</summary>
+          <div className="mt-4 grid gap-6 text-sm sm:grid-cols-2">
+            <div>
+              <p>{expiredExpressContracts} contrats échus représentent {expiredExpressArrHt.toLocaleString("fr-FR")} € HT par an.</p>
+              <label className="mt-3 block font-semibold">Part du chiffre d’affaires reconquise · {rate} %
+                <input type="range" min="0" max="100" step="5" value={rate} onChange={e => setRate(Number(e.target.value))} className="mt-2 block w-full" />
+              </label>
+              <output className="my-2 block text-xl font-bold text-[#11592F]">{margin.toLocaleString("fr-FR")} € de marge par an</output>
+              <p>Hypothèse de marge de 65 % avant abonnement. Il reste {(overview.tribunalTargets.recurringResultTargetEurYr - margin).toLocaleString("fr-FR")} € à trouver sur l’objectif de 1 M€.</p>
+            </div>
+            <div>
+              <h2 className="mb-2 font-bold">Offre pilote proposée · 490 € HT par mois pour une agence</h2>
+              <p>Accès client inclus, registre partagé, planning SAV et suivi technicien. Tester 30 jours sur 20 sites, puis comparer les appels et les revisites à des sites similaires.</p>
+              <p className="mt-2">Lecture locale sans frais d’API. Avec Sonnet, 1 000 photos coûteraient environ 6 $ pour 2 000 jetons en entrée et 200 en sortie par photo. <a className="underline" href="https://platform.claude.com/docs/en/models/sonnet-5-5/overview">Tarif Anthropic</a></p>
+            </div>
+          </div>
+        </details>
       </main>
     </div>
   );

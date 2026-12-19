@@ -21,7 +21,7 @@ export default function Counters({
         <div className="text-[13px] font-semibold text-[#4A5866]">1 · Paiements simulés</div>
         <div className={`font-display mt-1 font-bold tabular-nums ${num}`}>{fmt(c.cashUnlockedEur)} €</div>
         <div className="mt-1 text-[13px] text-[#4A5866]">
-          Sur le parc, {fmt(targets.potentialCashPoolEur)} € d'impayés échus.
+          Impayés et garanties à récupérer sur le parc · {fmt(targets.potentialCashPoolEur)} €
         </div>
       </div>
       <div className="rounded-2xl border border-[#D9DFE5] bg-white p-5">

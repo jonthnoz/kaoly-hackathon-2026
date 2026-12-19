@@ -91,7 +91,6 @@ export interface OverviewData {
     noHireNoFire: boolean;
     capexLimitEur: number; // 10000
     potentialCashPoolEur: number; // Impayés échus + garanties
-    potentialRecurringResultEurYr: number; // Contrats express + F-Gas + revisites évitées + marge FaaS
     savCallsAvoidableYr: number; // Appels suivi_intervention annuels
   };
   mythsVsReality: MythVsRealityItem[];
