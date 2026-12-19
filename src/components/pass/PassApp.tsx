@@ -1,5 +1,6 @@
 "use client";
 
+import DemoTabs from "@/components/nav/DemoTabs";
 import Logo from "@/components/Logo";
 import { useCallback, useEffect, useState } from "react";
 import { CalendarDays, Snowflake, UserRound } from "lucide-react";
@@ -140,13 +141,9 @@ export default function PassApp({ clientRef, initialTab }: { clientRef: string; 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh bg-[#E4E8EC] md:flex md:flex-col md:items-center md:justify-center md:bg-[#DCE3EA] md:px-4 md:py-5">
-      <div className="mb-3 hidden w-full max-w-[410px] items-center justify-between text-xs font-medium text-[#3E4C59] md:flex">
-        <span>Vue téléphone · Restaurateur</span>
-        <span className="flex items-center gap-3">
-          <a href="/equipe/parc" className="font-semibold text-[#0A58A8] hover:underline">Suivi parc</a>
-          <a href="/stage" className="font-semibold text-[#0A58A8] hover:underline">Scène</a>
-          <a href="/" className="font-semibold text-[#142231] hover:underline">Accueil</a>
-        </span>
+      <div className="mb-3 hidden w-full max-w-[640px] flex-col items-center gap-2 md:flex">
+        <DemoTabs dark={false} />
+        <span className="text-xs font-medium text-[#3E4C59]">Vue téléphone · Restaurateur</span>
       </div>
       <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-[#F3F5F7] text-[#142231] shadow-sm md:h-[min(830px,calc(100dvh-72px))] md:min-h-0 md:w-[410px] md:max-w-[410px] md:overflow-hidden md:rounded-[40px] md:border-[10px] md:border-[#142231] md:shadow-2xl">
         <div className="hidden h-5 flex-none items-center justify-center bg-[#142231] md:flex" aria-hidden="true">

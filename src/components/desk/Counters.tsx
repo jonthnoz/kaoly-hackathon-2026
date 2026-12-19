@@ -14,17 +14,19 @@ export default function Counters({
   counters,
   targets,
   big = false,
+  stacked = false,
 }: {
   counters: TribunalCounters | undefined;
   targets: OverviewData["tribunalTargets"];
   big?: boolean;
+  stacked?: boolean;
 }) {
   const c = counters ?? { oneTimeSavingsEur: 0, cashUnlockedEur: 0, recurringResultEurYr: 0, savCallsAvoided: 0, p1Prevented: 0, fgasFixed: 0, actionsCount: 0 };
   const pct = Math.min(100, (c.recurringResultEurYr / targets.recurringResultTargetEurYr) * 100);
   const num = big ? "text-6xl" : "text-4xl";
 
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className={`grid gap-3 ${stacked ? "" : "md:grid-cols-3"}`}>
       <div className="rounded-2xl border border-[#D9DFE5] bg-white p-5">
         <div className="text-[13px] font-semibold text-[#4A5866]">1 · Argent récupéré (simulé)</div>
         <div className={`font-display mt-1 font-bold tabular-nums ${num}`}><Num n={c.cashUnlockedEur} /></div>

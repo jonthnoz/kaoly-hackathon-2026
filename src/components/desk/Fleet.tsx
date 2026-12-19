@@ -26,7 +26,7 @@ function ago(iso?: string) {
 }
 
 /** Vue équipe : tous les techniciens en mission, sur une carte et dans une liste (actualisé toutes les 4 s). */
-export default function Fleet() {
+export default function Fleet({ compact = false }: { compact?: boolean } = {}) {
   const [items, setItems] = useState<FleetItem[]>([]);
   const [, setNow] = useState(0);
 
@@ -60,10 +60,10 @@ export default function Fleet() {
       </div>
       {items.length === 0 ? (
         <p className="mt-2 text-sm text-[#4A5866]">
-          Aucune mission démarrée. Ouvrez l'<a href="/technicien">espace technicien</a>, choisissez une mission et appuyez sur « J'accepte la mission ».
+          Aucune mission démarrée. Ouvrez l'onglet <a href="/tech/CLI-15663/PLAN-2026-0007">Technicien</a> et appuyez sur « J'accepte la mission ».
         </p>
       ) : (
-        <div className="mt-3 grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+        <div className={`mt-3 grid gap-4 ${compact ? "" : "lg:grid-cols-[1.2fr_1fr]"}`}>
           <FleetMap items={items} />
           <ul className="flex flex-col divide-y divide-[#E7EBEF]">
             {items.map((i) => {

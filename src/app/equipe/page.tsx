@@ -1,11 +1,7 @@
 import { getOverview } from "@/lib/data";
-import Desk from "@/components/desk/Desk";
+import Dashboard from "@/components/desk/Dashboard";
 
-/**
- * Vue équipe / jury : recherche, 4 cas héros, téléphone client en direct, QR,
- * brief technicien et 3 compteurs tribunal (lus depuis l'état partagé).
- * overview.json est lu au build (page statique) ; tout le reste est en direct via /api.
- */
+/** Tableau de bord interne de l'agence : signalements · dossier client · techniciens (en direct via /api). */
 export default function EquipePage() {
-  return <Desk overview={getOverview()} />;
+  return <Dashboard overview={getOverview()} />;
 }
